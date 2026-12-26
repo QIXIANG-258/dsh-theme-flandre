@@ -1,0 +1,2464 @@
+/**
+ * dsh-theme-flandre — Declarative stylesheet generator (v0.3.0).
+ *
+ * 85% Antigravity floating skeleton × 15% Scarlet Devil Mansion Gothic craft:
+ *  1. Full-window dual-mode viewport wallpaper + Antigravity floating rounded frosted sidebar
+ *  2. True viewport bottom feather above floating rounded Composer card ([data-composer-card])
+ *  3. Complete Qmarkdownx Gothic-Victorian zero-request SVG ornaments (4.1–4.7):
+ *     - Sidebar 48x48 damask + 4.2 gradient gold-crimson 45deg diamond divider
+ *     - Active Chat parchment reading column ([data-chat-flow]) 28x28 Victorian corners + grain
+ *     - 0%-25% low-opacity technical block readability floor (code blocks, tables, thinking, tool calls)
+ *     - Hero winged quote pill (48x7px wings) + floating Composer 20x20 compact corners + Tuner filigree
+ *     - View tabs active diamond + trailing wing + 3-color jewel stats separators
+ *     - Markdown prose echoes (H1/H2, crimson-purple blockquote, diamond <hr>, code block prism banner, tables)
+ *  4. B1 24px Scarlet Devil Mansion bottom bar (shell.bottom) & B2 Vector 7-color crystal wing brand crest
+ *  5. Top 2px prism bar (streaming ambient glow + completion sweep), semantic cursor protection,
+ *     pixel Flandre companion, Scarlet wine splash, rightbar-avoiding floating live tuner
+ */
+
+import { FLANDRE_PRISM_COLORS } from './tokens.js'
+
+function svgDataUri(svgMarkup) {
+  const encoded = svgMarkup
+    .replace(/\s+/g, ' ')
+    .replace(/>\s+</g, '><')
+    .trim()
+    .replace(/</g, '%3C')
+    .replace(/>/g, '%3E')
+    .replace(/#/g, '%23')
+  return `url("data:image/svg+xml,${encoded}")`
+}
+
+function buildMirrorCorners(innerSvg, size) {
+  const wrap = (body) =>
+    svgDataUri(
+      `<svg xmlns='http://www.w3.org/2000/svg' width='${size}' height='${size}' viewBox='0 0 ${size} ${size}' fill='none'>${body}</svg>`,
+    )
+  return {
+    tl: wrap(innerSvg),
+    tr: wrap(`<g transform='translate(${size},0) scale(-1,1)'>${innerSvg}</g>`),
+    bl: wrap(`<g transform='translate(0,${size}) scale(1,-1)'>${innerSvg}</g>`),
+    br: wrap(`<g transform='translate(${size},${size}) scale(-1,-1)'>${innerSvg}</g>`),
+  }
+}
+
+function buildGothicSvgs(primaryHex, secondaryHex, isDark) {
+  const pOp = isDark ? '0.72' : '0.68'
+  const sOp = isDark ? '0.52' : '0.48'
+  const curlOp = isDark ? '0.58' : '0.54'
+  const diamOp = isDark ? '0.66' : '0.62'
+
+  const damask = svgDataUri(
+    `<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48' fill='none'>`
+    + `<path d='M24 1L47 24L24 47L1 24Z' stroke='${primaryHex}' stroke-width='${isDark ? '0.9' : '0.95'}'/>`
+    + `<path d='M24 10L38 24L24 38L10 24Z' stroke='${primaryHex}' stroke-width='${isDark ? '0.65' : '0.68'}'/>`
+    + `<path d='M24 18.5L29.5 24L24 29.5L18.5 24Z' fill='${primaryHex}' fill-opacity='${isDark ? '0.46' : '0.48'}'/>`
+    + `<path d='M0 7A7 7 0 0 0 7 0M41 0A7 7 0 0 0 48 7M48 41A7 7 0 0 0 41 48M7 48A7 7 0 0 0 0 41' stroke='${primaryHex}' stroke-width='${isDark ? '0.68' : '0.7'}'/>`
+    + `<circle cx='24' cy='1.5' r='1.15' fill='${primaryHex}'/><circle cx='46.5' cy='24' r='1.15' fill='${primaryHex}'/>`
+    + `<circle cx='24' cy='46.5' r='1.15' fill='${primaryHex}'/><circle cx='1.5' cy='24' r='1.15' fill='${primaryHex}'/>`
+    + `</svg>`,
+  )
+
+  // Full 28x28 Victorian scrollwork corner (Active Chat parchment column)
+  const cornerInner =
+    `<path d='M0.8 27.2V9.5C0.8 4.7 4.7 0.8 9.5 0.8H27.2' stroke='${primaryHex}' stroke-opacity='${pOp}' stroke-width='1.1'/>`
+    + `<path d='M4.6 22.2V11.2C4.6 7.55 7.55 4.6 11.2 4.6H22.2' stroke='${secondaryHex}' stroke-opacity='${sOp}' stroke-width='0.85'/>`
+    + `<path d='M4.6 17.4C4.6 14.8 7.4 14.2 8.2 15.8C8.8 17 7.3 18.1 6.5 17.1' stroke='${primaryHex}' stroke-opacity='${curlOp}' stroke-width='0.82' stroke-linecap='round'/>`
+    + `<path d='M17.4 4.6C14.8 4.6 14.2 7.4 15.8 8.2C17 8.8 18.1 7.3 17.1 6.5' stroke='${primaryHex}' stroke-opacity='${curlOp}' stroke-width='0.82' stroke-linecap='round'/>`
+    + `<path d='M8.8 12.6C8.8 10 10 8.8 12.6 8.8' stroke='${primaryHex}' stroke-opacity='0.56' stroke-width='0.78' stroke-linecap='round'/>`
+    + `<path d='M6.4 4.5L8.3 6.4L6.4 8.3L4.5 6.4Z' fill='${primaryHex}' fill-opacity='${diamOp}'/>`
+    + `<circle cx='0.8' cy='25.5' r='1' fill='${primaryHex}' fill-opacity='0.58'/>`
+    + `<circle cx='25.5' cy='0.8' r='1' fill='${primaryHex}' fill-opacity='0.58'/>`
+
+  // Compact 22x22 Victorian corner tailored for rounded floating cards (Composer & Tuner)
+  const cornerCompactInner =
+    `<path d='M0.8 21.2V11.2C0.8 5.45 5.45 0.8 11.2 0.8H21.2' stroke='${primaryHex}' stroke-opacity='${pOp}' stroke-width='1.05'/>`
+    + `<path d='M4.4 17.6V11.8C4.4 7.7 7.7 4.4 11.8 4.4H17.6' stroke='${secondaryHex}' stroke-opacity='${sOp}' stroke-width='0.78'/>`
+    + `<path d='M7.2 5.4L8.8 7L7.2 8.6L5.6 7Z' fill='${primaryHex}' fill-opacity='${diamOp}'/>`
+    + `<circle cx='0.8' cy='19.8' r='0.85' fill='${primaryHex}' fill-opacity='0.55'/>`
+    + `<circle cx='19.8' cy='0.8' r='0.85' fill='${primaryHex}' fill-opacity='0.55'/>`
+
+  // Qmarkdownx 4.5 signature 48x7px fading gold-crimson diamond wings
+  const wingL = svgDataUri(
+    `<svg xmlns='http://www.w3.org/2000/svg' width='48' height='7' viewBox='0 0 48 7' fill='none'>`
+    + `<defs><linearGradient id='g' x1='0' y1='0' x2='39' y2='0' gradientUnits='userSpaceOnUse'>`
+    + `<stop offset='0' stop-color='${primaryHex}' stop-opacity='0'/>`
+    + `<stop offset='0.55' stop-color='${secondaryHex}' stop-opacity='${isDark ? '0.52' : '0.48'}'/>`
+    + `<stop offset='1' stop-color='${primaryHex}' stop-opacity='${isDark ? '0.76' : '0.72'}'/>`
+    + `</linearGradient></defs>`
+    + `<line x1='0' y1='3.5' x2='39' y2='3.5' stroke='url(#g)' stroke-width='1'/>`
+    + `<path d='M43.5 1L46 3.5L43.5 6L41 3.5Z' stroke='${primaryHex}' stroke-opacity='${isDark ? '0.76' : '0.72'}' stroke-width='0.95'/>`
+    + `</svg>`,
+  )
+
+  const wingR = svgDataUri(
+    `<svg xmlns='http://www.w3.org/2000/svg' width='48' height='7' viewBox='0 0 48 7' fill='none'>`
+    + `<defs><linearGradient id='g' x1='48' y1='0' x2='9' y2='0' gradientUnits='userSpaceOnUse'>`
+    + `<stop offset='0' stop-color='${primaryHex}' stop-opacity='0'/>`
+    + `<stop offset='0.55' stop-color='${secondaryHex}' stop-opacity='${isDark ? '0.52' : '0.48'}'/>`
+    + `<stop offset='1' stop-color='${primaryHex}' stop-opacity='${isDark ? '0.76' : '0.72'}'/>`
+    + `</linearGradient></defs>`
+    + `<line x1='9' y1='3.5' x2='48' y2='3.5' stroke='url(#g)' stroke-width='1'/>`
+    + `<path d='M4.5 1L7 3.5L4.5 6L2 3.5Z' stroke='${primaryHex}' stroke-opacity='${isDark ? '0.76' : '0.72'}' stroke-width='0.95'/>`
+    + `</svg>`,
+  )
+
+  return {
+    damask,
+    corners: buildMirrorCorners(cornerInner, 28),
+    cornersCompact: buildMirrorCorners(cornerCompactInner, 22),
+    wingL,
+    wingR,
+  }
+}
+
+// Static paper grain tile is served via --fl-grain-tile (pre-baked 128x128 grain.webp, zero runtime feTurbulence!)
+
+function buildWatermarkWingSvg(strokeHex, opacity) {
+  return svgDataUri(
+    `<svg xmlns='http://www.w3.org/2000/svg' width='120' height='56' viewBox='0 0 120 56' fill='none' opacity='${opacity}'>`
+    + `<path d='M8 22C24 10 42 15 60 28C78 15 96 10 112 22' stroke='${strokeHex}' stroke-width='1.5' stroke-linecap='round'/>`
+    + `<path d='M20 22L24 34L20 41L16 34Z' fill='#38BDF8'/><path d='M33 20L37 33L33 40L29 33Z' fill='#52B788'/>`
+    + `<path d='M46 24L49.5 35L46 41L42.5 35Z' fill='#E8B858'/>`
+    + `<path d='M60 15L65 27L60 44L55 27Z' fill='#E84A5F' stroke='${strokeHex}' stroke-width='0.9'/>`
+    + `<path d='M74 24L77.5 35L74 41L70.5 35Z' fill='#F28C38'/><path d='M87 20L91 33L87 40L83 33Z' fill='#A855F7'/>`
+    + `<path d='M100 22L104 34L100 41L96 34Z' fill='#6FA9D8'/>`
+    + `<circle cx='60' cy='8.5' r='2' fill='${strokeHex}'/>`
+    + `</svg>`,
+  )
+}
+
+const WATERMARK_DARK_URI = buildWatermarkWingSvg('#d8b680', '0.16')
+const WATERMARK_LIGHT_URI = buildWatermarkWingSvg('#9e7438', '0.14')
+
+const DARK_SVG = buildGothicSvgs('#d8b680', '#d64456', true)
+const LIGHT_SVG = buildGothicSvgs('#9e7438', '#b8293d', false)
+
+const PRISM_STOPS = [...FLANDRE_PRISM_COLORS, FLANDRE_PRISM_COLORS[0]]
+  .map((c, idx, arr) => `${c} ${Math.round((idx / (arr.length - 1)) * 100)}%`)
+  .join(', ')
+
+export function buildStaticThemeCss() {
+  const R = 'html[data-flandre-theme="1"]'
+  const ORN = 'html[data-flandre-theme="1"][data-flandre-ornaments="1"]'
+  // O(1) root attribute selectors (eliminates expensive root-level :has(body...) invalidation during streaming!)
+  const DARK = `${R}[data-flandre-scheme="dark"]`
+  const LIGHT = `${R}[data-flandre-scheme="light"]`
+
+  return `
+/* ==========================================================================
+ * dsh-theme-flandre v0.2 — Antigravity Floating Layout × Scarlet Devil Mansion
+ * ========================================================================== */
+
+${R} {
+  --fl-accent: #B8293D;
+  --fl-accent-soft: rgba(184, 41, 61, 0.14);
+  --fl-orn-primary: rgba(158, 116, 56, 0.44);
+  --fl-orn-primary-soft: rgba(158, 116, 56, 0.24);
+  --fl-orn-diamond: rgba(158, 116, 56, 0.64);
+  --fl-orn-secondary: rgba(184, 41, 61, 0.40);
+  --fl-orn-frame: rgba(158, 116, 56, 0.20);
+  --fl-orn-inset: rgba(158, 116, 56, 0.12);
+  --fl-orn-pattern-opacity: 0.088;
+  --fl-orn-grain-opacity: 0.025;
+  --fl-orn-detail-opacity: 0.92;
+  --fl-jewel-1: #B8293D;
+  --fl-jewel-2: #9E7438;
+  --fl-jewel-3: #497FAE;
+  --fl-paper-base: #FAF4EE;
+  --fl-sidebar-base: #ECE1D4;
+  --fl-composer-base: #FAF4EE;
+  --fl-wash-base: #F4ECE2;
+  --fl-card-shadow: rgba(38, 26, 29, 0.11);
+  --fl-prism-line: linear-gradient(90deg, transparent 0%, rgba(184, 66, 84, 0.30) 22%, rgba(168, 124, 56, 0.38) 50%, rgba(73, 127, 174, 0.28) 78%, transparent 100%);
+  --fl-heading: #B8293D;
+  --fl-inline-code-ink: #875610;
+  --fl-inline-code-border: rgba(158, 116, 56, 0.28);
+  --fl-quote-bar: #7E22CE;
+  --fl-quote-bg: rgba(126, 34, 206, 0.065);
+  --fl-tech-floor-bg: rgba(250, 244, 238, 0.84);
+  --fl-damask: ${LIGHT_SVG.damask};
+  --fl-corner-tl: ${LIGHT_SVG.corners.tl};
+  --fl-corner-tr: ${LIGHT_SVG.corners.tr};
+  --fl-corner-bl: ${LIGHT_SVG.corners.bl};
+  --fl-corner-br: ${LIGHT_SVG.corners.br};
+  --fl-corner-sm-tl: ${LIGHT_SVG.cornersCompact.tl};
+  --fl-corner-sm-tr: ${LIGHT_SVG.cornersCompact.tr};
+  --fl-corner-sm-bl: ${LIGHT_SVG.cornersCompact.bl};
+  --fl-corner-sm-br: ${LIGHT_SVG.cornersCompact.br};
+  --fl-wing-l: ${LIGHT_SVG.wingL};
+  --fl-wing-r: ${LIGHT_SVG.wingR};
+}
+
+${DARK} {
+  --fl-accent: #E84A5F;
+  --fl-accent-soft: rgba(214, 56, 75, 0.22);
+  --fl-orn-primary: rgba(216, 182, 128, 0.44);
+  --fl-orn-primary-soft: rgba(216, 182, 128, 0.22);
+  --fl-orn-diamond: rgba(216, 182, 128, 0.66);
+  --fl-orn-secondary: rgba(214, 68, 86, 0.48);
+  --fl-orn-frame: rgba(216, 182, 128, 0.18);
+  --fl-orn-inset: rgba(216, 182, 128, 0.10);
+  --fl-orn-pattern-opacity: 0.072;
+  --fl-orn-grain-opacity: 0.032;
+  --fl-orn-detail-opacity: 0.92;
+  --fl-jewel-1: #D64456;
+  --fl-jewel-2: #D8B680;
+  --fl-jewel-3: #6FA9D8;
+  --fl-paper-base: #1B1316;
+  --fl-sidebar-base: #181013;
+  --fl-composer-base: #21171B;
+  --fl-wash-base: #140E10;
+  --fl-card-shadow: rgba(6, 2, 4, 0.50);
+  --fl-prism-line: linear-gradient(90deg, transparent 0%, rgba(216, 90, 106, 0.38) 22%, rgba(216, 178, 114, 0.46) 50%, rgba(111, 169, 216, 0.34) 78%, transparent 100%);
+  --fl-heading: #E84A5F;
+  --fl-inline-code-ink: #E8B858;
+  --fl-inline-code-border: rgba(232, 184, 88, 0.26);
+  --fl-quote-bar: #A855F7;
+  --fl-quote-bg: rgba(168, 85, 247, 0.09);
+  --fl-tech-floor-bg: rgba(20, 13, 17, 0.80);
+  --fl-damask: ${DARK_SVG.damask};
+  --fl-corner-tl: ${DARK_SVG.corners.tl};
+  --fl-corner-tr: ${DARK_SVG.corners.tr};
+  --fl-corner-bl: ${DARK_SVG.corners.bl};
+  --fl-corner-br: ${DARK_SVG.corners.br};
+  --fl-corner-sm-tl: ${DARK_SVG.cornersCompact.tl};
+  --fl-corner-sm-tr: ${DARK_SVG.cornersCompact.tr};
+  --fl-corner-sm-bl: ${DARK_SVG.cornersCompact.bl};
+  --fl-corner-sm-br: ${DARK_SVG.cornersCompact.br};
+  --fl-wing-l: ${DARK_SVG.wingL};
+  --fl-wing-r: ${DARK_SVG.wingR};
+}
+
+/* Ornament strength tiers (轻 / 中 / 浓) */
+${R}[data-flandre-ornament-strength="subtle"] {
+  --fl-orn-pattern-opacity: 0.056;
+  --fl-orn-grain-opacity: 0.016;
+  --fl-orn-detail-opacity: 0.66;
+}
+${DARK}[data-flandre-ornament-strength="subtle"] {
+  --fl-orn-pattern-opacity: 0.044;
+  --fl-orn-grain-opacity: 0.020;
+  --fl-orn-detail-opacity: 0.66;
+}
+${R}[data-flandre-ornament-strength="rich"] {
+  --fl-orn-pattern-opacity: 0.122;
+  --fl-orn-grain-opacity: 0.036;
+  --fl-orn-detail-opacity: 1;
+  --fl-orn-frame: rgba(158, 116, 56, 0.30);
+  --fl-orn-primary: rgba(158, 116, 56, 0.58);
+}
+${DARK}[data-flandre-ornament-strength="rich"] {
+  --fl-orn-pattern-opacity: 0.105;
+  --fl-orn-grain-opacity: 0.044;
+  --fl-orn-detail-opacity: 1;
+  --fl-orn-frame: rgba(216, 182, 128, 0.28);
+  --fl-orn-primary: rgba(216, 182, 128, 0.58);
+}
+
+/* Shiki 7-color crystal syntax palette */
+${LIGHT} {
+  --shiki-token-keyword: #B8293D;
+  --shiki-token-string: #B45309;
+  --shiki-token-string-expression: #1F7A53;
+  --shiki-token-constant: #0369A1;
+  --shiki-token-function: #7E22CE;
+  --shiki-token-parameter: #9A4809;
+  --shiki-token-comment: #8D787E;
+  --shiki-token-link: #0369A1;
+}
+
+${DARK} {
+  --shiki-token-keyword: #F2526B;
+  --shiki-token-string: #F28C38;
+  --shiki-token-string-expression: #52B788;
+  --shiki-token-constant: #38BDF8;
+  --shiki-token-function: #C084FC;
+  --shiki-token-parameter: #E8B858;
+  --shiki-token-comment: #7D676E;
+  --shiki-token-link: #38BDF8;
+}
+
+/* ── 1. Top 2px 7-color Crystal Prism Bar (Pure Compositor transform/opacity — zero paint/filter!) ── */
+@keyframes fl-prism-stream {
+  0%   { transform: translate3d(0%, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes fl-prism-sweep {
+  0%   { transform: translate3d(0%, 0, 0); opacity: 0.92; }
+  45%  { transform: translate3d(-25%, 0, 0); opacity: 1; }
+  100% { transform: translate3d(-50%, 0, 0); opacity: 0.86; }
+}
+
+${R}[data-flandre-prism="1"]::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 2px;
+  pointer-events: none;
+  z-index: 9999;
+  background: linear-gradient(90deg, ${PRISM_STOPS});
+  opacity: 0.86;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 0.25s ease;
+}
+
+${R}[data-flandre-prism="1"][data-flandre-prism-streaming="1"]::before {
+  opacity: 0.96;
+  will-change: transform;
+  animation: fl-prism-stream 4.2s linear infinite;
+}
+
+${R}[data-flandre-prism="1"][data-flandre-prism-sweep="1"]::before {
+  will-change: transform, opacity;
+  animation: fl-prism-sweep 1.05s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+/* ── 2. AGY Unified Scarlet Shell Frame (Left + Top + Right) × Inset Rounded-Left Conversation Canvas ── */
+${R} body {
+  position: relative;
+  z-index: 0;
+  background: var(--fl-sidebar-base) !important;
+}
+
+${R} #root {
+  position: relative;
+}
+
+/* Unified seamless shell background connecting Left Sidebar, Top Header Bar, Right Sidebar & Bottom Bar */
+${R} [data-slot="root"] > div,
+${R} [data-phase="hero"],
+${R} [data-phase="active"] {
+  background: var(--fl-sidebar-base) !important;
+}
+
+${R} [data-phase="hero"],
+${R} [data-phase="active"] {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Continuous 48x48 Gothic damask across Top Title Bar & corner wedges around the inset conversation canvas */
+${ORN} [data-phase="hero"]::before,
+${ORN} [data-phase="active"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  opacity: var(--fl-orn-pattern-opacity);
+  background-image: var(--fl-damask);
+  background-size: 48px 48px;
+  background-repeat: repeat;
+}
+
+/* Global full-page panels (Plugins / Schedules) adopt the same inset left-rounded AGY canvas geometry */
+${R}[data-flandre-floating-sidebar="1"] [data-global-panel="true"] {
+  margin: 10px 0 4px 0;
+  border-radius: 14px 0 0 14px;
+  border-top: 1px solid var(--fl-orn-primary-soft);
+  border-left: 1px solid var(--fl-orn-primary-soft);
+  border-bottom: 1px solid var(--fl-orn-primary-soft);
+  background: var(--fl-paper-base);
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 var(--fl-orn-inset);
+}
+
+/* The Inset Conversation Viewport: framed by Left Sidebar + Top Title Bar + Right Sidebar!
+   Left side (top-left & bottom-left) rounded 14px; right side sharp 0px meeting Rightbar seamlessly. */
+${R} [data-conversation-content][data-conversation-variant="main"] {
+  position: relative;
+  isolation: isolate;
+  z-index: 1;
+  overflow: hidden;
+  background: var(--fl-wash-base) !important;
+}
+
+${R}[data-flandre-floating-sidebar="1"] [data-conversation-content][data-conversation-variant="main"] {
+  border-radius: 14px 0 0 14px;
+  border-top: 1px solid var(--fl-orn-primary-soft);
+  border-left: 1px solid var(--fl-orn-primary-soft);
+  border-bottom: 1px solid var(--fl-orn-primary-soft);
+  border-right: none;
+  margin: 0 0 4px 0;
+  box-shadow:
+    inset 0 1px 0 var(--fl-orn-inset),
+    inset 1px 0 0 var(--fl-orn-inset);
+}
+
+/* Wallpaper canvas lives directly inside [data-conversation-content] so 14px 0 0 14px clips it cleanly with zero seam */
+.fl-canvas-wallpaper {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  contain: strict;
+  pointer-events: none;
+  overflow: hidden;
+  user-select: none;
+  border-radius: inherit;
+  background: var(--fl-wash-base);
+}
+
+[data-conversation-content][data-conversation-variant="embedded"] .fl-canvas-wallpaper {
+  display: none !important;
+}
+
+.fl-wallpaper-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  transition: opacity 0.44s ease;
+}
+
+/* Only create a GPU filter pass when user explicitly raises wallpaper blur > 0px */
+${R}[data-flandre-wp-blur="1"] .fl-wallpaper-img {
+  filter: blur(var(--fl-wallpaper-blur, 0px));
+  transform: scale(var(--fl-wallpaper-scale, 1));
+}
+
+.fl-wallpaper-hero {
+  background-position: right center;
+  background-image: var(--fl-hero-wp-light);
+  opacity: 0;
+}
+
+${DARK} .fl-wallpaper-hero {
+  background-image: var(--fl-hero-wp-dark);
+}
+
+.fl-wallpaper-chat {
+  background-position: center center;
+  background-image: var(--fl-chat-wp-light);
+  opacity: 1;
+}
+
+${DARK} .fl-wallpaper-chat {
+  background-image: var(--fl-chat-wp-dark);
+}
+
+${R}[data-flandre-chat-pixel="1"] .fl-wallpaper-chat {
+  image-rendering: pixelated;
+}
+
+.fl-canvas-wallpaper[data-mode="hero"] .fl-wallpaper-hero {
+  opacity: 1;
+}
+
+.fl-canvas-wallpaper[data-mode="hero"] .fl-wallpaper-chat {
+  opacity: 0;
+}
+
+/* Smooth gentle bottom softening on Hero without harsh mid-canvas band break */
+.fl-canvas-wallpaper[data-mode="hero"] .fl-wallpaper-hero {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.96) 56%,
+    rgba(0, 0, 0, 0.68) 82%,
+    rgba(0, 0, 0, 0.24) 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.96) 56%,
+    rgba(0, 0, 0, 0.68) 82%,
+    rgba(0, 0, 0, 0.24) 100%
+  );
+}
+
+.fl-wallpaper-wash {
+  position: absolute;
+  inset: 0;
+  background: var(--fl-wash-base);
+  opacity: var(--fl-wash-opacity, 0.32);
+  transition: opacity 0.22s ease;
+}
+
+.fl-canvas-wallpaper[data-mode="hero"] .fl-wallpaper-wash {
+  opacity: calc(var(--fl-wash-opacity, 0.32) * 0.34);
+}
+
+.fl-wallpaper-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--fl-wash-base) 20%, transparent) 0%,
+    color-mix(in srgb, var(--fl-wash-base) 6%, transparent) 48%,
+    transparent 100%
+  );
+}
+
+/* Full-width bottom softening band spanning 100% of [data-conversation-content] edge-to-edge
+   (covers scrollbar gutter & right aside margin seamlessly with zero vertical seam!) */
+.fl-canvas-wallpaper[data-mode="active"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 152px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--fl-wash-base) 22%, transparent) 44%,
+    color-mix(in srgb, var(--fl-wash-base) 44%, transparent) 100%
+  );
+}
+
+/* ── 3. Optional Custom Sidebar Width Override ── */
+${R}[data-flandre-sidebar-width="custom"] [data-slot="root"] > div:not([data-sidebar-collapsed]):not([data-sidebar-drawer]) {
+  grid-template-columns: var(--fl-sidebar-width-px, 280px) minmax(400px, 1fr) minmax(0px, auto) !important;
+}
+${R}[data-flandre-sidebar-width="custom"] [data-slot="root"] > div[data-rightbar-collapsed]:not([data-sidebar-collapsed]):not([data-sidebar-drawer]) {
+  grid-template-columns: var(--fl-sidebar-width-px, 280px) minmax(0px, 1fr) 0px !important;
+}
+
+/* ── 4. Left Sidebar: Flush Unified AGY Shell + 4.1 Damask + 4.2 Divider + Frosted Rounded Glass Pills ── */
+${R} [data-slot="root"] > div > div:has(> [data-slot="sidebar"]) {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  border-radius: 0;
+  background: var(--fl-sidebar-base);
+  border-right: none !important;
+  box-shadow: none;
+}
+
+/* Non-framed classic flat mode keeps a crisp subtle divider */
+${R}[data-flandre-floating-sidebar="0"] [data-slot="root"] > div > div:has(> [data-slot="sidebar"]) {
+  border-right: 0.5px solid var(--fl-orn-primary-soft) !important;
+}
+
+${R} [data-slot="sidebar"] > div {
+  background: transparent !important;
+}
+
+${ORN} [data-slot="root"] > div > div:has(> [data-slot="sidebar"])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+  opacity: var(--fl-orn-pattern-opacity);
+  background-image: var(--fl-damask);
+  background-size: 48px 48px;
+  background-repeat: repeat;
+}
+
+/* AGY Signature Frosted Rounded Glass Pills inside Flush Left Sidebar (+ 新建会话 & Selected/Hovered Session) */
+${R} [data-slot="root"] > div:not([data-sidebar-collapsed]) [data-slot="sidebar.session.action"] button {
+  border-radius: 10px !important;
+  background: color-mix(in srgb, var(--fl-paper-base) calc(var(--fl-sidebar-opacity, 78) * 0.24%), var(--fl-accent-soft)) !important;
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--fl-orn-primary-soft) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 2px 10px rgba(0, 0, 0, 0.14);
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+${R} [data-slot="root"] > div:not([data-sidebar-collapsed]) [data-slot="sidebar.session.action"] button:hover {
+  background: color-mix(in srgb, var(--fl-paper-base) calc(var(--fl-sidebar-opacity, 78) * 0.34%), var(--fl-accent-soft)) !important;
+  border-color: var(--fl-orn-primary) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.13),
+    0 3px 12px rgba(0, 0, 0, 0.18);
+}
+
+${R} [data-slot="sidebar.workspaces"] [data-row-key^="session:"],
+${R} [data-slot="sidebar.workspaces"] [role="treeitem"] {
+  border-radius: 10px;
+  transition: background-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+${R} [data-slot="sidebar.workspaces"] [data-row-key^="session:"][aria-selected="true"],
+${R} [data-slot="sidebar.workspaces"] [role="treeitem"][aria-selected="true"],
+${R} [data-slot="sidebar"] nav > div:has(button[aria-current="page"]) {
+  border-radius: 10px !important;
+  background-color: color-mix(in srgb, var(--fl-paper-base) calc(var(--fl-sidebar-opacity, 78) * 0.28%), var(--fl-accent-soft)) !important;
+  backdrop-filter: blur(10px);
+  box-shadow:
+    inset 0 0 0 1px var(--fl-orn-primary-soft),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+@media (hover: hover) {
+  ${R} [data-slot="sidebar.workspaces"] [data-row-key^="session:"]:not([aria-selected="true"]):hover {
+    background-color: color-mix(in srgb, var(--fl-paper-base) 16%, var(--fl-accent-soft)) !important;
+    box-shadow: inset 0 0 0 1px var(--fl-orn-inset);
+  }
+}
+
+/* Qmarkdownx 4.2: Sidebar gradient gold-crimson divider + centered 45deg diamond (wide mode only) */
+${ORN} [data-slot="root"] > div:not([data-sidebar-collapsed]) [data-sidebar-scrollport] > div:has(> [data-slot="sidebar.workspaces"]) {
+  position: relative;
+  margin-top: 6px;
+  padding-top: 14px;
+}
+
+${ORN} [data-slot="root"] > div:not([data-sidebar-collapsed]) [data-sidebar-scrollport] > div:has(> [data-slot="sidebar.workspaces"])::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 10px;
+  right: 10px;
+  height: 1px;
+  pointer-events: none;
+  opacity: var(--fl-orn-detail-opacity);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--fl-orn-secondary) 28%,
+    var(--fl-orn-primary) 50%,
+    var(--fl-orn-secondary) 72%,
+    transparent 100%
+  );
+}
+
+${ORN} [data-slot="root"] > div:not([data-sidebar-collapsed]) [data-sidebar-scrollport] > div:has(> [data-slot="sidebar.workspaces"])::before {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  transform: translateX(-50%) rotate(45deg);
+  border: 1px solid var(--fl-orn-diamond);
+  background: var(--fl-sidebar-base);
+  pointer-events: none;
+  z-index: 1;
+  opacity: var(--fl-orn-detail-opacity);
+}
+
+/* ── B2. Vector 7-Color Crystal Wing Brand Crest & Wordmark ── */
+.fl-brand-crest {
+  display: block;
+  flex: none;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.22));
+}
+
+.fl-brand-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1;
+  user-select: none;
+}
+
+.fl-brand-title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--dsw-alias-label-primary);
+}
+
+.fl-brand-pill {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--fl-orn-primary-soft);
+  background: var(--fl-accent-soft);
+  color: var(--fl-accent);
+}
+
+/* ── 5. Unified Seamless Top Header Bar + 4.5 View Tabs Wing & Diamond ── */
+${R} [data-phase="active"] > [data-slot="conversation.header"] > header,
+${R} [data-phase="active"] > [data-slot="conversation.header"] > div,
+${R} [data-phase="hero"] > [data-slot="conversation.header"] > header,
+${R} [data-phase="hero"] > [data-slot="conversation.header"] > div {
+  position: relative;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  border-bottom-color: transparent !important;
+}
+
+${R} [data-phase="hero"] > [data-slot="conversation.header"] > header {
+  padding-bottom: 8px;
+}
+
+${R} [data-phase="hero"] > [data-slot="conversation.header"],
+${R} [data-phase="active"] > [data-slot="conversation.header"] {
+  position: relative;
+  z-index: 6;
+}
+
+/* Non-framed classic flat mode keeps a delicate bottom prism hairline on active header */
+${ORN}[data-flandre-floating-sidebar="0"] [data-phase="active"] > [data-slot="conversation.header"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  pointer-events: none;
+  opacity: var(--fl-orn-detail-opacity);
+  background: var(--fl-prism-line);
+}
+
+/* Qmarkdownx 4.5 on Active Session view tabs (placed after last child to never overlap More button) */
+${ORN} div:has(> [data-conversation-tabs]) > :last-child {
+  position: relative;
+}
+
+@media (min-width: 680px) {
+  ${ORN} div:has(> [data-conversation-tabs]) > :last-child::after {
+    content: "";
+    position: absolute;
+    left: calc(100% + 14px);
+    top: 50%;
+    width: 48px;
+    height: 7px;
+    transform: translateY(-50%);
+    background-image: var(--fl-wing-r);
+    background-repeat: no-repeat;
+    background-size: 48px 7px;
+    opacity: var(--fl-orn-detail-opacity);
+    pointer-events: none;
+    user-select: none;
+  }
+}
+
+${ORN} [data-conversation-tabs] [role="tab"][aria-selected="true"] {
+  color: var(--fl-accent) !important;
+  padding-left: calc(var(--dsh-tab-hit-inline, 10px) + 10px);
+}
+
+${ORN} [data-conversation-tabs] [role="tab"][aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  left: var(--dsh-tab-hit-inline, 10px);
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  transform: translateY(-50%) rotate(45deg);
+  background: var(--fl-orn-diamond);
+  opacity: var(--fl-orn-detail-opacity);
+  pointer-events: none;
+}
+
+${ORN} [data-conversation-tabs] [role="tab"][aria-selected="true"]::after {
+  background: linear-gradient(90deg, var(--fl-accent) 0%, var(--fl-orn-primary) 100%) !important;
+}
+
+/* ── 6. Conversation Column Geometry (strict <length> math) & Hero Quote Pill ── */
+${R}[data-flandre-col-width="custom"] [data-conversation-content][data-conversation-variant="main"] {
+  --dsh-chat-content-width-resolved: var(
+    --dsh-chat-user-width,
+    clamp(320px, min(calc(var(--dsh-conversation-column-width) - 64px), var(--fl-col-max-width, 780px)), 960px)
+  );
+  --dsh-chat-content-width: var(--dsh-chat-content-width-resolved);
+}
+
+${R} [data-conversation-scroll] {
+  position: relative;
+  z-index: 1;
+}
+
+/* Suppress official home breaching whale canvas (belt-and-suspenders alongside slot shield) */
+${R}[data-flandre-hide-whale="1"] [data-home-whale] {
+  display: none !important;
+}
+
+/* Custom Hero headline ("探索未至之境") & superscript badge ("预览版") — zero React DOM mutation */
+${R}[data-flandre-custom-headline="1"] [data-phase="hero"] span:has([data-slot="conversation.hero.brand.mark"]) + span > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0;
+  line-height: 0;
+}
+
+${R}[data-flandre-custom-headline="1"] [data-phase="hero"] span:has([data-slot="conversation.hero.brand.mark"]) + span > span:first-child::after {
+  content: var(--fl-hero-headline);
+  font-family: Georgia, 'Times New Roman', 'Noto Serif SC', 'Songti SC', serif;
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--dsw-alias-label-primary);
+  text-shadow: 0 2px 14px color-mix(in srgb, var(--fl-wash-base) 72%, transparent);
+}
+
+${R}[data-flandre-custom-headline="1"] [data-phase="hero"] span:has([data-slot="conversation.hero.brand.mark"]) + span > span:nth-child(2) {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0;
+  line-height: 0;
+  padding: 2px 8px 1px;
+  border-color: var(--fl-orn-primary-soft);
+  background: color-mix(in srgb, var(--fl-accent-soft) 84%, var(--fl-paper-base));
+  box-shadow: inset 0 0 0 1px var(--fl-orn-inset);
+}
+
+${R}[data-flandre-custom-headline="1"] [data-phase="hero"] span:has([data-slot="conversation.hero.brand.mark"]) + span > span:nth-child(2)::after {
+  content: var(--fl-hero-badge);
+  font-family: var(--ds-font-family-code, ui-monospace, monospace);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--dsw-alias-label-primary-bluish);
+}
+
+${R}[data-flandre-hide-hero-badge="1"] [data-phase="hero"] span:has([data-slot="conversation.hero.brand.mark"]) + span > span:nth-child(2) {
+  display: none !important;
+}
+
+.fl-hero-quote-wrap {
+  position: absolute;
+  top: clamp(24px, 7vh, 72px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  pointer-events: none;
+  max-width: min(620px, calc(100% - 144px));
+  display: flex;
+  justify-content: center;
+}
+
+.fl-hero-quote-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 7px 18px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fl-paper-base) 74%, transparent);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--fl-orn-primary-soft);
+  box-shadow:
+    inset 0 0 0 1px var(--fl-orn-inset),
+    0 8px 28px var(--fl-card-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: 0.03em;
+}
+
+.fl-hero-quote-text {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Qmarkdownx 4.5 flanking 48x7px fading gold-crimson wings on Hero quote pill */
+@media (min-width: 640px) {
+  ${ORN} .fl-hero-quote-pill::before,
+  ${ORN} .fl-hero-quote-pill::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 48px;
+    height: 7px;
+    transform: translateY(-50%);
+    background-repeat: no-repeat;
+    background-size: 48px 7px;
+    opacity: var(--fl-orn-detail-opacity);
+    pointer-events: none;
+    user-select: none;
+  }
+  ${ORN} .fl-hero-quote-pill::before {
+    right: calc(100% + 12px);
+    background-image: var(--fl-wing-l);
+  }
+  ${ORN} .fl-hero-quote-pill::after {
+    left: calc(100% + 12px);
+    background-image: var(--fl-wing-r);
+  }
+}
+
+.fl-quote-diamond {
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: var(--fl-accent);
+  box-shadow: 0 0 0 1px var(--fl-orn-primary-soft);
+  opacity: 0.88;
+  flex: none;
+}
+
+.fl-hero-sticker {
+  position: absolute;
+  left: 24px;
+  bottom: 20px;
+  z-index: 2;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.88;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.fl-hero-sticker img {
+  display: block;
+  max-width: 146px;
+  max-height: 112px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.24));
+}
+
+@media (max-width: 780px) {
+  .fl-hero-sticker { display: none; }
+  .fl-hero-quote-wrap { max-width: calc(100% - 48px); }
+  .fl-hero-quote-pill { font-size: 12px; padding: 6px 14px; }
+}
+
+/* ── 7. Active Chat Parchment Reading Column ([data-chat-flow]) — 4.3 Victorian Corners, Grain, Watermark & Parchment Chibi ── */
+${R} [data-phase="active"] [data-chat-flow] {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  max-width: min(calc(var(--dsh-chat-content-width) + 56px), 100%);
+  padding: 26px 30px 32px;
+  border-radius: 18px;
+  background-color: color-mix(in srgb, var(--fl-paper-base) calc(var(--fl-col-opacity, 64) * 1%), transparent);
+  background-image: var(--fl-grain-tile);
+  background-size: 128px 128px;
+  background-repeat: repeat;
+  border: 1px solid var(--fl-orn-primary-soft);
+  box-shadow: inset 0 0 0 1px var(--fl-orn-inset), 0 16px 44px var(--fl-card-shadow);
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, padding 0.2s ease;
+}
+
+/* Only attach backdrop-filter when columnBlur > 0px and not in 0% full-clear mode */
+${R}[data-flandre-col-blur="1"]:not([data-flandre-col-clear="1"]) [data-phase="active"] [data-chat-flow] {
+  backdrop-filter: blur(var(--fl-col-blur, 3px));
+}
+
+/* Reserve clean zero-overlap parchment footer / header stage for Chibi Flandre */
+${R}[data-flandre-parchment-chibi="bottom"] [data-phase="active"] [data-chat-flow] {
+  padding-bottom: 140px;
+}
+
+${R}[data-flandre-parchment-chibi="top"] [data-phase="active"] [data-chat-flow] {
+  padding-top: 120px;
+}
+
+/* At 0% column opacity: vanish outer paper card cleanly while keeping Chibi & technical blocks crisp */
+${R}[data-flandre-col-clear="1"] [data-phase="active"] [data-chat-flow] {
+  background-color: transparent;
+  background-image: none;
+  backdrop-filter: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* Dedicated Parchment Chibi Flandre on ::before (independent from left sidebar sticker; auto-switches idle <-> AI thinking) */
+${R}:not([data-flandre-parchment-chibi="off"]) [data-phase="active"] [data-chat-flow]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  user-select: none;
+  z-index: 2;
+  opacity: calc(var(--fl-parchment-chibi-opacity, 92) / 100);
+  background-image: var(--fl-parchment-chibi-idle, var(--fl-chibi-idle));
+  background-repeat: no-repeat;
+  background-position: right 22px bottom 14px;
+  background-size: auto 116px;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.24));
+  transition: opacity 0.22s ease;
+}
+
+${R}[data-flandre-parchment-chibi="top"] [data-phase="active"] [data-chat-flow]::before {
+  background-position: right 22px top 12px;
+  background-size: auto 96px;
+}
+
+${R}[data-flandre-ai-running="1"]:not([data-flandre-parchment-chibi="off"]) [data-phase="active"] [data-chat-flow]::before {
+  background-image: var(--fl-parchment-chibi-think, var(--fl-chibi-think));
+}
+
+${ORN}:not([data-flandre-col-clear="1"]) [data-phase="active"] [data-chat-flow]::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--fl-orn-frame);
+  pointer-events: none;
+  user-select: none;
+  z-index: -1;
+  opacity: var(--fl-orn-detail-opacity);
+  background-origin: border-box;
+  background-repeat: no-repeat;
+  background-position: top left, top right, bottom left, bottom right, top center, bottom center;
+  background-size: 28px 28px, 28px 28px, 28px 28px, 28px 28px, 46% 1px, 46% 1px;
+  background-image:
+    var(--fl-corner-tl),
+    var(--fl-corner-tr),
+    var(--fl-corner-bl),
+    var(--fl-corner-br),
+    linear-gradient(90deg, transparent, var(--fl-orn-primary), transparent),
+    linear-gradient(90deg, transparent, var(--fl-orn-primary), transparent);
+}
+
+/* Subtle Scarlet Devil Mansion 7-crystal wing parchment watermark (when not sharing top corner with Chibi) */
+${ORN}[data-flandre-parchment-watermark="1"]:not([data-flandre-col-clear="1"]):not([data-flandre-parchment-chibi="top"]) [data-phase="active"] [data-chat-flow]::after {
+  background-position: top left, top right, bottom left, bottom right, top center, bottom center, right 22px top 16px;
+  background-size: 28px 28px, 28px 28px, 28px 28px, 28px 28px, 46% 1px, 46% 1px, 92px 43px;
+  background-image:
+    var(--fl-corner-tl),
+    var(--fl-corner-tr),
+    var(--fl-corner-bl),
+    var(--fl-corner-br),
+    linear-gradient(90deg, transparent, var(--fl-orn-primary), transparent),
+    linear-gradient(90deg, transparent, var(--fl-orn-primary), transparent),
+    ${WATERMARK_LIGHT_URI};
+}
+
+${DARK}[data-flandre-ornaments="1"][data-flandre-parchment-watermark="1"]:not([data-flandre-col-clear="1"]):not([data-flandre-parchment-chibi="top"]) [data-phase="active"] [data-chat-flow]::after {
+  background-image:
+    var(--fl-corner-tl),
+    var(--fl-corner-tr),
+    var(--fl-corner-bl),
+    var(--fl-corner-br),
+    linear-gradient(90deg, transparent, var(--fl-orn-primary), transparent),
+    linear-gradient(90deg, transparent, var(--fl-orn-primary), transparent),
+    ${WATERMARK_DARK_URI};
+}
+
+/* Active Chat Thinking Chain crimson-gold jewel accent */
+${ORN} [data-phase="active"] [data-variant="think"] {
+  border-left: 2px solid var(--fl-orn-primary) !important;
+  padding-left: 10px;
+}
+
+/* Replace official running blue whale tail with pure-compositor rotating Flandre crystal prism (O(1) attr, zero :has()!) */
+@keyframes fl-crystal-spin {
+  0%   { transform: rotate(45deg) scale(0.92); opacity: 0.88; }
+  50%  { transform: rotate(225deg) scale(1.08); opacity: 1; }
+  100% { transform: rotate(405deg) scale(0.92); opacity: 0.88; }
+}
+
+${R}[data-flandre-brand="1"] [data-flandre-running-prism="1"] > * {
+  display: none !important;
+}
+
+${R}[data-flandre-brand="1"] [data-flandre-running-prism="1"]::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 2px;
+  background: conic-gradient(from 0deg, #E84A5F, #F28C38, #E8B858, #52B788, #38BDF8, #A855F7, #E84A5F);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 0 6px rgba(232, 74, 95, 0.55);
+  will-change: transform, opacity;
+  animation: fl-crystal-spin 2.2s linear infinite;
+}
+
+/* ── 7.5 Low/0% Opacity Technical Block Readability Floor (Code, Tables, Thinking, Tool Calls) ── */
+${R}[data-flandre-col-clear="1"] [data-phase="active"] [data-chat-group-part="response"] {
+  text-shadow: 0 1px 6px color-mix(in srgb, var(--fl-wash-base) 70%, transparent);
+}
+
+${R}[data-flandre-low-col="1"] [data-phase="active"] [data-chat-group-part="response"] .md-code-block,
+${R}[data-flandre-low-col="1"] [data-phase="active"] [data-chat-group-part="response"] .md-code-block pre,
+${R}[data-flandre-low-col="1"] [data-phase="active"] [data-chat-group-part="response"] .md-code-block pre.shiki {
+  background: var(--fl-tech-floor-bg) !important;
+  backdrop-filter: blur(12px);
+}
+
+${R}[data-flandre-low-col="1"] [data-phase="active"] [data-chat-group-part="response"] table {
+  background: var(--fl-tech-floor-bg);
+  backdrop-filter: blur(10px);
+  border-radius: 10px;
+  border: 1px solid var(--fl-orn-primary-soft);
+}
+
+${R}[data-flandre-low-col="1"] [data-phase="active"] [data-variant="think"] {
+  background: var(--fl-tech-floor-bg);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--fl-orn-primary-soft);
+  border-radius: 10px;
+  padding: 5px 12px;
+}
+
+${R}[data-flandre-low-col="1"] [data-phase="active"] [data-chat-call-id],
+${R}[data-flandre-low-col="1"] [data-phase="active"] [data-chat-flow-kind="turn-process"] {
+  background: var(--fl-tech-floor-bg);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--fl-orn-inset);
+  border-radius: 10px;
+  padding: 4px 10px;
+}
+
+/* Harmonize expanded reasoning sticky header with translucent parchment */
+${R} [data-phase="active"] [data-variant="think"][data-expanded] [data-disclosure-header] {
+  background: color-mix(in srgb, var(--fl-paper-base) 88%, transparent) !important;
+  backdrop-filter: blur(8px);
+  border-radius: 8px;
+}
+
+/* ── 8. Antigravity Content Layering + 4.7 Qmarkdownx Markdown Prose & Code Block Ornaments ── */
+${R} [data-chat-flow-kind="user"] [data-slot="conversation.chat.node"] > div > div > div:first-child {
+  border-radius: 16px;
+  border: 1px solid var(--fl-orn-primary-soft);
+  box-shadow: inset 0 0 0 1px var(--fl-orn-inset);
+  backdrop-filter: blur(10px);
+}
+
+${R} [data-chat-group-part="response"] h1,
+${R} [data-chat-group-part="response"] h2,
+${R} [data-chat-group-part="response"] h3 {
+  color: var(--fl-heading);
+}
+
+${R} [data-chat-group-part="response"] h1 {
+  padding-bottom: 6px;
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(90deg, var(--fl-orn-secondary) 0%, var(--fl-orn-primary) 55%, transparent 100%) 1;
+}
+
+${ORN} [data-chat-group-part="response"] h2 {
+  position: relative;
+  padding-left: 14px;
+}
+
+${ORN} [data-chat-group-part="response"] h2::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  transform: translateY(-50%) rotate(45deg);
+  background: var(--fl-orn-diamond);
+  opacity: var(--fl-orn-detail-opacity);
+}
+
+${R} [data-chat-group-part="response"] :not(pre) > code {
+  color: var(--fl-inline-code-ink);
+  border: 1px solid var(--fl-inline-code-border);
+  border-radius: 5px;
+}
+
+/* Qmarkdownx 4.7: Blockquote vertical crimson-purple-gold gradient bar */
+${R} [data-chat-group-part="response"] blockquote {
+  position: relative;
+  border-left: 0;
+  padding: 10px 16px 10px 18px;
+  background: var(--fl-quote-bg);
+  border: 1px solid var(--fl-orn-inset);
+  border-left-width: 0;
+  border-radius: 0 10px 10px 0;
+}
+
+${R} [data-chat-group-part="response"] blockquote::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--fl-quote-bar) 0%, var(--fl-accent) 62%, var(--fl-jewel-2) 100%);
+}
+
+/* Qmarkdownx 4.7: <hr> gradient rule + centered 45deg hollow diamond */
+${ORN} [data-chat-group-part="response"] hr {
+  border: 0;
+  height: 1px;
+  position: relative;
+  overflow: visible;
+  opacity: var(--fl-orn-detail-opacity);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--fl-orn-secondary) 28%,
+    var(--fl-orn-primary) 50%,
+    var(--fl-orn-secondary) 72%,
+    transparent 100%
+  );
+}
+
+${ORN} [data-chat-group-part="response"] hr::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  border: 1px solid var(--fl-orn-diamond);
+  background: var(--fl-paper-base);
+}
+
+/* Fenced code blocks: Gothic gold frame + banner prism hairline (keeps sticky banner & copy intact) */
+${R} [data-chat-group-part="response"] .md-code-block {
+  border: 1px solid var(--fl-orn-primary-soft);
+  box-shadow: inset 0 1px 0 var(--fl-orn-inset), 0 6px 20px rgba(0, 0, 0, 0.14);
+}
+
+${ORN} [data-chat-group-part="response"] .md-code-block [data-code-block-banner] {
+  position: relative;
+  border-bottom: 1px solid var(--fl-orn-inset);
+}
+
+${ORN} [data-chat-group-part="response"] .md-code-block [data-code-block-banner]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  pointer-events: none;
+  opacity: var(--fl-orn-detail-opacity);
+  background: var(--fl-prism-line);
+}
+
+/* Tables & lists subtle gold harmony */
+${R} [data-chat-group-part="response"] table th {
+  border-bottom-color: var(--fl-orn-primary);
+  color: var(--fl-heading);
+  background: color-mix(in srgb, var(--fl-accent-soft) 38%, transparent);
+}
+${R} [data-chat-group-part="response"] table th:first-child {
+  padding-left: 12px;
+  border-top-left-radius: 8px;
+}
+${R} [data-chat-group-part="response"] table th:last-child {
+  padding-right: 12px;
+  border-top-right-radius: 8px;
+}
+${R} [data-chat-group-part="response"] table td {
+  border-bottom-color: var(--fl-orn-primary-soft);
+}
+${R} [data-chat-group-part="response"] table td:first-child {
+  padding-left: 12px;
+}
+${R} [data-chat-group-part="response"] table td:last-child {
+  padding-right: 12px;
+}
+${R} [data-chat-group-part="response"] ul > li::marker {
+  color: var(--fl-orn-primary);
+}
+
+/* ── 9. Floating Rounded Composer Card ([data-composer-card]) + Full-Width Seam-Free Backdrop + 4.6 Jewel Stats ── */
+/* Keep [data-composer-seat] completely transparent so it never stops short of the right scrollbar gutter;
+   full-width bottom softening is handled seamlessly by .fl-canvas-wallpaper[data-mode="active"]::after */
+${R} [data-phase="active"] [data-composer-seat] {
+  background: transparent !important;
+  padding-top: 14px;
+  padding-bottom: 10px;
+}
+
+${R} [data-composer-seat] [data-composer-card] {
+  position: relative;
+  isolation: isolate;
+  border-radius: 20px !important;
+  background: color-mix(in srgb, var(--fl-composer-base) calc(var(--fl-composer-opacity, 84) * 1%), transparent) !important;
+  backdrop-filter: blur(16px);
+  box-shadow:
+    inset 0 0 0 1px var(--fl-orn-inset),
+    0 0 0 1px var(--fl-orn-primary-soft),
+    0 12px 36px var(--fl-card-shadow) !important;
+  transition: box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+${ORN}[data-flandre-composer-ornaments="1"] [data-composer-seat] [data-composer-card] {
+  padding: 12px 8px 8px !important;
+}
+
+${ORN}[data-flandre-composer-ornaments="1"] [data-composer-seat] [data-composer-card]::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 17px;
+  border: 1px solid var(--fl-orn-frame);
+  pointer-events: none;
+  user-select: none;
+  z-index: -1;
+  opacity: var(--fl-orn-detail-opacity);
+  background-origin: border-box;
+  background-repeat: no-repeat;
+  background-position: top left, top right, bottom left, bottom right, top center, bottom center;
+  background-size: 16px 16px, 16px 16px, 16px 16px, 16px 16px, 38% 1px, 38% 1px;
+  background-image:
+    var(--fl-corner-sm-tl),
+    var(--fl-corner-sm-tr),
+    var(--fl-corner-sm-bl),
+    var(--fl-corner-sm-br),
+    linear-gradient(90deg, transparent, var(--fl-orn-primary), transparent),
+    linear-gradient(90deg, transparent, var(--fl-orn-primary), transparent);
+}
+
+${R} [data-composer-seat] [data-composer-card]:focus-within {
+  box-shadow:
+    inset 0 0 0 1px var(--fl-orn-inset),
+    0 0 0 1px var(--fl-accent),
+    0 0 0 3px var(--fl-accent-soft),
+    0 16px 42px var(--fl-card-shadow) !important;
+}
+
+/* Qmarkdownx 4.6: Three-color jewel 45deg diamond separators in Composer stats dock */
+${ORN} [data-composer-stat] span[aria-hidden="true"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 12px;
+  font-size: 0 !important;
+  line-height: 0;
+  margin: 0 3px !important;
+  vertical-align: middle;
+}
+
+${ORN} [data-composer-stat] span[aria-hidden="true"]::before {
+  content: "";
+  display: block;
+  width: 4.5px;
+  height: 4.5px;
+  transform: rotate(45deg);
+  background: var(--fl-jewel-1);
+  opacity: 0.84;
+}
+
+${ORN} [data-composer-stat="usage"] span[aria-hidden="true"]::before {
+  background: var(--fl-jewel-3);
+}
+
+${ORN} [data-slot="conversation.composer.dock"] > [data-slot-item]:not(:first-child) {
+  display: inline-flex;
+  align-items: center;
+}
+
+${ORN} [data-slot="conversation.composer.dock"] > [data-slot-item]:not(:first-child)::before {
+  content: "";
+  display: inline-block;
+  width: 4.5px;
+  height: 4.5px;
+  margin-right: 10px;
+  transform: rotate(45deg);
+  background: var(--fl-jewel-2);
+  opacity: 0.84;
+  flex: none;
+}
+
+/* ── B1. 24px Scarlet Devil Mansion Bottom Status Bar (shell.bottom, priority 10) ── */
+${R} [data-shell-bottom] {
+  background: transparent !important;
+  overflow: visible !important;
+}
+
+.fl-bottom-bar {
+  position: relative;
+  height: 24px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--fl-sidebar-base);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  line-height: 1;
+  user-select: none;
+  box-sizing: border-box;
+}
+
+.fl-bottom-bar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  pointer-events: none;
+  background: var(--fl-prism-line);
+}
+
+.fl-bottom-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.fl-bottom-swatch {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  background-color: transparent;
+  background-image: var(--fl-avatar-icon);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.34));
+}
+
+.fl-bottom-item {
+  white-space: nowrap;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.fl-bottom-mode {
+  color: var(--dsw-alias-label-primary);
+  font-weight: 500;
+}
+
+.fl-bottom-btn {
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.fl-bottom-btn:hover,
+.fl-bottom-btn[data-active="1"] {
+  background: var(--fl-accent-soft);
+  border-color: var(--fl-orn-primary-soft);
+  color: var(--dsw-alias-label-primary);
+}
+
+.fl-jewel-sep {
+  display: inline-block;
+  width: 4.5px;
+  height: 4.5px;
+  transform: rotate(45deg);
+  flex: none;
+  opacity: 0.85;
+  background: var(--fl-jewel-1);
+}
+.fl-jewel-sep[data-jewel="2"] { background: var(--fl-jewel-2); }
+.fl-jewel-sep[data-jewel="3"] { background: var(--fl-jewel-3); }
+
+/* ── 10. Right Sidebar: Flush Square Unified AGY Shell (Sharp 90deg Seam Meeting Conversation Canvas) ── */
+${R} [data-rightbar-col] {
+  border-left-color: transparent;
+}
+
+/* Flush square surface matching Left Sidebar & Top Title Bar continuously — zero outer gaps or rounded corners */
+${R} [data-rightbar-col] [data-sidebar-right-panel="push"] [data-dockkit-host="dock"] {
+  padding: 0;
+}
+
+${R} [data-rightbar-col] [data-sidebar-right-panel="push"] [data-dockkit-pane],
+${R} [data-rightbar-col] [data-sidebar-right-panel="push"] [data-dockkit-empty] {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  border-radius: 0 !important;
+  background: var(--fl-sidebar-base) !important;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+/* Clean vertical hairline along the sharp 90deg right edge of the conversation canvas */
+${R} [data-rightbar-col] [data-sidebar-right-panel="push"] [data-dockkit-host="dock"][data-dockkit-column="0"] > [data-dockkit-pane],
+${R} [data-rightbar-col] [data-sidebar-right-panel="push"] [data-dockkit-empty] {
+  border-left: 1px solid var(--fl-orn-primary-soft) !important;
+}
+
+/* Matching 48x48 Gothic damask across Right Sidebar (zero conflict with ::after flash glow) */
+${ORN} [data-rightbar-col] [data-sidebar-right-panel="push"] [data-dockkit-pane]::before,
+${ORN} [data-rightbar-col] [data-sidebar-right-panel="push"] [data-dockkit-empty]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+  opacity: var(--fl-orn-pattern-opacity);
+  background-image: var(--fl-damask);
+  background-size: 48px 48px;
+  background-repeat: repeat;
+}
+
+${ORN} [data-rightbar-col] [data-sidebar-right-panel="push"] [data-dockkit-pane] [data-dockkit-strip] {
+  position: relative;
+  padding-bottom: 8px;
+}
+
+${ORN} [data-rightbar-col] [data-sidebar-right-panel="push"] [data-dockkit-pane] [data-dockkit-strip]::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 1px;
+  pointer-events: none;
+  opacity: var(--fl-orn-detail-opacity);
+  background: var(--fl-prism-line);
+}
+
+/* Fullscreen rightbar stays full-bleed unified shell; detached floating dock windows keep rounded glass */
+${R} [data-rightbar-col] [data-sidebar-right-panel="fullscreen"] [data-dockkit-pane],
+${R} [data-rightbar-col] [data-sidebar-right-panel="fullscreen"] [data-dockkit-empty] {
+  background: var(--fl-paper-base) !important;
+}
+
+${R} [data-rightbar-col] [data-dockkit-float] {
+  border-radius: 14px;
+  border: 1px solid var(--fl-orn-primary-soft);
+  background: color-mix(in srgb, var(--fl-paper-base) 92%, transparent);
+  backdrop-filter: blur(18px);
+}
+
+/* ── 11. Sidebar Bottom-Left Sticker & Quick Tuner Trigger ── */
+.fl-sidebar-footer-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.fl-sidebar-sticker {
+  position: relative;
+  padding: 10px 6px 4px;
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-end;
+  pointer-events: none;
+  user-select: none;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--dsw-alias-bg-base) 26%, transparent));
+}
+
+.fl-sidebar-sticker::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 6px;
+  right: 6px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--fl-orn-primary-soft) 30%, var(--fl-orn-primary) 50%, var(--fl-orn-primary-soft) 70%, transparent 100%);
+}
+
+.fl-sidebar-sticker img {
+  display: block;
+  max-width: 112px;
+  max-height: 86px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  opacity: 0.92;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.22));
+}
+
+.fl-sidebar-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  box-sizing: border-box;
+}
+
+.fl-sidebar-trigger:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+  border-color: var(--fl-orn-primary-soft);
+}
+
+.fl-sidebar-trigger[data-active="1"] {
+  background: var(--fl-accent-soft);
+  border-color: var(--fl-orn-primary-soft);
+}
+
+.fl-sidebar-trigger[data-wide="0"] {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 10px;
+}
+
+.fl-crystal-swatch {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  background-color: transparent;
+  background-image: var(--fl-avatar-icon);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.30));
+}
+
+.fl-sidebar-trigger[data-wide="0"] .fl-crystal-swatch {
+  width: 26px;
+  height: 26px;
+}
+
+.fl-tuner-head .fl-crystal-swatch {
+  width: 30px;
+  height: 30px;
+}
+
+.fl-trigger-label {
+  flex: 1;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fl-trigger-badge {
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--fl-accent-soft);
+  color: var(--fl-accent);
+  font-weight: 600;
+}
+
+/* ── 12. Pixel Flandre Composer Companion ── */
+.fl-companion {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 14;
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 0.2s ease;
+}
+
+.fl-companion[data-visible="1"] {
+  opacity: 1;
+}
+
+.fl-companion-sprite {
+  width: 38px;
+  height: 38px;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 100% 100%;
+  background-image: var(--fl-caret-idle);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  transform-origin: center bottom;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.28));
+}
+
+.fl-companion[data-dir="left"] .fl-companion-sprite {
+  transform: scaleX(-1);
+}
+
+.fl-companion[data-state="run"] .fl-companion-sprite {
+  background-image: var(--fl-caret-run);
+  background-size: calc(38px * 8) 38px;
+  animation: fl-companion-run-strip 0.52s steps(8, end) infinite;
+}
+
+.fl-companion[data-hop="1"] .fl-companion-sprite {
+  animation: fl-companion-hop 0.36s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+@keyframes fl-companion-run-strip {
+  from { background-position: 0px 0px; }
+  to { background-position: calc(38px * 8 * -1) 0px; }
+}
+
+@keyframes fl-companion-hop {
+  0%, 100% { transform: translateY(0); }
+  42% { transform: translateY(-10px) scale(1.06); }
+}
+
+/* ── 13. Scarlet Red-Wine Click Splash ── */
+.fl-click-splash-host {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  overflow: hidden;
+}
+
+.fl-splash-burst {
+  position: fixed;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.fl-splash-ring {
+  position: absolute;
+  left: -10px;
+  top: -10px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--fl-splash-ring, var(--fl-accent));
+  box-sizing: border-box;
+  will-change: transform, opacity;
+}
+
+.fl-splash-drop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50% 50% 50% 15%;
+  will-change: transform, opacity;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.24);
+}
+
+/* ── 14. Custom Crimson Spearhead Cursor (full semantic protection: text / pointer / col-resize) ── */
+${R}[data-flandre-cursor="1"],
+${R}[data-flandre-cursor="1"] body {
+  cursor: var(--fl-cursor-url, auto);
+}
+${R}[data-flandre-cursor="1"] [contenteditable="true"],
+${R}[data-flandre-cursor="1"] input[type="text"],
+${R}[data-flandre-cursor="1"] input[type="search"],
+${R}[data-flandre-cursor="1"] input[type="url"],
+${R}[data-flandre-cursor="1"] textarea,
+${R}[data-flandre-cursor="1"] pre,
+${R}[data-flandre-cursor="1"] code,
+${R}[data-flandre-cursor="1"] .cm-content {
+  cursor: text !important;
+}
+${R}[data-flandre-cursor="1"] a[href],
+${R}[data-flandre-cursor="1"] button:not(:disabled),
+${R}[data-flandre-cursor="1"] [role="button"],
+${R}[data-flandre-cursor="1"] [role="tab"],
+${R}[data-flandre-cursor="1"] summary,
+${R}[data-flandre-cursor="1"] .fl-toggle-row,
+${R}[data-flandre-cursor="1"] input[type="range"] {
+  cursor: pointer !important;
+}
+${R}[data-flandre-cursor="1"] [data-side="sidebar"],
+${R}[data-flandre-cursor="1"] [data-side="rightbar"],
+${R}[data-flandre-cursor="1"] [data-side="left"],
+${R}[data-flandre-cursor="1"] [data-side="right"] {
+  cursor: col-resize !important;
+}
+
+/* ── 15. Antigravity-Style Floating Live Tuner Drawer (auto-avoids rightbar & bottom bar) ── */
+.fl-tuner-drawer {
+  position: fixed;
+  right: calc(var(--fl-rightbar-offset, 0px) + 18px);
+  top: 18px;
+  bottom: calc(var(--fl-bottom-bar-h, 0px) + 18px);
+  width: min(356px, calc(100vw - var(--fl-rightbar-offset, 0px) - 36px));
+  z-index: 90;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--fl-paper-base) 92%, transparent);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--fl-orn-primary-soft);
+  box-shadow:
+    inset 0 0 0 1px var(--fl-orn-inset),
+    0 24px 64px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--dsw-alias-label-primary);
+  overflow: hidden;
+  font-family: var(--dsw-font-family);
+  transition: right 0.2s ease, bottom 0.2s ease;
+}
+
+${ORN} .fl-tuner-drawer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  user-select: none;
+  z-index: -1;
+  background-image: var(--fl-grain-tile);
+  background-size: 128px 128px;
+  background-repeat: repeat;
+}
+
+${ORN} .fl-tuner-drawer::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 13px;
+  border: 1px solid var(--fl-orn-frame);
+  pointer-events: none;
+  user-select: none;
+  z-index: 2;
+  opacity: var(--fl-orn-detail-opacity);
+  background-origin: border-box;
+  background-repeat: no-repeat;
+  background-position: top left, top right, bottom left, bottom right;
+  background-size: 20px 20px, 20px 20px, 20px 20px, 20px 20px;
+  background-image:
+    var(--fl-corner-sm-tl),
+    var(--fl-corner-sm-tr),
+    var(--fl-corner-sm-bl),
+    var(--fl-corner-sm-br);
+}
+
+.fl-tuner-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 15px 17px 13px;
+  border-bottom: 1px solid transparent;
+}
+
+.fl-tuner-head::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 1px;
+  pointer-events: none;
+  background: var(--fl-prism-line);
+}
+
+.fl-tuner-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.fl-tuner-title {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.fl-tuner-sub {
+  font-size: 11.5px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.fl-tuner-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+}
+
+.fl-tuner-close:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
+
+.fl-tuner-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fl-tuner-card {
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--dsw-alias-bg-base) 56%, transparent);
+  border: 1px solid var(--dsw-alias-border-l2);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fl-strength-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fl-tuner-section-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--dsw-alias-label-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fl-mode-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.fl-mode-btn {
+  position: relative;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-button-elevated-fill);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+
+.fl-mode-btn[data-active="1"] {
+  border-color: var(--fl-accent);
+  background: var(--fl-accent-soft);
+  color: var(--dsw-alias-label-primary);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--fl-orn-primary-soft);
+}
+
+${ORN} .fl-mode-seg .fl-mode-btn[data-active="1"]::before,
+${ORN} .fl-mode-seg .fl-mode-btn[data-active="1"]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  background: var(--fl-orn-diamond);
+  transform: translateY(-50%) rotate(45deg);
+  pointer-events: none;
+}
+${ORN} .fl-mode-seg .fl-mode-btn[data-active="1"]::before { left: 6px; }
+${ORN} .fl-mode-seg .fl-mode-btn[data-active="1"]::after { right: 6px; }
+
+.fl-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fl-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.fl-slider-head strong {
+  color: var(--dsw-alias-label-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.fl-slider-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--fl-accent);
+  cursor: pointer;
+  margin: 0;
+}
+
+.fl-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--dsw-alias-label-primary);
+  cursor: pointer;
+}
+
+.fl-toggle-row small {
+  display: block;
+  font-size: 11px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.fl-toggle-row input[type="checkbox"] {
+  accent-color: var(--fl-accent);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+  flex: none;
+}
+
+.fl-quote-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--dsw-alias-border-l3);
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12.5px;
+  outline: none;
+}
+
+.fl-quote-input:focus {
+  border-color: var(--fl-accent);
+}
+
+.fl-input-row-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .fl-input-row-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fl-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fl-chip-btn {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-button-elevated-fill);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.fl-chip-btn:hover {
+  border-color: var(--fl-accent);
+  color: var(--dsw-alias-label-primary);
+}
+
+.fl-chip-btn[data-active="1"] {
+  border-color: var(--fl-accent);
+  background: var(--fl-accent-soft);
+  color: var(--dsw-alias-label-primary);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--fl-orn-primary-soft);
+}
+
+.fl-tuner-foot {
+  position: relative;
+  padding: 11px 17px 13px;
+  border-top: 1px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fl-tuner-foot::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 0;
+  height: 1px;
+  pointer-events: none;
+  background: var(--fl-prism-line);
+}
+
+.fl-btn-subtle {
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--dsw-alias-border-l3);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.fl-btn-subtle:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
+
+/* Native Settings -> General row */
+.fl-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.fl-settings-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fl-settings-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--dsw-alias-label-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fl-settings-desc {
+  font-size: 12px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.fl-settings-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+/* ── 15.5 Native Settings Modal: 4-Layer Scarlet Devil Mansion Gothic Beautification ── */
+/* Layer 1: Whole 824x800 Settings modal parchment/velvet frame + 28x28 Victorian corners + grain */
+${R} [data-shortcut-modal="settings"] {
+  isolation: isolate;
+  border-radius: 20px !important;
+  background: color-mix(in srgb, var(--fl-paper-base) 93%, transparent) !important;
+  backdrop-filter: blur(22px);
+  border: 1px solid var(--fl-orn-primary-soft);
+  box-shadow:
+    inset 0 0 0 1px var(--fl-orn-inset),
+    0 28px 80px rgba(0, 0, 0, 0.44) !important;
+}
+
+${ORN} [data-shortcut-modal="settings"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+  background-image: var(--fl-grain-tile);
+  background-size: 128px 128px;
+  background-repeat: repeat;
+}
+
+${ORN} [data-shortcut-modal="settings"]::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 14px;
+  border: 1px solid var(--fl-orn-frame);
+  pointer-events: none;
+  user-select: none;
+  z-index: 6;
+  opacity: var(--fl-orn-detail-opacity);
+  background-origin: border-box;
+  background-repeat: no-repeat;
+  background-position: top left, top right, bottom left, bottom right, top center, bottom center;
+  background-size: 28px 28px, 28px 28px, 28px 28px, 28px 28px, 46% 1px, 46% 1px;
+  background-image:
+    var(--fl-corner-tl),
+    var(--fl-corner-tr),
+    var(--fl-corner-bl),
+    var(--fl-corner-br),
+    linear-gradient(90deg, transparent, var(--fl-orn-primary), transparent),
+    linear-gradient(90deg, transparent, var(--fl-orn-primary), transparent);
+}
+
+/* Layer 2: Left Settings navigation rail — Gothic damask + gold-crimson diamond divider + active gem */
+${R} [data-shortcut-modal="settings"] > div:has([data-slot="settings.header"]),
+${R} [data-shortcut-modal="settings"] > nav {
+  position: relative;
+  z-index: 1;
+  background: color-mix(in srgb, var(--fl-sidebar-base) 68%, transparent);
+  border-right: 1px solid var(--fl-orn-primary-soft);
+}
+
+${R} [data-shortcut-modal="settings"] > div:has([data-slot="settings.header"]) {
+  padding-bottom: 14px !important;
+}
+
+${ORN} [data-shortcut-modal="settings"] > div:has([data-slot="settings.header"])::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 2px;
+  height: 1px;
+  pointer-events: none;
+  opacity: var(--fl-orn-detail-opacity);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--fl-orn-secondary) 28%,
+    var(--fl-orn-primary) 50%,
+    var(--fl-orn-secondary) 72%,
+    transparent 100%
+  );
+}
+
+${ORN} [data-shortcut-modal="settings"] > div:has([data-slot="settings.header"])::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  width: 6px;
+  height: 6px;
+  transform: translateX(-50%) rotate(45deg);
+  border: 1px solid var(--fl-orn-diamond);
+  background: var(--fl-sidebar-base);
+  pointer-events: none;
+  z-index: 2;
+  opacity: var(--fl-orn-detail-opacity);
+}
+
+${R} [data-shortcut-modal="settings"] > nav {
+  isolation: isolate;
+}
+
+${ORN} [data-shortcut-modal="settings"] > nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+  opacity: var(--fl-orn-pattern-opacity);
+  background-image: var(--fl-damask);
+  background-size: 48px 48px;
+  background-repeat: repeat;
+}
+
+${R} [data-shortcut-modal="settings"] > nav button[aria-current="true"] {
+  position: relative;
+  background: var(--fl-accent-soft) !important;
+  border: 1px solid var(--fl-orn-primary-soft) !important;
+  box-shadow: inset 0 0 0 1px var(--fl-orn-inset);
+  color: var(--dsw-alias-label-primary) !important;
+  font-weight: 600 !important;
+}
+
+${ORN} [data-shortcut-modal="settings"] > nav button[aria-current="true"]::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  transform: translateY(-50%) rotate(45deg);
+  background: var(--fl-orn-diamond);
+  opacity: var(--fl-orn-detail-opacity);
+  pointer-events: none;
+}
+
+/* Layer 3: Top header 1px prism hairline + Section h2 underline + Group h3 gold diamond */
+${R} [data-shortcut-modal="settings"] > div:has([data-slot="settings.action"]) {
+  position: relative;
+  z-index: 1;
+}
+
+${R} [data-shortcut-modal="settings"] > div:has([data-slot-factory="settings.section.view"]) {
+  margin-bottom: 12px;
+}
+
+${ORN} [data-shortcut-modal="settings"] > div:has([data-slot="settings.action"])::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 0;
+  height: 1px;
+  pointer-events: none;
+  opacity: var(--fl-orn-detail-opacity);
+  background: var(--fl-prism-line);
+}
+
+${R} [data-shortcut-modal="settings"] [data-slot-factory="settings.section.view"] h2 {
+  color: var(--fl-heading);
+  padding-bottom: 8px;
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(90deg, var(--fl-orn-secondary) 0%, var(--fl-orn-primary) 52%, transparent 100%) 1;
+}
+
+${ORN} [data-shortcut-modal="settings"] [data-slot-factory="settings.section.view"] section > h3 {
+  position: relative;
+  padding-left: 13px;
+}
+
+${ORN} [data-shortcut-modal="settings"] [data-slot-factory="settings.section.view"] section > h3::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 50%;
+  width: 4.5px;
+  height: 4.5px;
+  transform: translateY(-50%) rotate(45deg);
+  background: var(--fl-orn-diamond);
+  opacity: var(--fl-orn-detail-opacity);
+}
+
+/* Layer 4: Settings group cards — frosted velvet/parchment + gold hairline border */
+${R} [data-shortcut-modal="settings"] [data-slot-factory="settings.section.view"] section > div:has(> [data-slot="settings.general.group"]),
+.fl-native-card {
+  background: color-mix(in srgb, var(--fl-paper-base) 68%, transparent) !important;
+  border: 1px solid var(--fl-orn-primary-soft) !important;
+  border-radius: 14px !important;
+  box-shadow: inset 0 1px 0 var(--fl-orn-inset), 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+/* Dedicated "芙兰朵露主题" native settings page layout */
+.fl-native-section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 0 24px;
+  color: var(--dsw-alias-label-primary);
+}
+
+.fl-native-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.fl-native-section-head h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 600;
+  flex: 1;
+  min-width: 180px;
+}
+
+.fl-native-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.fl-native-hero-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--fl-accent-soft) 72%, var(--fl-paper-base)),
+    color-mix(in srgb, var(--fl-paper-base) 80%, transparent)
+  );
+  border: 1px solid var(--fl-orn-primary-soft);
+  box-shadow: inset 0 0 0 1px var(--fl-orn-inset);
+}
+
+.fl-native-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.fl-native-banner-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary);
+}
+
+.fl-native-banner-sub {
+  font-size: 12px;
+  color: var(--dsw-alias-label-secondary);
+  margin-top: 2px;
+}
+
+.fl-native-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.fl-native-group h3 {
+  margin: 0;
+  font-size: 13px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary);
+}
+
+.fl-native-card {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fl-native-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+}
+
+@media (max-width: 640px) {
+  .fl-native-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Pause decorative CSS animations automatically while browser tab is backgrounded */
+${R}[data-flandre-page-hidden="1"]::before,
+${R}[data-flandre-page-hidden="1"] [data-flandre-running-prism="1"]::after,
+${R}[data-flandre-page-hidden="1"] .fl-companion-sprite {
+  animation-play-state: paused !important;
+}
+
+/* ── 16. System Accessibility Fallbacks ── */
+@media (prefers-reduced-motion: reduce) {
+  ${R}::before,
+  .fl-companion,
+  .fl-companion-sprite,
+  .fl-wallpaper-img,
+  .fl-hero-sticker {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  ${R} [data-phase="active"] [data-chat-flow],
+  ${R} [data-composer-seat] [data-composer-card],
+  ${R} [data-slot="root"] > div > div:has(> [data-slot="sidebar"]),
+  ${R} [data-rightbar-col] [data-sidebar-right-panel="push"] [data-dockkit-pane],
+  ${R} [data-rightbar-col] [data-sidebar-right-panel="push"] [data-dockkit-empty],
+  .fl-bottom-bar {
+    backdrop-filter: none !important;
+    background: var(--dsw-alias-bg-layer-1) !important;
+  }
+}
+`
+}

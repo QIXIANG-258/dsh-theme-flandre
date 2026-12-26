@@ -1,0 +1,5 @@
+# dsh-theme-flandre bundle patch
+# Mounts the Flandre Scarlet personal theme plugin (host anchor + browser client bundle).
+- insert:
+    - id: theme-flandre
+      name: dsh-theme-flandre

@@ -1,0 +1,1612 @@
+/**
+ * dsh-theme-flandre — React UI components (v0.3.0, zero JSX compiler required).
+ *
+ * 1. FlandreHeroFrame (`conversation.hero.frame` HOC slot):
+ *    - Centered winged frosted Flandre quote pill on Hero
+ *    - Optional Hero bottom-left chibi sticker (zero collision with bottom-right whale)
+ * 2. FlandreBottomBar (`shell.bottom` single slot, priority 10 — B1):
+ *    - 24px Scarlet Devil Mansion status bar with top 1px prism line & 3-color jewel diamonds
+ * 3. FlandreBrandMark & FlandreBrandName (`sidebar.brand.*` & `conversation.hero.brand.mark`, priority -10 — B2):
+ *    - Crisp vector 7-color crystal wing crest + "Scarlet Mansion" wordmark (toggleable back to whale)
+ * 4. FlandrePlaceholder (`conversation.input.placeholder` chain slot, inline):
+ *    - Blank-session Flandre prompt guidance
+ * 5. FlandreSidebarFooter (`sidebar.footer.action` list slot)
+ * 6. FlandreSettingsRow (`settings.general.item` list slot)
+ * 7. FlandreFloatingTuner (`shell.overlay` list slot)
+ */
+
+import {
+  CHAT_DARK_PRESETS,
+  CHAT_LIGHT_PRESETS,
+  CHIBI_STYLE_PRESETS,
+  HERO_DARK_PRESETS,
+  HERO_HEADLINE_PRESETS,
+  HERO_LIGHT_PRESETS,
+  HERO_QUOTE_PRESETS,
+  PARCHMENT_CHIBI_PRESETS,
+  PLACEHOLDER_PRESETS,
+} from './config.js'
+
+export function createUiComponents(React, store, assets, themeApi) {
+  const h = React.createElement
+
+  function useThemeSettings() {
+    const [settings, setSettings] = React.useState(() => store.getSettings())
+    React.useEffect(() => store.subscribe(setSettings), [])
+    return settings
+  }
+
+  function useDrawerOpen() {
+    const [open, setOpen] = React.useState(() => store.isDrawerOpen())
+    React.useEffect(() => store.subscribeUi(setOpen), [])
+    return open
+  }
+
+  function useAiRunning() {
+    const [running, setRunning] = React.useState(() => store.isAiRunning())
+    React.useEffect(() => store.subscribeRunning(setRunning), [])
+    return running
+  }
+
+  function ChipPicker(props) {
+    return h(
+      'div',
+      { className: 'fl-strength-block' },
+      h(
+        'div',
+        { className: 'fl-slider-head' },
+        h('span', null, props.label),
+        props.currentLabel ? h('strong', null, props.currentLabel) : null,
+      ),
+      h(
+        'div',
+        { className: 'fl-chip-row' },
+        props.items.map((item) =>
+          h(
+            'button',
+            {
+              key: item.id,
+              type: 'button',
+              className: 'fl-chip-btn',
+              'data-active': props.value === item.id ? '1' : '0',
+              onClick: () => { props.onChange(item.id) },
+            },
+            item.label,
+          ),
+        ),
+      ),
+    )
+  }
+
+  /* ── B2. Vector 7-Color Crystal Wing Crest SVG (sidebar & Hero brand mark) ── */
+  function FlandreBrandMark(props) {
+    const size = Number(props.size) || 24
+    return h(
+      'svg',
+      {
+        className: 'fl-brand-crest',
+        width: size,
+        height: size,
+        viewBox: '0 0 36 36',
+        fill: 'none',
+        'aria-hidden': 'true',
+      },
+      // Delicate dark gothic wing frame arch
+      h('path', {
+        d: 'M4 13.5C8.5 8.2 13.8 10.6 18 16C22.2 10.6 27.5 8.2 32 13.5',
+        stroke: 'currentColor',
+        strokeOpacity: 0.72,
+        strokeWidth: 1.7,
+        strokeLinecap: 'round',
+        strokeLinejoin: 'round',
+      }),
+      // Left 3 crystal pendants (Sapphire, Emerald, Gold)
+      h('path', { d: 'M7 14L8.7 19.5L7 22.8L5.3 19.5Z', fill: '#38BDF8' }),
+      h('path', { d: 'M11.3 13.2L13 18.8L11.3 22.2L9.6 18.8Z', fill: '#52B788' }),
+      h('path', { d: 'M15.1 15L16.5 19.8L15.1 22.8L13.7 19.8Z', fill: '#E8B858' }),
+      // Center Ruby Scarlet diamond crest
+      h('path', {
+        d: 'M18 10.5L21 16L18 24.5L15 16Z',
+        fill: '#E84A5F',
+        stroke: '#D8B680',
+        strokeWidth: 0.85,
+      }),
+      // Right 3 crystal pendants (Amber, Violet, Cyan)
+      h('path', { d: 'M20.9 15L22.3 19.8L20.9 22.8L19.5 19.8Z', fill: '#F28C38' }),
+      h('path', { d: 'M24.7 13.2L26.4 18.8L24.7 22.2L23 18.8Z', fill: '#A855F7' }),
+      h('path', { d: 'M29 14L30.7 19.5L29 22.8L27.3 19.5Z', fill: '#6FA9D8' }),
+      // Tiny golden halo star above heart
+      h('circle', { cx: 18, cy: 7.4, r: 1.4, fill: '#D8B680' }),
+    )
+  }
+
+  function FlandreBrandName() {
+    return h(
+      'span',
+      { className: 'fl-brand-wordmark' },
+      h('span', { className: 'fl-brand-title' }, 'Scarlet'),
+      h('span', { className: 'fl-brand-pill' }, '红魔馆'),
+    )
+  }
+
+  /* ── Placeholder Chain Component (inline text only!) ── */
+  function FlandrePlaceholder(props) {
+    const settings = useThemeSettings()
+    const text = (props.matched && props.matched.text) || settings.customPlaceholder
+    return h(React.Fragment, null, text)
+  }
+
+  /* ── Official Home Whale Shield (`conversation.hero.frame`, id: 'pixel-whale', priority -10) ── */
+  function FlandreWhaleShield(props) {
+    return h(React.Fragment, null, props.children)
+  }
+
+  /* ── 1. conversation.hero.frame (HOC slot: Hero quote pill & optional Hero sticker) ── */
+  function FlandreHeroFrame(props) {
+    const settings = useThemeSettings()
+    const isHero = Boolean(props.hero)
+
+    if (!settings.enabled) {
+      return h(React.Fragment, null, props.children)
+    }
+
+    return h(
+      React.Fragment,
+      null,
+      settings.wallpaperEnabled
+        ? h(
+            'div',
+            {
+              className: 'fl-canvas-wallpaper',
+              'aria-hidden': 'true',
+              'data-mode': isHero ? 'hero' : 'active',
+            },
+            h('div', { className: 'fl-wallpaper-img fl-wallpaper-hero' }),
+            h('div', { className: 'fl-wallpaper-img fl-wallpaper-chat' }),
+            h('div', { className: 'fl-wallpaper-wash' }),
+            h('div', { className: 'fl-wallpaper-vignette' }),
+          )
+        : null,
+      isHero && settings.showHeroQuote && settings.heroQuote
+        ? h(
+            'div',
+            { className: 'fl-hero-quote-wrap', 'data-flandre-hero-quote': '1' },
+            h(
+              'div',
+              { className: 'fl-hero-quote-pill' },
+              h('span', { className: 'fl-quote-diamond', 'aria-hidden': 'true' }),
+              h('span', { className: 'fl-hero-quote-text' }, settings.heroQuote),
+              h('span', { className: 'fl-quote-diamond', 'aria-hidden': 'true' }),
+            ),
+          )
+        : null,
+      isHero && settings.showStickerHero
+        ? h(
+            'div',
+            { className: 'fl-hero-sticker', 'aria-hidden': 'true' },
+            h('img', {
+              src: assets.resolveChibi(settings.chibiStyle).idle,
+              alt: '',
+              draggable: false,
+            }),
+          )
+        : null,
+      props.children,
+    )
+  }
+
+  /* ── B1. shell.bottom (24px Scarlet Devil Mansion Status Bar, priority 10) ── */
+  function FlandreBottomBar(props) {
+    const settings = useThemeSettings()
+    const drawerOpen = useDrawerOpen()
+    const useTheme = props.useTheme
+    const snap = typeof useTheme === 'function' ? useTheme((s) => s) : null
+    const isDark = snap?.active?.colorScheme === 'dark'
+
+    const strengthLabel = !settings.showOrnaments
+      ? '花纹·关'
+      : settings.ornamentStrength === 'subtle'
+        ? '花纹·轻'
+        : settings.ornamentStrength === 'rich'
+          ? '花纹·浓'
+          : '花纹·中'
+
+    return h(
+      'div',
+      { className: 'fl-bottom-bar', 'data-flandre-bottom-bar': '1' },
+      h(
+        'div',
+        { className: 'fl-bottom-group' },
+        h('span', { className: 'fl-bottom-swatch', 'aria-hidden': 'true' }),
+        h('span', { className: 'fl-bottom-item fl-bottom-mode' }, isDark ? '绯夜地下室' : '绯红羊皮纸'),
+        h('span', { className: 'fl-jewel-sep', 'data-jewel': '1', 'aria-hidden': 'true' }),
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'fl-bottom-btn',
+            title: '快速切换 0% 全透 / 恢复阅读纸',
+            onClick: () => { store.toggleClearPaper() },
+          },
+          settings.columnOpacity === 0 ? '阅读纸 0% 全透' : `阅读纸 ${settings.columnOpacity}%`,
+        ),
+        h('span', { className: 'fl-jewel-sep', 'data-jewel': '2', 'aria-hidden': 'true' }),
+        h('span', { className: 'fl-bottom-item' }, strengthLabel),
+      ),
+      h(
+        'div',
+        { className: 'fl-bottom-group' },
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'fl-bottom-btn',
+            title: '一键切换暗/浅双态',
+            onClick: () => { themeApi.setTheme(isDark ? 'light' : 'dark') },
+          },
+          isDark ? '切浅色' : '切暗色',
+        ),
+        h('span', { className: 'fl-jewel-sep', 'data-jewel': '3', 'aria-hidden': 'true' }),
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'fl-bottom-btn',
+            'data-active': drawerOpen ? '1' : '0',
+            onClick: () => { store.toggleDrawer() },
+          },
+          drawerOpen ? '收起微调' : '实时微调',
+        ),
+      ),
+    )
+  }
+
+  /* ── 2. sidebar.footer.action (list slot) ── */
+  function FlandreSidebarFooter(props) {
+    const settings = useThemeSettings()
+    const drawerOpen = useDrawerOpen()
+    const aiRunning = useAiRunning()
+    const wide = Boolean(props.wide)
+    const chibi = assets.resolveChibi(settings.chibiStyle)
+    const stickerSrc = aiRunning ? chibi.think : chibi.idle
+
+    return h(
+      'div',
+      { className: 'fl-sidebar-footer-stack' },
+      wide && settings.enabled && settings.showStickerSidebar
+        ? h(
+            'div',
+            { className: 'fl-sidebar-sticker', 'aria-hidden': 'true' },
+            h('img', { src: stickerSrc, alt: '', draggable: false }),
+          )
+        : null,
+      h(
+        'button',
+        {
+          type: 'button',
+          className: 'fl-sidebar-trigger',
+          'data-wide': wide ? '1' : '0',
+          'data-active': drawerOpen ? '1' : '0',
+          title: '芙兰朵露主题设置',
+          'aria-label': '芙兰朵露主题设置',
+          onClick: () => { store.toggleDrawer() },
+        },
+        h('span', { className: 'fl-crystal-swatch', 'aria-hidden': 'true' }),
+        wide ? h('span', { className: 'fl-trigger-label' }, '芙兰朵露主题') : null,
+        wide
+          ? h('span', { className: 'fl-trigger-badge' }, settings.enabled ? '红魔馆' : '已暂停')
+          : null,
+      ),
+    )
+  }
+
+  /* ── 3. settings.general.item (list slot) ── */
+  function FlandreSettingsRow() {
+    const settings = useThemeSettings()
+
+    return h(
+      'div',
+      { className: 'fl-settings-row' },
+      h(
+        'div',
+        { className: 'fl-settings-info' },
+        h(
+          'div',
+          { className: 'fl-settings-title' },
+          h('span', { className: 'fl-crystal-swatch', 'aria-hidden': 'true' }),
+          h('span', null, '芙兰朵露 · 红魔馆主题'),
+        ),
+        h(
+          'div',
+          { className: 'fl-settings-desc' },
+          'Antigravity 悬浮布局 · 通体壁纸、0–100% 阅读纸、哥特细饰、红魔馆底栏、芙兰徽标与伴行小人',
+        ),
+      ),
+      h(
+        'div',
+        { className: 'fl-settings-actions' },
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'fl-btn-subtle',
+            onClick: () => { store.updateSettings({ enabled: !settings.enabled }) },
+          },
+          settings.enabled ? '暂停主题' : '启用主题',
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'fl-mode-btn',
+            'data-active': '1',
+            onClick: () => { store.setDrawerOpen(true) },
+          },
+          '打开实时微调',
+        ),
+      ),
+    )
+  }
+
+  /* ── 3.5 Dedicated Native Settings Section (`settings.section` + `settings.section.icon`) ── */
+  function FlandreSettingsSectionIcon(props) {
+    return h(FlandreBrandMark, { size: Number(props.size) || 16 })
+  }
+
+  function FlandreSettingsSection(props) {
+    const settings = useThemeSettings()
+    const useTheme = props.useTheme
+    const snap = typeof useTheme === 'function' ? useTheme((s) => s) : null
+    const pref = snap?.preference || 'system'
+    const isDark = snap?.active?.colorScheme === 'dark'
+    const washKey = isDark ? 'wallpaperWashDark' : 'wallpaperWashLight'
+    const washValue = isDark ? settings.wallpaperWashDark : settings.wallpaperWashLight
+
+    return h(
+      'div',
+      { className: 'fl-native-section', 'data-flandre-settings-section': '1' },
+      h(
+        'div',
+        { className: 'fl-native-section-head' },
+        h('h2', null, '芙兰朵露 · 红魔馆主题'),
+        h(
+          'div',
+          { className: 'fl-native-head-actions' },
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'fl-btn-subtle',
+              onClick: () => {
+              store.resetSettings()
+              themeApi.setTheme('dark')
+            },
+            },
+            '恢复默认参数',
+          ),
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'fl-mode-btn',
+              'data-active': '1',
+              onClick: () => {
+                if (typeof props.close === 'function') props.close()
+                store.setDrawerOpen(true)
+              },
+            },
+            '切至悬浮实时微调',
+          ),
+        ),
+      ),
+      h(
+        'div',
+        { className: 'fl-native-hero-banner' },
+        h(
+          'div',
+          { className: 'fl-native-banner-left' },
+          h(FlandreBrandMark, { size: 32 }),
+          h(
+            'div',
+            null,
+            h(
+              'div',
+              { className: 'fl-native-banner-title' },
+              isDark ? '绯夜地下室 · 暗色双态（v0.3.0）' : '绯红羊皮纸 · 浅色双态（v0.3.0）',
+            ),
+            h(
+              'div',
+              { className: 'fl-native-banner-sub' },
+              '首页人物壁纸画廊 × 对话纯景血月雾湖 × 羊皮纸 Q 版双态伴读 · 与悬浮微调实时同步',
+            ),
+          ),
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'fl-mode-btn',
+            'data-active': settings.enabled ? '1' : '0',
+            onClick: () => { store.updateSettings({ enabled: !settings.enabled }) },
+          },
+          settings.enabled ? '主题已启用' : '主题已暂停',
+        ),
+      ),
+
+      // Group 1: Mode
+      h(
+        'section',
+        { className: 'fl-native-group' },
+        h('h3', null, '明暗双态'),
+        h(
+          'div',
+          { className: 'fl-native-card' },
+          h(ToggleControl, {
+            label: '启用芙兰朵露主题',
+            hint: '关闭后立即恢复 DSH 原生默认外观与官方鲸鱼徽标',
+            checked: settings.enabled,
+            onChange: (v) => { store.updateSettings({ enabled: v }) },
+          }),
+          h(
+            'div',
+            { className: 'fl-mode-seg' },
+            [
+              { id: 'dark', label: '绯夜暗色' },
+              { id: 'light', label: '羊皮浅色' },
+              { id: 'system', label: '跟随系统' },
+            ].map((item) =>
+              h(
+                'button',
+                {
+                  key: item.id,
+                  type: 'button',
+                  className: 'fl-mode-btn',
+                  'data-active': pref === item.id ? '1' : '0',
+                  onClick: () => { themeApi.setTheme(item.id) },
+                },
+                item.label,
+              ),
+            ),
+          ),
+        ),
+      ),
+
+      // Group 1.5: Wallpaper Galleries (Hero Character × Chat Scenery) & Parchment Chibi
+      h(
+        'section',
+        { className: 'fl-native-group' },
+        h('h3', null, '壁纸画廊（首页人物 × 对话纯景）与羊皮纸 Q 版立绘'),
+        h(
+          'div',
+          { className: 'fl-native-card' },
+          h(ChipPicker, {
+            label: '暗色首页壁纸（新建空白会话展示人物）',
+            items: HERO_DARK_PRESETS,
+            value: settings.heroDarkWallpaper,
+            onChange: (id) => { store.updateSettings({ heroDarkWallpaper: id, wallpaperEnabled: true }) },
+          }),
+          h(ChipPicker, {
+            label: '浅色首页壁纸（雾湖白玫瑰）',
+            items: HERO_LIGHT_PRESETS,
+            value: settings.heroLightWallpaper,
+            onChange: (id) => { store.updateSettings({ heroLightWallpaper: id, wallpaperEnabled: true }) },
+          }),
+          h(ChipPicker, {
+            label: '暗色对话背景（AGY 动态红魔馆 · 也可跟随首页）',
+            items: CHAT_DARK_PRESETS,
+            value: settings.chatDarkWallpaper,
+            onChange: (id) => { store.updateSettings({ chatDarkWallpaper: id, wallpaperEnabled: true }) },
+          }),
+          h(ChipPicker, {
+            label: '浅色对话背景（玫瑰窗大殿 · 也可跟随首页）',
+            items: CHAT_LIGHT_PRESETS,
+            value: settings.chatLightWallpaper,
+            onChange: (id) => { store.updateSettings({ chatLightWallpaper: id, wallpaperEnabled: true }) },
+          }),
+          h(ChipPicker, {
+            label: '对话羊皮纸 Q 版造型（抱书仰望文本 · 独立于左侧栏）',
+            items: PARCHMENT_CHIBI_PRESETS,
+            value: settings.parchmentChibiStyle,
+            onChange: (id) => { store.updateSettings({ parchmentChibiStyle: id }) },
+          }),
+          h(ChipPicker, {
+            label: '左侧栏 Q 版贴纸造型（支持待机 ↔ AI 思考施法联动）',
+            items: CHIBI_STYLE_PRESETS,
+            value: settings.chibiStyle,
+            onChange: (id) => { store.updateSettings({ chibiStyle: id }) },
+          }),
+          h(
+            'div',
+            { className: 'fl-strength-block' },
+            h(
+              'div',
+              { className: 'fl-slider-head' },
+              h('span', null, '对话羊皮纸上的 Q 版芙兰位置'),
+              h(
+                'strong',
+                null,
+                settings.parchmentChibiMode === 'off'
+                  ? '关闭'
+                  : settings.parchmentChibiMode === 'top'
+                    ? '顶角信纸'
+                    : '底角伴读（零遮挡推荐）',
+              ),
+            ),
+            h(
+              'div',
+              { className: 'fl-mode-seg' },
+              [
+                { id: 'off', label: '关闭' },
+                { id: 'bottom', label: '底角伴读' },
+                { id: 'top', label: '顶角信纸' },
+              ].map((item) =>
+                h(
+                  'button',
+                  {
+                    key: item.id,
+                    type: 'button',
+                    className: 'fl-mode-btn',
+                    'data-active': settings.parchmentChibiMode === item.id ? '1' : '0',
+                    onClick: () => { store.updateSettings({ parchmentChibiMode: item.id }) },
+                  },
+                  item.label,
+                ),
+              ),
+            ),
+          ),
+          settings.parchmentChibiMode !== 'off'
+            ? h(SliderControl, {
+                label: '羊皮纸 Q 版立绘不透明度',
+                displayValue: `${settings.parchmentChibiOpacity}%`,
+                min: 25,
+                max: 100,
+                value: settings.parchmentChibiOpacity,
+                onChange: (v) => { store.updateSettings({ parchmentChibiOpacity: v }) },
+              })
+            : null,
+          h(ToggleControl, {
+            label: '对话羊皮纸右上角极淡七彩水晶翼信纸水印',
+            checked: settings.parchmentWatermark,
+            onChange: (v) => { store.updateSettings({ parchmentWatermark: v }) },
+          }),
+        ),
+      ),
+
+      // Group 2: Layout & Opacity
+      h(
+        'section',
+        { className: 'fl-native-group' },
+        h('h3', null, 'Antigravity 悬浮布局与透明度'),
+        h(
+          'div',
+          { className: 'fl-native-card' },
+          h(ToggleControl, {
+            label: '全窗口通体芙兰双态壁纸',
+            checked: settings.wallpaperEnabled,
+            onChange: (v) => { store.updateSettings({ wallpaperEnabled: v }) },
+          }),
+          h(ToggleControl, {
+            label: 'AGY 包围式内嵌圆角画布（左圆右直）',
+            hint: '左/上/右边栏无缝连成一体包围对话区；对话区左上与左下圆角、右侧直角无缝贴合右边栏',
+            checked: settings.floatingSidebar,
+            onChange: (v) => { store.updateSettings({ floatingSidebar: v }) },
+          }),
+          h(ToggleControl, {
+            label: '护眼高对比模式',
+            hint: '在对话壁纸上叠加柔和深幕，长文阅读更轻松',
+            checked: settings.strongContrast,
+            onChange: (v) => { store.updateSettings({ strongContrast: v }) },
+          }),
+          h(
+            'div',
+            { className: 'fl-native-grid' },
+            h(SliderControl, {
+              label: '对话阅读纸不透明度',
+              displayValue: settings.columnOpacity === 0 ? '0%（全透·兜底）' : `${settings.columnOpacity}%`,
+              min: 0,
+              max: 100,
+              value: settings.columnOpacity,
+              onChange: (v) => { store.updateSettings({ columnOpacity: v }) },
+            }),
+            h(SliderControl, {
+              label: '阅读纸毛玻璃模糊',
+              displayValue: `${settings.columnBlur}px`,
+              min: 0,
+              max: 20,
+              value: settings.columnBlur,
+              onChange: (v) => { store.updateSettings({ columnBlur: v }) },
+            }),
+            h(SliderControl, {
+              label: '壁纸遮罩浓度',
+              displayValue: `${washValue}%`,
+              min: 0,
+              max: 95,
+              value: washValue,
+              onChange: (v) => { store.updateSettings({ [washKey]: v }) },
+            }),
+            h(SliderControl, {
+              label: '壁纸柔焦模糊',
+              displayValue: `${settings.wallpaperBlur}px`,
+              min: 0,
+              max: 16,
+              value: settings.wallpaperBlur,
+              onChange: (v) => { store.updateSettings({ wallpaperBlur: v }) },
+            }),
+            h(SliderControl, {
+              label: '悬浮输入框不透明度',
+              displayValue: `${settings.composerOpacity}%`,
+              min: 20,
+              max: 100,
+              value: settings.composerOpacity,
+              onChange: (v) => { store.updateSettings({ composerOpacity: v }) },
+            }),
+            h(SliderControl, {
+              label: '左侧栏毛玻璃胶囊亮度',
+              displayValue: `${settings.sidebarOpacity}%`,
+              min: 20,
+              max: 100,
+              value: settings.sidebarOpacity,
+              onChange: (v) => { store.updateSettings({ sidebarOpacity: v }) },
+            }),
+            h(SliderControl, {
+              label: '左侧边栏自定义宽度',
+              displayValue: settings.sidebarWidth === 0 ? '自动（边缘拖拽）' : `${settings.sidebarWidth}px`,
+              min: 220,
+              max: 400,
+              step: 4,
+              value: settings.sidebarWidth === 0 ? 280 : settings.sidebarWidth,
+              onChange: (v) => { store.updateSettings({ sidebarWidth: v }) },
+            }),
+            h(SliderControl, {
+              label: '对话阅读列最大宽度',
+              displayValue: settings.columnMaxWidth === 0 ? '跟随默认' : `${settings.columnMaxWidth}px`,
+              min: 660,
+              max: 960,
+              step: 10,
+              value: settings.columnMaxWidth === 0 ? 780 : settings.columnMaxWidth,
+              onChange: (v) => { store.updateSettings({ columnMaxWidth: v }) },
+            }),
+          ),
+        ),
+      ),
+
+      // Group 3: Native DSH Slots & Quotes
+      h(
+        'section',
+        { className: 'fl-native-group' },
+        h('h3', null, '原生插槽定制与首页文案'),
+        h(
+          'div',
+          { className: 'fl-native-card' },
+          h(ToggleControl, {
+            label: '红魔馆 24px 纤细底栏（shell.bottom）',
+            hint: '三色宝石状态栏与快捷切换 · 自动礼让调试器',
+            checked: settings.showBottomBar,
+            onChange: (v) => { store.updateSettings({ showBottomBar: v }) },
+          }),
+          h(ToggleControl, {
+            label: '使用芙兰七彩水晶翼徽标',
+            hint: '替换侧栏与首页图标 · 关闭立即恢复官方小鲸鱼',
+            checked: settings.useFlandreBrand,
+            onChange: (v) => { store.updateSettings({ useFlandreBrand: v }) },
+          }),
+          h(ToggleControl, {
+            label: '屏蔽首页空白点击跃起鲸鱼',
+            hint: '原生接管官方 pixel-whale 层 · 关闭立即恢复跃起鲸鱼彩蛋',
+            checked: settings.hideHomeWhale,
+            onChange: (v) => { store.updateSettings({ hideHomeWhale: v }) },
+          }),
+          h(ToggleControl, {
+            label: '自定义首页主标语与徽章',
+            hint: '替换「探索未至之境 · 预览版」· 右上角徽章留空即可隐藏',
+            checked: settings.useCustomHeroHeadline,
+            onChange: (v) => { store.updateSettings({ useCustomHeroHeadline: v }) },
+          }),
+          settings.useCustomHeroHeadline
+            ? h(
+                React.Fragment,
+                null,
+                h(
+                  'div',
+                  { className: 'fl-input-row-2' },
+                  h('input', {
+                    type: 'text',
+                    className: 'fl-quote-input',
+                    maxLength: 64,
+                    value: settings.heroHeadline,
+                    placeholder: '首页主标语（如 U.N. Owen Was Her?）',
+                    onChange: (ev) => { store.updateSettings({ heroHeadline: ev.target.value }) },
+                  }),
+                  h('input', {
+                    type: 'text',
+                    className: 'fl-quote-input',
+                    maxLength: 24,
+                    value: settings.heroBadge,
+                    placeholder: '右上角徽章（留空隐藏）',
+                    onChange: (ev) => { store.updateSettings({ heroBadge: ev.target.value }) },
+                  }),
+                ),
+                h(
+                  'div',
+                  { className: 'fl-chip-row' },
+                  HERO_HEADLINE_PRESETS.map((item, idx) =>
+                    h(
+                      'button',
+                      {
+                        key: idx,
+                        type: 'button',
+                        className: 'fl-chip-btn',
+                        onClick: () => {
+                          store.updateSettings({
+                            heroHeadline: item.headline,
+                            heroBadge: item.badge,
+                            useCustomHeroHeadline: true,
+                          })
+                        },
+                      },
+                      item.label,
+                    ),
+                  ),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'fl-chip-btn',
+                      onClick: () => { store.updateSettings({ heroBadge: '' }) },
+                    },
+                    '隐藏徽章',
+                  ),
+                ),
+              )
+            : null,
+          h(ToggleControl, {
+            label: '空白会话芙兰输入引导语',
+            checked: settings.useCustomPlaceholder,
+            onChange: (v) => { store.updateSettings({ useCustomPlaceholder: v }) },
+          }),
+          settings.useCustomPlaceholder
+            ? h('input', {
+                type: 'text',
+                className: 'fl-quote-input',
+                maxLength: 80,
+                value: settings.customPlaceholder,
+                placeholder: '输入空白会话占位提示…',
+                onChange: (ev) => { store.updateSettings({ customPlaceholder: ev.target.value }) },
+              })
+            : null,
+          h(ToggleControl, {
+            label: '空白首页双翼芙兰寄语胶囊',
+            checked: settings.showHeroQuote,
+            onChange: (v) => { store.updateSettings({ showHeroQuote: v }) },
+          }),
+          settings.showHeroQuote
+            ? h(
+                React.Fragment,
+                null,
+                h('input', {
+                  type: 'text',
+                  className: 'fl-quote-input',
+                  maxLength: 80,
+                  value: settings.heroQuote,
+                  placeholder: '输入一句芙兰风格的欢迎语…',
+                  onChange: (ev) => { store.updateSettings({ heroQuote: ev.target.value }) },
+                }),
+                h(
+                  'div',
+                  { className: 'fl-chip-row' },
+                  HERO_QUOTE_PRESETS.map((q, idx) =>
+                    h(
+                      'button',
+                      {
+                        key: idx,
+                        type: 'button',
+                        className: 'fl-chip-btn',
+                        onClick: () => { store.updateSettings({ heroQuote: q, showHeroQuote: true }) },
+                      },
+                      `寄语预设 ${idx + 1}`,
+                    ),
+                  ),
+                ),
+              )
+            : null,
+        ),
+      ),
+
+      // Group 4: Gothic Ornaments & Anti-Fatigue Interactions
+      h(
+        'section',
+        { className: 'fl-native-group' },
+        h('h3', null, '哥特花纹与防疲劳互动'),
+        h(
+          'div',
+          { className: 'fl-native-card' },
+          h(ToggleControl, {
+            label: '顶部七彩棱镜细边（流式微光 + 回复扫光）',
+            checked: settings.showPrismBar,
+            onChange: (v) => { store.updateSettings({ showPrismBar: v }) },
+          }),
+          h(ToggleControl, {
+            label: '哥特菱格暗纹与维多利亚角花',
+            hint: '同步作用于侧栏、对话羊皮纸、Markdown 正文与本设置弹窗',
+            checked: settings.showOrnaments,
+            onChange: (v) => { store.updateSettings({ showOrnaments: v }) },
+          }),
+          settings.showOrnaments
+            ? h(
+                'div',
+                { className: 'fl-strength-block' },
+                h(
+                  'div',
+                  { className: 'fl-slider-head' },
+                  h('span', null, '哥特花纹浓度'),
+                  h(
+                    'strong',
+                    null,
+                    settings.ornamentStrength === 'subtle'
+                      ? '轻 · 含蓄'
+                      : settings.ornamentStrength === 'rich'
+                        ? '浓 · 华丽'
+                        : '中 · 平衡',
+                  ),
+                ),
+                h(
+                  'div',
+                  { className: 'fl-mode-seg' },
+                  [
+                    { id: 'subtle', label: '轻' },
+                    { id: 'medium', label: '中' },
+                    { id: 'rich', label: '浓' },
+                  ].map((item) =>
+                    h(
+                      'button',
+                      {
+                        key: item.id,
+                        type: 'button',
+                        className: 'fl-mode-btn',
+                        'data-active': settings.ornamentStrength === item.id ? '1' : '0',
+                        onClick: () => { store.updateSettings({ ornamentStrength: item.id }) },
+                      },
+                      item.label,
+                    ),
+                  ),
+                ),
+              )
+            : null,
+          settings.showOrnaments
+            ? h(ToggleControl, {
+                label: '悬浮输入卡四角维多利亚微角花',
+                checked: settings.showComposerOrnaments,
+                onChange: (v) => { store.updateSettings({ showComposerOrnaments: v }) },
+              })
+            : null,
+          h(ToggleControl, {
+            label: '像素芙兰伴行小人',
+            hint: '趴在输入框上沿 · 打字与 AI 思考时奔跑',
+            checked: settings.showCompanion,
+            onChange: (v) => { store.updateSettings({ showCompanion: v }) },
+          }),
+          h(ToggleControl, {
+            label: '左侧栏左下 Q 版贴纸',
+            checked: settings.showStickerSidebar,
+            onChange: (v) => { store.updateSettings({ showStickerSidebar: v }) },
+          }),
+          h(ToggleControl, {
+            label: '空白首页左下 Q 版贴纸',
+            checked: settings.showStickerHero,
+            onChange: (v) => { store.updateSettings({ showStickerHero: v }) },
+          }),
+          h(
+            'div',
+            { className: 'fl-strength-block' },
+            h(
+              'div',
+              { className: 'fl-slider-head' },
+              h('span', null, '点击绯红酒滴粒子触发范围'),
+              h(
+                'strong',
+                null,
+                settings.clickSplashMode === 'off'
+                  ? '关闭'
+                  : settings.clickSplashMode === 'all'
+                    ? '全局触发'
+                    : '仅空白处（推荐）',
+              ),
+            ),
+            h(
+              'div',
+              { className: 'fl-mode-seg' },
+              [
+                { id: 'off', label: '关闭' },
+                { id: 'blank', label: '仅空白处' },
+                { id: 'all', label: '全局' },
+              ].map((item) =>
+                h(
+                  'button',
+                  {
+                    key: item.id,
+                    type: 'button',
+                    className: 'fl-mode-btn',
+                    'data-active': settings.clickSplashMode === item.id ? '1' : '0',
+                    onClick: () => { store.updateSettings({ clickSplashMode: item.id }) },
+                  },
+                  item.label,
+                ),
+              ),
+            ),
+          ),
+          h(ToggleControl, {
+            label: '绯红枪尖定制鼠标指针',
+            hint: '输入/代码保留文本光标 · 按钮/拖拽句柄保留原生语义光标',
+            checked: settings.useCustomCursor,
+            onChange: (v) => { store.updateSettings({ useCustomCursor: v }) },
+          }),
+        ),
+      ),
+    )
+  }
+
+  /* ── 4. shell.overlay (Floating Live Tuner Drawer) ── */
+  function SliderControl(props) {
+    return h(
+      'label',
+      { className: 'fl-slider-row' },
+      h(
+        'span',
+        { className: 'fl-slider-head' },
+        h('span', null, props.label),
+        h('strong', null, props.displayValue),
+      ),
+      h('input', {
+        type: 'range',
+        min: props.min,
+        max: props.max,
+        step: props.step || 1,
+        value: props.value,
+        onChange: (ev) => { props.onChange(Number(ev.target.value)) },
+      }),
+    )
+  }
+
+  function ToggleControl(props) {
+    return h(
+      'label',
+      { className: 'fl-toggle-row' },
+      h(
+        'span',
+        null,
+        props.label,
+        props.hint ? h('small', null, props.hint) : null,
+      ),
+      h('input', {
+        type: 'checkbox',
+        checked: Boolean(props.checked),
+        onChange: (ev) => { props.onChange(ev.target.checked) },
+      }),
+    )
+  }
+
+  function FlandreFloatingTuner(props) {
+    const settings = useThemeSettings()
+    const open = useDrawerOpen()
+    const useTheme = props.useTheme
+    const snap = typeof useTheme === 'function' ? useTheme((s) => s) : null
+    const pref = snap?.preference || 'system'
+    const isDark = snap?.active?.colorScheme === 'dark'
+
+    React.useEffect(() => {
+      if (!open) return undefined
+      const onKey = (ev) => {
+        if (ev.key === 'Escape') store.setDrawerOpen(false)
+      }
+      window.addEventListener('keydown', onKey)
+      return () => { window.removeEventListener('keydown', onKey) }
+    }, [open])
+
+    if (!open) return null
+
+    const washKey = isDark ? 'wallpaperWashDark' : 'wallpaperWashLight'
+    const washValue = isDark ? settings.wallpaperWashDark : settings.wallpaperWashLight
+
+    return h(
+      'aside',
+      {
+        className: 'fl-tuner-drawer',
+        role: 'dialog',
+        'aria-label': '芙兰朵露主题实时微调面板',
+      },
+      h(
+        'div',
+        { className: 'fl-tuner-head' },
+        h(
+          'div',
+          { className: 'fl-tuner-title-group' },
+          h('span', { className: 'fl-crystal-swatch', 'aria-hidden': 'true' }),
+          h(
+            'div',
+            null,
+            h('div', { className: 'fl-tuner-title' }, '芙兰朵露 · 红魔馆 v0.3'),
+            h(
+              'div',
+              { className: 'fl-tuner-sub' },
+              isDark ? '绯夜地下室 · 暗色双态' : '绯红羊皮纸 · 浅色双态',
+            ),
+          ),
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'fl-tuner-close',
+            'aria-label': '关闭面板',
+            onClick: () => { store.setDrawerOpen(false) },
+          },
+          '×',
+        ),
+      ),
+      h(
+        'div',
+        { className: 'fl-tuner-body' },
+        // Section 1: Master & Dark/Light mode
+        h(
+          'div',
+          { className: 'fl-tuner-card' },
+          h('div', { className: 'fl-tuner-section-title' }, h('span', null, '主题与明暗双态')),
+          h(ToggleControl, {
+            label: '启用芙兰朵露主题',
+            hint: '关闭后立即恢复 DSH 原生外观与官方鲸鱼',
+            checked: settings.enabled,
+            onChange: (v) => { store.updateSettings({ enabled: v }) },
+          }),
+          h(
+            'div',
+            { className: 'fl-mode-seg' },
+            [
+              { id: 'dark', label: '绯夜暗色' },
+              { id: 'light', label: '羊皮浅色' },
+              { id: 'system', label: '跟随系统' },
+            ].map((item) =>
+              h(
+                'button',
+                {
+                  key: item.id,
+                  type: 'button',
+                  className: 'fl-mode-btn',
+                  'data-active': pref === item.id ? '1' : '0',
+                  onClick: () => { themeApi.setTheme(item.id) },
+                },
+                item.label,
+              ),
+            ),
+          ),
+        ),
+
+        // Section 1.5: Multi-Wallpaper Gallery & Parchment Chibi (follows current Dark/Light mode cleanly)
+        h(
+          'div',
+          { className: 'fl-tuner-card' },
+          h(
+            'div',
+            { className: 'fl-tuner-section-title' },
+            h('span', null, isDark ? '壁纸画廊（当前：暗色）与羊皮纸 Q 版' : '壁纸画廊（当前：浅色）与羊皮纸 Q 版'),
+          ),
+          h(ChipPicker, {
+            label: '首页人物壁纸（Hero）',
+            items: isDark ? HERO_DARK_PRESETS : HERO_LIGHT_PRESETS,
+            value: isDark ? settings.heroDarkWallpaper : settings.heroLightWallpaper,
+            onChange: (id) => {
+              store.updateSettings(
+                isDark
+                  ? { heroDarkWallpaper: id, wallpaperEnabled: true }
+                  : { heroLightWallpaper: id, wallpaperEnabled: true },
+              )
+            },
+          }),
+          h(ChipPicker, {
+            label: isDark ? '对话背景（AGY 动态红魔馆 / 跟随首页）' : '对话背景（玫瑰窗大殿 / 跟随首页）',
+            items: isDark ? CHAT_DARK_PRESETS : CHAT_LIGHT_PRESETS,
+            value: isDark ? settings.chatDarkWallpaper : settings.chatLightWallpaper,
+            onChange: (id) => {
+              store.updateSettings(
+                isDark
+                  ? { chatDarkWallpaper: id, wallpaperEnabled: true }
+                  : { chatLightWallpaper: id, wallpaperEnabled: true },
+              )
+            },
+          }),
+          h(ChipPicker, {
+            label: '对话羊皮纸 Q 版造型（抱书仰望 · 独立区分）',
+            items: PARCHMENT_CHIBI_PRESETS,
+            value: settings.parchmentChibiStyle,
+            onChange: (id) => { store.updateSettings({ parchmentChibiStyle: id }) },
+          }),
+          h(ChipPicker, {
+            label: '左侧栏 Q 版贴纸造型（待机/思考双态）',
+            items: CHIBI_STYLE_PRESETS,
+            value: settings.chibiStyle,
+            onChange: (id) => { store.updateSettings({ chibiStyle: id }) },
+          }),
+          h(
+            'div',
+            { className: 'fl-strength-block' },
+            h(
+              'div',
+              { className: 'fl-slider-head' },
+              h('span', null, '对话羊皮纸 Q 版立绘'),
+              h(
+                'strong',
+                null,
+                settings.parchmentChibiMode === 'off'
+                  ? '关闭'
+                  : settings.parchmentChibiMode === 'top'
+                    ? '顶角'
+                    : '底角伴读',
+              ),
+            ),
+            h(
+              'div',
+              { className: 'fl-mode-seg' },
+              [
+                { id: 'off', label: '关闭' },
+                { id: 'bottom', label: '底角伴读' },
+                { id: 'top', label: '顶角信纸' },
+              ].map((item) =>
+                h(
+                  'button',
+                  {
+                    key: item.id,
+                    type: 'button',
+                    className: 'fl-mode-btn',
+                    'data-active': settings.parchmentChibiMode === item.id ? '1' : '0',
+                    onClick: () => { store.updateSettings({ parchmentChibiMode: item.id }) },
+                  },
+                  item.label,
+                ),
+              ),
+            ),
+          ),
+          settings.parchmentChibiMode !== 'off'
+            ? h(SliderControl, {
+                label: '羊皮纸 Q 版不透明度',
+                displayValue: `${settings.parchmentChibiOpacity}%`,
+                min: 25,
+                max: 100,
+                value: settings.parchmentChibiOpacity,
+                onChange: (v) => { store.updateSettings({ parchmentChibiOpacity: v }) },
+              })
+            : null,
+          h(ToggleControl, {
+            label: '羊皮纸右上角水晶翼淡水印',
+            checked: settings.parchmentWatermark,
+            onChange: (v) => { store.updateSettings({ parchmentWatermark: v }) },
+          }),
+        ),
+
+        // Section 2: Antigravity Floating Layout & Opacity Sliders
+        h(
+          'div',
+          { className: 'fl-tuner-card' },
+          h('div', { className: 'fl-tuner-section-title' }, h('span', null, 'Antigravity 悬浮布局与透明度')),
+          h(ToggleControl, {
+            label: '全窗口通体芙兰双态壁纸',
+            checked: settings.wallpaperEnabled,
+            onChange: (v) => { store.updateSettings({ wallpaperEnabled: v }) },
+          }),
+          h(ToggleControl, {
+            label: 'AGY 包围式内嵌圆角画布（左圆右直）',
+            hint: '左/上/右边栏无缝连成一体包围对话区；对话区左上与左下圆角、右侧直角无缝贴合右边栏',
+            checked: settings.floatingSidebar,
+            onChange: (v) => { store.updateSettings({ floatingSidebar: v }) },
+          }),
+          h(ToggleControl, {
+            label: '护眼高对比模式',
+            hint: '在对话壁纸上叠加柔和深幕，长文阅读更轻松',
+            checked: settings.strongContrast,
+            onChange: (v) => { store.updateSettings({ strongContrast: v }) },
+          }),
+          h(SliderControl, {
+            label: '对话阅读纸不透明度',
+            displayValue: settings.columnOpacity === 0 ? '0%（全透·代码块兜底）' : `${settings.columnOpacity}%`,
+            min: 0,
+            max: 100,
+            value: settings.columnOpacity,
+            onChange: (v) => { store.updateSettings({ columnOpacity: v }) },
+          }),
+          h(SliderControl, {
+            label: '阅读纸毛玻璃模糊',
+            displayValue: `${settings.columnBlur}px`,
+            min: 0,
+            max: 20,
+            value: settings.columnBlur,
+            onChange: (v) => { store.updateSettings({ columnBlur: v }) },
+          }),
+          h(SliderControl, {
+            label: '壁纸遮罩浓度',
+            displayValue: `${washValue}%`,
+            min: 0,
+            max: 95,
+            value: washValue,
+            onChange: (v) => { store.updateSettings({ [washKey]: v }) },
+          }),
+          h(SliderControl, {
+            label: '壁纸柔焦模糊',
+            displayValue: `${settings.wallpaperBlur}px`,
+            min: 0,
+            max: 16,
+            value: settings.wallpaperBlur,
+            onChange: (v) => { store.updateSettings({ wallpaperBlur: v }) },
+          }),
+          h(SliderControl, {
+            label: '悬浮输入框不透明度',
+            displayValue: `${settings.composerOpacity}%`,
+            min: 20,
+            max: 100,
+            value: settings.composerOpacity,
+            onChange: (v) => { store.updateSettings({ composerOpacity: v }) },
+          }),
+          h(SliderControl, {
+            label: '左侧栏毛玻璃胶囊亮度',
+            displayValue: `${settings.sidebarOpacity}%`,
+            min: 20,
+            max: 100,
+            value: settings.sidebarOpacity,
+            onChange: (v) => { store.updateSettings({ sidebarOpacity: v }) },
+          }),
+          h(SliderControl, {
+            label: '左侧边栏自定义宽度',
+            displayValue: settings.sidebarWidth === 0 ? '自动（支持边缘拖拽）' : `${settings.sidebarWidth}px`,
+            min: 220,
+            max: 400,
+            step: 4,
+            value: settings.sidebarWidth === 0 ? 280 : settings.sidebarWidth,
+            onChange: (v) => { store.updateSettings({ sidebarWidth: v }) },
+          }),
+          settings.sidebarWidth !== 0
+            ? h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'fl-chip-btn',
+                  onClick: () => { store.updateSettings({ sidebarWidth: 0 }) },
+                },
+                '恢复侧栏自由拖拽宽度',
+              )
+            : null,
+          h(SliderControl, {
+            label: '对话阅读列最大宽度',
+            displayValue: settings.columnMaxWidth === 0 ? '跟随默认' : `${settings.columnMaxWidth}px`,
+            min: 660,
+            max: 960,
+            step: 10,
+            value: settings.columnMaxWidth === 0 ? 780 : settings.columnMaxWidth,
+            onChange: (v) => { store.updateSettings({ columnMaxWidth: v }) },
+          }),
+        ),
+
+        // Section 3: Native DSH Slots (B1 + B2 + Placeholder)
+        h(
+          'div',
+          { className: 'fl-tuner-card' },
+          h('div', { className: 'fl-tuner-section-title' }, h('span', null, 'DSH 原生插槽定制（B1 / B2 / 引导语）')),
+          h(ToggleControl, {
+            label: '红魔馆 24px 纤细底栏',
+            hint: '三色宝石状态栏与快捷切换 · 自动礼让调试器',
+            checked: settings.showBottomBar,
+            onChange: (v) => { store.updateSettings({ showBottomBar: v }) },
+          }),
+          h(ToggleControl, {
+            label: '使用芙兰七彩水晶翼徽标',
+            hint: '替换侧栏与首页图标 · 关闭立即恢复官方小鲸鱼',
+            checked: settings.useFlandreBrand,
+            onChange: (v) => { store.updateSettings({ useFlandreBrand: v }) },
+          }),
+          h(ToggleControl, {
+            label: '屏蔽首页空白点击跃起鲸鱼',
+            hint: '原生屏蔽官方鲸鱼动画 · 关闭随时恢复',
+            checked: settings.hideHomeWhale,
+            onChange: (v) => { store.updateSettings({ hideHomeWhale: v }) },
+          }),
+          h(ToggleControl, {
+            label: '自定义首页主标语与徽章',
+            hint: '替换「探索未至之境 · 预览版」',
+            checked: settings.useCustomHeroHeadline,
+            onChange: (v) => { store.updateSettings({ useCustomHeroHeadline: v }) },
+          }),
+          settings.useCustomHeroHeadline
+            ? h(
+                React.Fragment,
+                null,
+                h('input', {
+                  type: 'text',
+                  className: 'fl-quote-input',
+                  maxLength: 64,
+                  value: settings.heroHeadline,
+                  placeholder: '首页主标语（如 U.N. Owen Was Her?）',
+                  onChange: (ev) => { store.updateSettings({ heroHeadline: ev.target.value }) },
+                }),
+                h('input', {
+                  type: 'text',
+                  className: 'fl-quote-input',
+                  maxLength: 24,
+                  value: settings.heroBadge,
+                  placeholder: '右上角徽章（留空即隐藏）',
+                  onChange: (ev) => { store.updateSettings({ heroBadge: ev.target.value }) },
+                }),
+                h(
+                  'div',
+                  { className: 'fl-chip-row' },
+                  HERO_HEADLINE_PRESETS.map((item, idx) =>
+                    h(
+                      'button',
+                      {
+                        key: idx,
+                        type: 'button',
+                        className: 'fl-chip-btn',
+                        onClick: () => {
+                          store.updateSettings({
+                            heroHeadline: item.headline,
+                            heroBadge: item.badge,
+                            useCustomHeroHeadline: true,
+                          })
+                        },
+                      },
+                      item.label,
+                    ),
+                  ),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'fl-chip-btn',
+                      onClick: () => { store.updateSettings({ heroBadge: '' }) },
+                    },
+                    '隐藏徽章',
+                  ),
+                ),
+              )
+            : null,
+          h(ToggleControl, {
+            label: '空白会话芙兰输入引导语',
+            hint: '仅在新建空白会话生效，不影响对话内提示',
+            checked: settings.useCustomPlaceholder,
+            onChange: (v) => { store.updateSettings({ useCustomPlaceholder: v }) },
+          }),
+          settings.useCustomPlaceholder
+            ? h(
+                React.Fragment,
+                null,
+                h('input', {
+                  type: 'text',
+                  className: 'fl-quote-input',
+                  maxLength: 80,
+                  value: settings.customPlaceholder,
+                  placeholder: '输入空白会话占位提示…',
+                  onChange: (ev) => { store.updateSettings({ customPlaceholder: ev.target.value }) },
+                }),
+                h(
+                  'div',
+                  { className: 'fl-chip-row' },
+                  PLACEHOLDER_PRESETS.map((p, idx) =>
+                    h(
+                      'button',
+                      {
+                        key: idx,
+                        type: 'button',
+                        className: 'fl-chip-btn',
+                        onClick: () => { store.updateSettings({ customPlaceholder: p }) },
+                      },
+                      `引导语 ${idx + 1}`,
+                    ),
+                  ),
+                ),
+              )
+            : null,
+        ),
+
+        // Section 4: Hero Special Quote
+        h(
+          'div',
+          { className: 'fl-tuner-card' },
+          h('div', { className: 'fl-tuner-section-title' }, h('span', null, '首页特别文案')),
+          h(ToggleControl, {
+            label: '在空白首页显示双翼芙兰寄语胶囊',
+            checked: settings.showHeroQuote,
+            onChange: (v) => { store.updateSettings({ showHeroQuote: v }) },
+          }),
+          h('input', {
+            type: 'text',
+            className: 'fl-quote-input',
+            maxLength: 80,
+            value: settings.heroQuote,
+            placeholder: '输入一句芙兰风格的欢迎语…',
+            onChange: (ev) => { store.updateSettings({ heroQuote: ev.target.value }) },
+          }),
+          h(
+            'div',
+            { className: 'fl-chip-row' },
+            HERO_QUOTE_PRESETS.map((q, idx) =>
+              h(
+                'button',
+                {
+                  key: idx,
+                  type: 'button',
+                  className: 'fl-chip-btn',
+                  onClick: () => { store.updateSettings({ heroQuote: q, showHeroQuote: true }) },
+                },
+                `预设 ${idx + 1}`,
+              ),
+            ),
+          ),
+        ),
+
+        // Section 5: Flandre Ornaments & Anti-Fatigue Interactions
+        h(
+          'div',
+          { className: 'fl-tuner-card' },
+          h('div', { className: 'fl-tuner-section-title' }, h('span', null, '红魔馆细饰与防疲劳互动')),
+          h(ToggleControl, {
+            label: '顶部七彩棱镜细边（流式微光 + 扫光）',
+            checked: settings.showPrismBar,
+            onChange: (v) => { store.updateSettings({ showPrismBar: v }) },
+          }),
+          h(ToggleControl, {
+            label: '哥特菱格暗纹与维多利亚角花',
+            hint: '侧栏暗纹、渐变分割线、双翼胶囊、对话羊皮纸与 Markdown 细饰',
+            checked: settings.showOrnaments,
+            onChange: (v) => { store.updateSettings({ showOrnaments: v }) },
+          }),
+          settings.showOrnaments
+            ? h(
+                'div',
+                { className: 'fl-strength-block' },
+                h(
+                  'div',
+                  { className: 'fl-slider-head' },
+                  h('span', null, '哥特花纹浓度'),
+                  h(
+                    'strong',
+                    null,
+                    settings.ornamentStrength === 'subtle'
+                      ? '轻 · 含蓄'
+                      : settings.ornamentStrength === 'rich'
+                        ? '浓 · 华丽'
+                        : '中 · 平衡',
+                  ),
+                ),
+                h(
+                  'div',
+                  { className: 'fl-mode-seg' },
+                  [
+                    { id: 'subtle', label: '轻' },
+                    { id: 'medium', label: '中' },
+                    { id: 'rich', label: '浓' },
+                  ].map((item) =>
+                    h(
+                      'button',
+                      {
+                        key: item.id,
+                        type: 'button',
+                        className: 'fl-mode-btn',
+                        'data-active': settings.ornamentStrength === item.id ? '1' : '0',
+                        onClick: () => { store.updateSettings({ ornamentStrength: item.id }) },
+                      },
+                      item.label,
+                    ),
+                  ),
+                ),
+              )
+            : null,
+          settings.showOrnaments
+            ? h(ToggleControl, {
+                label: '悬浮输入卡四角维多利亚微角花',
+                hint: '首页与对话底部输入框内沿的 20×20 精致暗金四角',
+                checked: settings.showComposerOrnaments,
+                onChange: (v) => { store.updateSettings({ showComposerOrnaments: v }) },
+              })
+            : null,
+          h(ToggleControl, {
+            label: '像素芙兰伴行小人',
+            hint: '趴在输入框上沿 · 打字与 AI 思考时奔跑',
+            checked: settings.showCompanion,
+            onChange: (v) => { store.updateSettings({ showCompanion: v }) },
+          }),
+          h(ToggleControl, {
+            label: '左侧栏左下 Q 版贴纸',
+            checked: settings.showStickerSidebar,
+            onChange: (v) => { store.updateSettings({ showStickerSidebar: v }) },
+          }),
+          h(ToggleControl, {
+            label: '空白首页左下 Q 版贴纸',
+            hint: '避开右下角小鲸鱼挂件',
+            checked: settings.showStickerHero,
+            onChange: (v) => { store.updateSettings({ showStickerHero: v }) },
+          }),
+          h(
+            'div',
+            { className: 'fl-strength-block' },
+            h(
+              'div',
+              { className: 'fl-slider-head' },
+              h('span', null, '点击绯红酒滴粒子触发范围'),
+              h(
+                'strong',
+                null,
+                settings.clickSplashMode === 'off'
+                  ? '关闭'
+                  : settings.clickSplashMode === 'all'
+                    ? '全局触发'
+                    : '仅空白处（推荐）',
+              ),
+            ),
+            h(
+              'div',
+              { className: 'fl-mode-seg' },
+              [
+                { id: 'off', label: '关闭' },
+                { id: 'blank', label: '仅空白处' },
+                { id: 'all', label: '全局' },
+              ].map((item) =>
+                h(
+                  'button',
+                  {
+                    key: item.id,
+                    type: 'button',
+                    className: 'fl-mode-btn',
+                    'data-active': settings.clickSplashMode === item.id ? '1' : '0',
+                    onClick: () => { store.updateSettings({ clickSplashMode: item.id }) },
+                  },
+                  item.label,
+                ),
+              ),
+            ),
+          ),
+          h(ToggleControl, {
+            label: '绯红枪尖定制鼠标指针',
+            hint: '输入/代码保留文本光标 · 按钮/拖拽句柄保留原生语义光标',
+            checked: settings.useCustomCursor,
+            onChange: (v) => { store.updateSettings({ useCustomCursor: v }) },
+          }),
+        ),
+      ),
+      h(
+        'div',
+        { className: 'fl-tuner-foot' },
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'fl-btn-subtle',
+            onClick: () => {
+              store.resetSettings()
+              themeApi.setTheme('dark')
+            },
+          },
+          '恢复默认参数',
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'fl-mode-btn',
+            'data-active': '1',
+            onClick: () => { store.setDrawerOpen(false) },
+          },
+          '完成',
+        ),
+      ),
+    )
+  }
+
+  return {
+    FlandreBrandMark,
+    FlandreBrandName,
+    FlandrePlaceholder,
+    FlandreWhaleShield,
+    FlandreHeroFrame,
+    FlandreBottomBar,
+    FlandreSidebarFooter,
+    FlandreSettingsRow,
+    FlandreSettingsSection,
+    FlandreSettingsSectionIcon,
+    FlandreFloatingTuner,
+  }
+}
