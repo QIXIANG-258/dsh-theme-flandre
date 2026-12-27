@@ -1305,13 +1305,14 @@ ${R}[data-flandre-low-col="1"] [data-phase="active"] [data-variant="think"] {
   background: var(--fl-tech-floor-bg);
   box-shadow: inset 0 0 0 1px var(--fl-orn-primary-soft);
   border-radius: 10px;
+  padding: 6px 12px;
 }
 
-${R}[data-flandre-low-col="1"] [data-phase="active"] [data-chat-call-id],
-${R}[data-flandre-low-col="1"] [data-phase="active"] [data-chat-flow-kind="turn-process"] {
+${R}[data-flandre-low-col="1"] [data-phase="active"] [data-chat-call-id] {
   background: var(--fl-tech-floor-bg);
   box-shadow: inset 0 0 0 1px var(--fl-orn-inset);
   border-radius: 10px;
+  padding: 5px 12px;
 }
 
 /* Harmonize expanded reasoning sticky header with translucent parchment (no per-item backdrop-filter) */
@@ -1320,11 +1321,171 @@ ${R} [data-phase="active"] [data-variant="think"][data-expanded] [data-disclosur
   border-radius: 8px;
 }
 
+/* ── 7.6 Turn Completion Summary Pill ("已完成，用时 XX ∨"): Compact Liquid Crystal Pill + Trailing Gold Hairline ── */
+${R} [data-phase="active"] [data-chat-flow-kind="turn-process"]:not([hidden]):not([data-turn-process-hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 0 4px;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+${R} [data-phase="active"] [data-chat-flow-kind="turn-process"]:not([hidden]):not([data-turn-process-hidden]):has(button[data-turn-process])::after {
+  content: "";
+  flex: 1 1 auto;
+  min-width: 24px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    var(--fl-orn-primary-soft) 0%,
+    color-mix(in srgb, var(--fl-orn-primary-soft) 40%, transparent) 55%,
+    transparent 100%
+  );
+}
+
+${R} [data-phase="active"] button[data-turn-process] {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 1 auto;
+  width: auto !important;
+  max-width: 100%;
+  height: auto !important;
+  min-height: 28px;
+  padding: 4px 12px 4px 11px !important;
+  gap: 6px;
+  border: 1px solid var(--fl-orn-primary-soft) !important;
+  border-radius: 999px !important;
+  background-color: transparent !important;
+  background-image: linear-gradient(
+    155deg,
+    rgba(255, 252, 248, 0.90) 0%,
+    rgba(246, 232, 222, 0.78) 100%
+  ) !important;
+  color: var(--dsw-alias-label-secondary) !important;
+  font-size: 12.5px;
+  line-height: 1.35;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(158, 116, 56, 0.14),
+    0 2px 8px rgba(84, 34, 42, 0.08);
+  transition: border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, background-image 0.16s ease;
+}
+
+${DARK} [data-phase="active"] button[data-turn-process] {
+  border-color: rgba(216, 182, 128, 0.28) !important;
+  background-image: linear-gradient(
+    155deg,
+    rgba(48, 24, 32, 0.80) 0%,
+    rgba(22, 12, 17, 0.86) 100%
+  ) !important;
+  color: rgba(242, 228, 224, 0.88) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 242, 0.22),
+    inset 0 -1px 0 rgba(6, 1, 4, 0.48),
+    0 3px 10px rgba(6, 1, 4, 0.34);
+}
+
+/* Delicate leading gold diamond crest inside the completion pill */
+${R} [data-phase="active"] button[data-turn-process]::before {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  transform: rotate(45deg);
+  background: #D49B2A;
+  box-shadow: 0 0 4px rgba(212, 155, 42, 0.45);
+}
+
+${DARK} [data-phase="active"] button[data-turn-process]::before {
+  background: #F4C96B;
+  box-shadow: 0 0 6px rgba(244, 201, 107, 0.65);
+}
+
+${R} [data-phase="active"] button[data-turn-process] > span {
+  line-height: 1.35 !important;
+}
+
+${R} [data-phase="active"] button[data-turn-process] svg {
+  margin-left: 1px !important;
+  opacity: 0.78;
+}
+
+@media (hover: hover) {
+  ${R} [data-phase="active"] button[data-turn-process]:hover:not(:disabled) {
+    border-color: var(--fl-orn-primary) !important;
+    color: var(--dsw-alias-label-primary) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.98),
+      0 3px 10px rgba(184, 41, 61, 0.13);
+  }
+
+  ${DARK} [data-phase="active"] button[data-turn-process]:hover:not(:disabled) {
+    border-color: rgba(244, 201, 107, 0.56) !important;
+    color: #FFF7F4 !important;
+    background-image: linear-gradient(
+      155deg,
+      rgba(68, 30, 42, 0.86) 0%,
+      rgba(30, 15, 22, 0.90) 100%
+    ) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 248, 242, 0.30),
+      0 4px 12px rgba(6, 1, 4, 0.42),
+      0 0 10px rgba(244, 201, 107, 0.12);
+  }
+}
+
+${R} [data-phase="active"] button[data-turn-process][data-open] {
+  border-color: var(--fl-orn-primary) !important;
+}
+
 /* ── 8. Antigravity Content Layering + 4.7 Qmarkdownx Markdown Prose & Code Block Ornaments ── */
-${R} [data-chat-flow-kind="user"] [data-slot="conversation.chat.node"] > div > div > div:first-child {
+/* Split user text bubble from image/file attachments: border wraps ONLY [data-message-bubble],
+   while images inside [data-message-attachments] float independently right-aligned in sleek gallery frames! */
+${R} [data-chat-flow] [data-message-bubble] {
   border-radius: 16px;
   border: 1px solid var(--fl-orn-primary-soft);
-  box-shadow: inset 0 0 0 1px var(--fl-orn-inset);
+  box-shadow:
+    inset 0 1px 0 var(--fl-orn-inset),
+    0 2px 10px rgba(84, 34, 42, 0.08);
+}
+
+${DARK} [data-chat-flow] [data-message-bubble] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 242, 0.14),
+    inset 0 0 0 1px var(--fl-orn-inset),
+    0 4px 14px rgba(6, 1, 4, 0.30);
+}
+
+${R} [data-chat-flow] [data-message-attachments] button[data-variant="single"],
+${R} [data-chat-flow] [data-message-attachments] button[data-variant="tile"] {
+  box-sizing: border-box;
+  border-radius: 14px;
+  border: 1px solid var(--fl-orn-primary-soft);
+  box-shadow:
+    0 4px 14px rgba(84, 34, 42, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+${DARK} [data-chat-flow] [data-message-attachments] button[data-variant="single"],
+${DARK} [data-chat-flow] [data-message-attachments] button[data-variant="tile"] {
+  border-color: rgba(216, 182, 128, 0.34);
+  box-shadow:
+    0 6px 18px rgba(6, 1, 4, 0.48),
+    0 0 0 1px rgba(255, 248, 242, 0.06);
+}
+
+@media (hover: hover) {
+  ${R} [data-chat-flow] [data-message-attachments] button[data-variant="single"]:hover,
+  ${R} [data-chat-flow] [data-message-attachments] button[data-variant="tile"]:hover {
+    transform: translateY(-1px);
+    border-color: var(--fl-orn-primary);
+  }
 }
 
 ${R} [data-chat-group-part="response"] h1,
