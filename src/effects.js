@@ -414,9 +414,12 @@ export function installComposerCompanion(store, isAiRunning) {
   let settleTimer = 0
 
   let cardEl = null
+  let seatEl = null
   let phaseEl = null
   let convEl = null
+  let scrollEl = null
   let cachedRect = null
+  let rectSyncTs = 0
   let ro = null
   let phaseMo = null
   let bodyMo = null
@@ -461,23 +464,35 @@ export function installComposerCompanion(store, isAiRunning) {
   function bindObservers() {
     const nextCard = document.querySelector('[data-composer-seat] [data-composer-card]')
       || document.querySelector('[data-composer-card]')
+    const nextSeat = nextCard?.closest('[data-composer-seat]') || document.querySelector('[data-composer-seat]')
     const nextPhase = document.querySelector('[data-phase]')
     const nextConv = document.querySelector('[data-conversation-content][data-conversation-variant="main"]')
+    const nextScroll = document.querySelector('[data-conversation-scroll]')
 
     let changed = false
     if (nextCard !== cardEl) {
       cardEl = nextCard
       changed = true
     }
+    if (nextSeat !== seatEl) {
+      seatEl = nextSeat
+      changed = true
+    }
     if (nextConv !== convEl) {
       convEl = nextConv
       changed = true
     }
+    if (nextScroll !== scrollEl) {
+      if (scrollEl) scrollEl.removeEventListener('scroll', scheduleSync)
+      scrollEl = nextScroll
+      if (scrollEl) scrollEl.addEventListener('scroll', scheduleSync, { passive: true })
+    }
     if (changed && typeof ResizeObserver !== 'undefined') {
       if (ro) { ro.disconnect(); ro = null }
-      if (cardEl || convEl) {
+      if (cardEl || seatEl || convEl) {
         ro = new ResizeObserver(scheduleSync)
         if (cardEl) ro.observe(cardEl)
+        if (seatEl && seatEl !== cardEl) ro.observe(seatEl)
         if (convEl) ro.observe(convEl)
       }
     }
@@ -504,7 +519,7 @@ export function installComposerCompanion(store, isAiRunning) {
 
   function syncNow() {
     syncRaf = 0
-    if (!cardEl || !cardEl.isConnected || !phaseEl || !phaseEl.isConnected) {
+    if (!cardEl || !cardEl.isConnected || !seatEl || !seatEl.isConnected || !phaseEl || !phaseEl.isConnected || !scrollEl || !scrollEl.isConnected) {
       bindObservers()
     }
     const cfg = store.getSettings()
@@ -518,11 +533,12 @@ export function installComposerCompanion(store, isAiRunning) {
       return
     }
     const rect = cardEl.getBoundingClientRect()
-    if (rect.width < 160 || rect.height < 40) {
+    if (rect.width < 160 || rect.height < 40 || rect.top < 36 || rect.top > window.innerHeight - 20) {
       setVisible(false)
       return
     }
     cachedRect = rect
+    rectSyncTs = typeof performance !== 'undefined' ? performance.now() : 0
 
     const hero = isHeroNow()
     const minPos = hero ? 0.50 : 0.05
@@ -558,6 +574,20 @@ export function installComposerCompanion(store, isAiRunning) {
     if (!cfg.enabled || !cfg.showCompanion || document.hidden || prefersReducedMotion() || !isAiRunning() || !visible || !cachedRect) {
       stopPatrol()
       return
+    }
+    // Lightweight ~5 Hz anchor re-verify during active patrol so Todo dock / stats bar shifts never cause Y drift (0 Hz when idle)
+    if (!cardEl || !cardEl.isConnected) {
+      bindObservers()
+    }
+    if (cardEl && cardEl.isConnected && ts - rectSyncTs >= 200) {
+      const fresh = cardEl.getBoundingClientRect()
+      rectSyncTs = ts
+      if (fresh.width < 160 || fresh.height < 40 || fresh.top < 36 || fresh.top > window.innerHeight - 20) {
+        setVisible(false)
+        stopPatrol()
+        return
+      }
+      cachedRect = fresh
     }
     const dt = patrolLastTs ? Math.min(0.08, Math.max(0.001, (ts - patrolLastTs) / 1000)) : 0.016
     patrolLastTs = ts
@@ -688,6 +718,7 @@ export function installComposerCompanion(store, isAiRunning) {
     unsubStore()
     unsubRun()
     if (ro) ro.disconnect()
+    if (scrollEl) scrollEl.removeEventListener('scroll', scheduleSync)
     if (phaseMo) phaseMo.disconnect()
     if (bodyMo) bodyMo.disconnect()
     if (bootMo) bootMo.disconnect()

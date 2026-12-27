@@ -1270,10 +1270,8 @@ ${R} [data-chat-group-part="response"] ul > li::marker {
 
 /* ── 9. Floating Rounded Composer Card ([data-composer-card]) + Full-Width Seam-Free Backdrop + 4.6 Jewel Stats ── */
 /* Keep [data-composer-seat] completely transparent so it never stops short of the right scrollbar gutter;
-   full-width bottom softening is handled seamlessly by .fl-canvas-wallpaper[data-mode="active"]::after */
+   NEVER override its native position: sticky / bottom: 0 / z-index: 9 so the composer always stays pinned while scrolling! */
 ${R} [data-phase="active"] [data-composer-seat] {
-  position: relative;
-  z-index: 4;
   background: transparent !important;
   padding-top: 14px;
   padding-bottom: 10px;
