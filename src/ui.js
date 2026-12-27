@@ -742,7 +742,7 @@ export function createUiComponents(React, store, assets, themeApi) {
             }),
             h(SliderControl, {
               label: '阅读纸毛玻璃模糊',
-              displayValue: `${settings.columnBlur}px`,
+              displayValue: settings.columnBlur === 0 ? '0px（推荐·丝滑）' : `${settings.columnBlur}px（长对话略耗性能）`,
               min: 0,
               max: 20,
               value: settings.columnBlur,
@@ -1367,7 +1367,7 @@ export function createUiComponents(React, store, assets, themeApi) {
           }),
           h(SliderControl, {
             label: '阅读纸毛玻璃模糊',
-            displayValue: `${settings.columnBlur}px`,
+            displayValue: settings.columnBlur === 0 ? '0px（推荐·丝滑）' : `${settings.columnBlur}px（长对话略耗性能）`,
             min: 0,
             max: 20,
             value: settings.columnBlur,

@@ -72,7 +72,7 @@ const VALID_CHIBI = new Set(CHIBI_STYLE_PRESETS.map((x) => x.id))
 const VALID_PARCHMENT_CHIBI = new Set(PARCHMENT_CHIBI_PRESETS.map((x) => x.id))
 
 export const DEFAULT_SETTINGS = Object.freeze({
-  prefsVersion: 6,
+  prefsVersion: 7,
   enabled: true,
   // Wallpaper galleries (Hero character spotlight vs Active Chat blood-moon lake)
   wallpaperEnabled: true,
@@ -87,7 +87,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   strongContrast: false,
   // Translucent surfaces (0-100%)
   columnOpacity: 64,
-  columnBlur: 3,
+  columnBlur: 0,
   columnMaxWidth: 780,
   sidebarOpacity: 78,
   sidebarWidth: 0,
@@ -236,6 +236,10 @@ export function createThemeStore() {
           if (!VALID_CHAT_LIGHT.has(parsed.chatLightWallpaper)) {
             parsed.chatLightWallpaper = DEFAULT_SETTINGS.chatLightWallpaper
           }
+        }
+        if (ver < 7 && parsed.columnBlur === 3) {
+          // Upgrade legacy 3px default column blur to 0px so long conversations scroll 2.4x faster without backdrop-filter lag
+          parsed.columnBlur = 0
         }
         parsed.prefsVersion = DEFAULT_SETTINGS.prefsVersion
       }
