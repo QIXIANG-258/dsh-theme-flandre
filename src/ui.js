@@ -339,9 +339,6 @@ export function createUiComponents(React, store, assets, themeApi) {
       h(
         'div',
         { className: 'fl-bottom-group' },
-        h('span', { className: 'fl-bottom-swatch', 'aria-hidden': 'true' }),
-        h('span', { className: 'fl-bottom-item fl-bottom-mode' }, isDark ? '绯夜地下室' : '绯红羊皮纸'),
-        h('span', { className: 'fl-jewel-sep', 'data-jewel': '1', 'aria-hidden': 'true' }),
         h(
           'button',
           {
