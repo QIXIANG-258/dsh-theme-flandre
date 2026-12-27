@@ -23,6 +23,8 @@
     "src",
     "scripts",
     "README.md",
+    "CHANGELOG.md",
+    "screenshots.json",
     "LICENSE"
   ],
   "repository": {
