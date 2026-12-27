@@ -1,5 +1,5 @@
 /**
- * dsh-theme-flandre — React UI components (v0.3.0, zero JSX compiler required).
+ * dsh-theme-flandre — React UI components (v0.4.0, zero JSX compiler required).
  *
  * 1. FlandreHeroFrame (`conversation.hero.frame` HOC slot):
  *    - Centered winged frosted Flandre quote pill on Hero
@@ -533,7 +533,7 @@ export function createUiComponents(React, store, assets, themeApi) {
             h(
               'div',
               { className: 'fl-native-banner-title' },
-              isDark ? '绯夜地下室 · 暗色双态（v0.3.3）' : '绯红羊皮纸 · 浅色双态（v0.3.3）',
+              isDark ? '绯夜地下室 · 暗色双态（v0.4.0）' : '绯红羊皮纸 · 浅色双态（v0.4.0）',
             ),
             h(
               'div',
@@ -1155,7 +1155,7 @@ export function createUiComponents(React, store, assets, themeApi) {
           h(
             'div',
             null,
-            h('div', { className: 'fl-tuner-title' }, '芙兰朵露 · 红魔馆 v0.3'),
+            h('div', { className: 'fl-tuner-title' }, '芙兰朵露 · 红魔馆 v0.4'),
             h(
               'div',
               { className: 'fl-tuner-sub' },
