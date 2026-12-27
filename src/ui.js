@@ -248,7 +248,6 @@ export function createUiComponents(React, store, assets, themeApi) {
       'span',
       { className: 'fl-brand-wordmark' },
       h('span', { className: 'fl-brand-title' }, 'Scarlet'),
-      h('span', { className: 'fl-brand-pill' }, '红魔馆'),
     )
   }
 
