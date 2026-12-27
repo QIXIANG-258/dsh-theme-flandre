@@ -25,6 +25,14 @@
     "README.md",
     "LICENSE"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/QIXIANG-258/dsh-theme-flandre.git"
+  },
+  "homepage": "https://github.com/QIXIANG-258/dsh-theme-flandre#readme",
+  "bugs": {
+    "url": "https://github.com/QIXIANG-258/dsh-theme-flandre/issues"
+  },
   "dsh": {
     "manifestVersion": 1,
     "bundle": {

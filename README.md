@@ -1,6 +1,6 @@
 # dsh-theme-flandre
 
-> 芙兰朵露 · 红魔馆（Flandre Scarlet）个人主题插件 —— 面向 [`@deepseek-ai/dsh`](https://github.com/deepseek-ai) (`0.3.x`) 标准 `dsh.client` 架构打造，同时兼容 Web 与 Desktop 端。
+> 芙兰朵露 · 红魔馆（Flandre Scarlet）个人主题插件 —— 面向 `@deepseek-ai/dsh` (`0.3.x`) 标准 `dsh.client` 架构打造，同时兼容 Web 与 Desktop 端。
 
 ![暗色首页 · CRYMACHINA 蓝夜圣殿](./docs/screenshots/hero-dark.jpg)
 
@@ -83,7 +83,7 @@
 
 在 `~/.dsh/profiles/web/package.json` 的 `dependencies` 中添加：
 ```json
-"dsh-theme-flandre": "github:<your-username>/dsh-theme-flandre"
+"dsh-theme-flandre": "github:QIXIANG-258/dsh-theme-flandre"
 ```
 并在 `dsh.profile.bundles` 中加入 `"dsh-theme-flandre"`，安装依赖后重启 DSH。
 
