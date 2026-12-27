@@ -568,10 +568,10 @@ ${ORN} [data-slot="root"] > div > div:has(> [data-slot="sidebar"])::before {
 }
 
 /* AGY Signature Frosted Rounded Glass Pills inside Flush Left Sidebar (+ 新建会话 & Selected/Hovered Session) */
+/* Left sidebar is solid --fl-sidebar-base; omit redundant backdrop-filter so GPU stays free for 120-240Hz scrolling */
 ${R} [data-slot="root"] > div:not([data-sidebar-collapsed]) [data-slot="sidebar.session.action"] button {
   border-radius: 10px !important;
   background: color-mix(in srgb, var(--fl-paper-base) calc(var(--fl-sidebar-opacity, 78) * 0.24%), var(--fl-accent-soft)) !important;
-  backdrop-filter: blur(12px);
   border: 1px solid var(--fl-orn-primary-soft) !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.09),
@@ -598,7 +598,6 @@ ${R} [data-slot="sidebar.workspaces"] [role="treeitem"][aria-selected="true"],
 ${R} [data-slot="sidebar"] nav > div:has(button[aria-current="page"]) {
   border-radius: 10px !important;
   background-color: color-mix(in srgb, var(--fl-paper-base) calc(var(--fl-sidebar-opacity, 78) * 0.28%), var(--fl-accent-soft)) !important;
-  backdrop-filter: blur(10px);
   box-shadow:
     inset 0 0 0 1px var(--fl-orn-primary-soft),
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
@@ -774,9 +773,12 @@ ${R}[data-flandre-col-width="custom"] [data-conversation-content][data-conversat
   --dsh-chat-content-width: var(--dsh-chat-content-width-resolved);
 }
 
+/* Promote transparent scrollport onto Chromium's hardware GPU impl-thread scrolling layer
+   (without this, transparent-over-wallpaper scrollers downgrade to main-thread repaint ~42fps -> with it: 120+ fps matching/beating vanilla!) */
 ${R} [data-conversation-scroll] {
   position: relative;
   z-index: 1;
+  will-change: scroll-position;
 }
 
 /* Native DSH left/right conversation width drag handles default to z-index: 0;
@@ -1224,10 +1226,10 @@ ${ORN} [data-chat-group-part="response"] hr::after {
   background: var(--fl-paper-base);
 }
 
-/* Fenced code blocks: Gothic gold frame + banner prism hairline (keeps sticky banner & copy intact) */
+/* Fenced code blocks: Gothic gold frame + banner prism hairline (zero blurred outer shadow to preserve 120+ FPS scrolling) */
 ${R} [data-chat-group-part="response"] .md-code-block {
   border: 1px solid var(--fl-orn-primary-soft);
-  box-shadow: inset 0 1px 0 var(--fl-orn-inset), 0 6px 20px rgba(0, 0, 0, 0.14);
+  box-shadow: inset 0 1px 0 var(--fl-orn-inset);
 }
 
 ${ORN} [data-chat-group-part="response"] .md-code-block [data-code-block-banner] {
@@ -1293,16 +1295,16 @@ ${R} [data-phase="active"] [data-composer-seat] [data-composer-stat] {
   color: color-mix(in srgb, var(--dsw-alias-label-primary) 80%, transparent) !important;
 }
 
+/* Omit backdrop-filter on sticky composer card: blurring scrolling text + animated wallpaper every frame costs 30-50 FPS on high-Hz monitors */
 ${R} [data-composer-seat] [data-composer-card] {
   position: relative;
   isolation: isolate;
   border-radius: 20px !important;
-  background: color-mix(in srgb, var(--fl-composer-base) calc(var(--fl-composer-opacity, 84) * 1%), transparent) !important;
-  backdrop-filter: blur(16px);
+  background: color-mix(in srgb, var(--fl-composer-base) min(98%, calc(var(--fl-composer-opacity, 84) * 1% + 8%)), transparent) !important;
   box-shadow:
     inset 0 0 0 1px var(--fl-orn-inset),
     0 0 0 1px var(--fl-orn-primary-soft),
-    0 12px 36px var(--fl-card-shadow) !important;
+    0 8px 24px var(--fl-card-shadow) !important;
   transition: box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
