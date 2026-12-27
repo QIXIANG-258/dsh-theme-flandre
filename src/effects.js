@@ -230,8 +230,11 @@ export function installRightbarAvoidance(store) {
   bodyMo = new MutationObserver(bindWhale)
   bodyMo.observe(document.body, { childList: true, subtree: false })
   const unsubStore = store ? store.subscribe(scheduleMeasure) : null
+  function onPointerUp() {
+    if (whaleEl && whaleEl.isConnected) scheduleMeasure()
+  }
   window.addEventListener('resize', scheduleMeasure, { passive: true })
-  window.addEventListener('pointerup', scheduleMeasure, { passive: true })
+  window.addEventListener('pointerup', onPointerUp, { passive: true })
 
   return () => {
     if (pendingRaf) window.cancelAnimationFrame(pendingRaf)
@@ -243,7 +246,7 @@ export function installRightbarAvoidance(store) {
     if (whaleRo) whaleRo.disconnect()
     if (whaleEl) whaleEl.removeEventListener('transitionend', scheduleMeasure)
     window.removeEventListener('resize', scheduleMeasure)
-    window.removeEventListener('pointerup', scheduleMeasure)
+    window.removeEventListener('pointerup', onPointerUp)
     document.documentElement.style.removeProperty('--fl-rightbar-offset')
     document.documentElement.style.removeProperty('--fl-bottom-right-avoid')
   }
@@ -417,7 +420,6 @@ export function installComposerCompanion(store, isAiRunning) {
   let seatEl = null
   let phaseEl = null
   let convEl = null
-  let scrollEl = null
   let cachedRect = null
   let rectSyncTs = 0
   let ro = null
@@ -467,7 +469,6 @@ export function installComposerCompanion(store, isAiRunning) {
     const nextSeat = nextCard?.closest('[data-composer-seat]') || document.querySelector('[data-composer-seat]')
     const nextPhase = document.querySelector('[data-phase]')
     const nextConv = document.querySelector('[data-conversation-content][data-conversation-variant="main"]')
-    const nextScroll = document.querySelector('[data-conversation-scroll]')
 
     let changed = false
     if (nextCard !== cardEl) {
@@ -481,11 +482,6 @@ export function installComposerCompanion(store, isAiRunning) {
     if (nextConv !== convEl) {
       convEl = nextConv
       changed = true
-    }
-    if (nextScroll !== scrollEl) {
-      if (scrollEl) scrollEl.removeEventListener('scroll', scheduleSync)
-      scrollEl = nextScroll
-      if (scrollEl) scrollEl.addEventListener('scroll', scheduleSync, { passive: true })
     }
     if (changed && typeof ResizeObserver !== 'undefined') {
       if (ro) { ro.disconnect(); ro = null }
@@ -519,7 +515,7 @@ export function installComposerCompanion(store, isAiRunning) {
 
   function syncNow() {
     syncRaf = 0
-    if (!cardEl || !cardEl.isConnected || !seatEl || !seatEl.isConnected || !phaseEl || !phaseEl.isConnected || !scrollEl || !scrollEl.isConnected) {
+    if (!cardEl || !cardEl.isConnected || !seatEl || !seatEl.isConnected || !phaseEl || !phaseEl.isConnected) {
       bindObservers()
     }
     const cfg = store.getSettings()
@@ -696,7 +692,7 @@ export function installComposerCompanion(store, isAiRunning) {
   }
 
   function onFrameTransitionEnd(ev) {
-    if (ev.propertyName === 'grid-template-columns' || ev.propertyName === 'transform') {
+    if (ev.propertyName === 'grid-template-columns') {
       scheduleSync()
     }
   }
@@ -718,7 +714,6 @@ export function installComposerCompanion(store, isAiRunning) {
     unsubStore()
     unsubRun()
     if (ro) ro.disconnect()
-    if (scrollEl) scrollEl.removeEventListener('scroll', scheduleSync)
     if (phaseMo) phaseMo.disconnect()
     if (bodyMo) bodyMo.disconnect()
     if (bootMo) bootMo.disconnect()

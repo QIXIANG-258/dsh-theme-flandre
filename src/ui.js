@@ -411,7 +411,7 @@ export function createUiComponents(React, store, assets, themeApi) {
             h(
               'div',
               { className: 'fl-native-banner-title' },
-              isDark ? '绯夜地下室 · 暗色双态（v0.3.2）' : '绯红羊皮纸 · 浅色双态（v0.3.2）',
+              isDark ? '绯夜地下室 · 暗色双态（v0.3.3）' : '绯红羊皮纸 · 浅色双态（v0.3.3）',
             ),
             h(
               'div',
