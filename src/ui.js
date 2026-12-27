@@ -265,10 +265,9 @@ export function createUiComponents(React, store, assets, themeApi) {
   function FlandreSidebarFooter(props) {
     const settings = useThemeSettings()
     const drawerOpen = useDrawerOpen()
-    const aiRunning = useAiRunning()
     const wide = Boolean(props.wide)
     const chibi = assets.resolveChibi(settings.chibiStyle)
-    const stickerSrc = aiRunning ? chibi.think : chibi.idle
+    const stickerSrc = chibi.idle
 
     return h(
       'div',
@@ -510,7 +509,7 @@ export function createUiComponents(React, store, assets, themeApi) {
             onChange: (id) => { store.updateSettings({ parchmentChibiStyle: id }) },
           }),
           h(ChipPicker, {
-            label: '左侧栏 Q 版贴纸造型（支持待机 ↔ AI 思考施法联动）',
+            label: '左侧栏 Q 版贴纸造型（常驻待机）',
             items: CHIBI_STYLE_PRESETS,
             value: settings.chibiStyle,
             onChange: (id) => { store.updateSettings({ chibiStyle: id }) },
@@ -1120,7 +1119,7 @@ export function createUiComponents(React, store, assets, themeApi) {
             onChange: (id) => { store.updateSettings({ parchmentChibiStyle: id }) },
           }),
           h(ChipPicker, {
-            label: '左侧栏 Q 版贴纸造型（待机/思考双态）',
+            label: '左侧栏 Q 版贴纸造型（常驻待机）',
             items: CHIBI_STYLE_PRESETS,
             value: settings.chibiStyle,
             onChange: (id) => { store.updateSettings({ chibiStyle: id }) },

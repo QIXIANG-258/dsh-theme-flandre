@@ -353,7 +353,7 @@ export function apply(ctx, React) {
   let prevRunning = false
   function tagRunningWhale() {
     if (typeof document === 'undefined') return
-    const flow = document.querySelector('[data-chat-flow]')
+    const flow = document.querySelector('[data-chat-flow]:not([data-step-process-content])')
     if (!flow) return
     const pathEl = flow.querySelector('svg path[d^="M8.844 13.742"]')
     const hostSpan = pathEl?.closest('span[aria-hidden="true"]')

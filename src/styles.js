@@ -919,8 +919,9 @@ ${R}[data-flandre-hide-hero-badge="1"] [data-phase="hero"] span:has([data-slot="
   .fl-hero-quote-pill { font-size: 12px; padding: 6px 14px; }
 }
 
-/* ── 7. Active Chat Parchment Reading Column ([data-chat-flow]) — 4.3 Victorian Corners, Grain, Watermark & Parchment Chibi ── */
-${R} [data-phase="active"] [data-chat-flow] {
+/* ── 7. Active Chat Parchment Reading Column ([data-chat-flow]:not([data-step-process-content])) — 4.3 Victorian Corners, Grain, Watermark & Parchment Chibi ── */
+/* Note: DSH also puts data-chat-flow on nested [data-step-process-content] tool-call groups; exclude them so parchment & Chibi render once on the outer column only. */
+${R} [data-phase="active"] [data-chat-flow]:not([data-step-process-content]) {
   position: relative;
   isolation: isolate;
   box-sizing: border-box;
@@ -937,21 +938,21 @@ ${R} [data-phase="active"] [data-chat-flow] {
 }
 
 /* Only attach backdrop-filter when columnBlur > 0px and not in 0% full-clear mode */
-${R}[data-flandre-col-blur="1"]:not([data-flandre-col-clear="1"]) [data-phase="active"] [data-chat-flow] {
+${R}[data-flandre-col-blur="1"]:not([data-flandre-col-clear="1"]) [data-phase="active"] [data-chat-flow]:not([data-step-process-content]) {
   backdrop-filter: blur(var(--fl-col-blur, 3px));
 }
 
 /* Reserve clean zero-overlap parchment footer / header stage for Chibi Flandre */
-${R}[data-flandre-parchment-chibi="bottom"] [data-phase="active"] [data-chat-flow] {
+${R}[data-flandre-parchment-chibi="bottom"] [data-phase="active"] [data-chat-flow]:not([data-step-process-content]) {
   padding-bottom: 140px;
 }
 
-${R}[data-flandre-parchment-chibi="top"] [data-phase="active"] [data-chat-flow] {
+${R}[data-flandre-parchment-chibi="top"] [data-phase="active"] [data-chat-flow]:not([data-step-process-content]) {
   padding-top: 120px;
 }
 
 /* At 0% column opacity: vanish outer paper card cleanly while keeping Chibi & technical blocks crisp */
-${R}[data-flandre-col-clear="1"] [data-phase="active"] [data-chat-flow] {
+${R}[data-flandre-col-clear="1"] [data-phase="active"] [data-chat-flow]:not([data-step-process-content]) {
   background-color: transparent;
   background-image: none;
   backdrop-filter: none;
@@ -960,7 +961,7 @@ ${R}[data-flandre-col-clear="1"] [data-phase="active"] [data-chat-flow] {
 }
 
 /* Dedicated Parchment Chibi Flandre on ::before (independent from left sidebar sticker; auto-switches idle <-> AI thinking) */
-${R}:not([data-flandre-parchment-chibi="off"]) [data-phase="active"] [data-chat-flow]::before {
+${R}:not([data-flandre-parchment-chibi="off"]) [data-phase="active"] [data-chat-flow]:not([data-step-process-content])::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -977,16 +978,16 @@ ${R}:not([data-flandre-parchment-chibi="off"]) [data-phase="active"] [data-chat-
   transition: opacity 0.22s ease;
 }
 
-${R}[data-flandre-parchment-chibi="top"] [data-phase="active"] [data-chat-flow]::before {
+${R}[data-flandre-parchment-chibi="top"] [data-phase="active"] [data-chat-flow]:not([data-step-process-content])::before {
   background-position: right 22px top 12px;
   background-size: auto 96px;
 }
 
-${R}[data-flandre-ai-running="1"]:not([data-flandre-parchment-chibi="off"]) [data-phase="active"] [data-chat-flow]::before {
+${R}[data-flandre-ai-running="1"]:not([data-flandre-parchment-chibi="off"]) [data-phase="active"] [data-chat-flow]:not([data-step-process-content])::before {
   background-image: var(--fl-parchment-chibi-think, var(--fl-chibi-think));
 }
 
-${ORN}:not([data-flandre-col-clear="1"]) [data-phase="active"] [data-chat-flow]::after {
+${ORN}:not([data-flandre-col-clear="1"]) [data-phase="active"] [data-chat-flow]:not([data-step-process-content])::after {
   content: "";
   position: absolute;
   inset: 6px;
@@ -1010,7 +1011,7 @@ ${ORN}:not([data-flandre-col-clear="1"]) [data-phase="active"] [data-chat-flow]:
 }
 
 /* Subtle Scarlet Devil Mansion 7-crystal wing parchment watermark (when not sharing top corner with Chibi) */
-${ORN}[data-flandre-parchment-watermark="1"]:not([data-flandre-col-clear="1"]):not([data-flandre-parchment-chibi="top"]) [data-phase="active"] [data-chat-flow]::after {
+${ORN}[data-flandre-parchment-watermark="1"]:not([data-flandre-col-clear="1"]):not([data-flandre-parchment-chibi="top"]) [data-phase="active"] [data-chat-flow]:not([data-step-process-content])::after {
   background-position: top left, top right, bottom left, bottom right, top center, bottom center, right 22px top 16px;
   background-size: 28px 28px, 28px 28px, 28px 28px, 28px 28px, 46% 1px, 46% 1px, 92px 43px;
   background-image:
@@ -1023,7 +1024,7 @@ ${ORN}[data-flandre-parchment-watermark="1"]:not([data-flandre-col-clear="1"]):n
     ${WATERMARK_LIGHT_URI};
 }
 
-${DARK}[data-flandre-ornaments="1"][data-flandre-parchment-watermark="1"]:not([data-flandre-col-clear="1"]):not([data-flandre-parchment-chibi="top"]) [data-phase="active"] [data-chat-flow]::after {
+${DARK}[data-flandre-ornaments="1"][data-flandre-parchment-watermark="1"]:not([data-flandre-col-clear="1"]):not([data-flandre-parchment-chibi="top"]) [data-phase="active"] [data-chat-flow]:not([data-step-process-content])::after {
   background-image:
     var(--fl-corner-tl),
     var(--fl-corner-tr),
@@ -2451,7 +2452,7 @@ ${R}[data-flandre-page-hidden="1"] .fl-companion-sprite {
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  ${R} [data-phase="active"] [data-chat-flow],
+  ${R} [data-phase="active"] [data-chat-flow]:not([data-step-process-content]),
   ${R} [data-composer-seat] [data-composer-card],
   ${R} [data-slot="root"] > div > div:has(> [data-slot="sidebar"]),
   ${R} [data-rightbar-col] [data-sidebar-right-panel="push"] [data-dockkit-pane],
