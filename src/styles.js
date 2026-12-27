@@ -709,7 +709,7 @@ ${R} [data-slot="sidebar"] nav > *:has(button[aria-current="page"]) {
   border-radius: 12px !important;
   background-color: transparent !important;
   background-image:
-    radial-gradient(ellipse 68% 150% at 6% 50%, rgb(184 41 61 / calc(0.18 * var(--fl-glass-boost))) 0%, transparent 70%),
+    radial-gradient(ellipse 56% 145% at 4% 50%, rgb(212 155 42 / calc(0.16 * var(--fl-glass-boost))) 0%, transparent 66%),
     linear-gradient(
       152deg,
       rgb(255 255 255 / calc(0.92 * var(--fl-glass-boost))) 0%,
@@ -729,7 +729,7 @@ ${DARK} [data-slot="sidebar.workspaces"] [data-row-key^="session:"][aria-selecte
 ${DARK} [data-slot="sidebar.workspaces"] [role="treeitem"][aria-selected="true"],
 ${DARK} [data-slot="sidebar"] nav > *:has(button[aria-current="page"]) {
   background-image:
-    radial-gradient(ellipse 68% 150% at 6% 50%, rgb(232 74 95 / calc(0.34 * var(--fl-glass-boost))) 0%, transparent 68%),
+    radial-gradient(ellipse 52% 145% at 4% 50%, rgb(244 201 107 / calc(0.20 * var(--fl-glass-boost))) 0%, transparent 64%),
     linear-gradient(
       152deg,
       rgb(255 246 240 / calc(0.19 * var(--fl-glass-boost))) 0%,
@@ -746,7 +746,7 @@ ${DARK} [data-slot="sidebar"] nav > *:has(button[aria-current="page"]) {
     0 0 14px rgba(232, 74, 95, 0.15);
 }
 
-/* Fluent 2 Luminous Vertical Crystal Indicator Bar on Active Wide Sidebar Pill (preserves drag dropBefore indicator!) */
+/* Fluent 2 Luminous Pure-Gold Vertical Indicator Bar on Active Wide Sidebar Pill (preserves drag dropBefore indicator!) */
 ${R} [data-slot="root"] > div:not([data-sidebar-collapsed]) [data-slot="sidebar.workspaces"] [data-row-key^="session:"][aria-selected="true"]:not([class*="dropBefore"])::before,
 ${R} [data-slot="root"] > div:not([data-sidebar-collapsed]) [data-slot="sidebar"] nav > *:has(button[aria-current="page"])::before {
   content: "";
@@ -759,14 +759,14 @@ ${R} [data-slot="root"] > div:not([data-sidebar-collapsed]) [data-slot="sidebar"
   border-radius: 999px;
   pointer-events: none;
   z-index: 2;
-  background: linear-gradient(180deg, #E8B858 0%, #B8293D 58%, #8F1B2C 100%);
-  box-shadow: 0 0 6px rgba(184, 41, 61, 0.42);
+  background: #D49B2A;
+  box-shadow: 0 0 6px rgba(212, 155, 42, 0.44);
 }
 
 ${DARK} [data-slot="root"] > div:not([data-sidebar-collapsed]) [data-slot="sidebar.workspaces"] [data-row-key^="session:"][aria-selected="true"]:not([class*="dropBefore"])::before,
 ${DARK} [data-slot="root"] > div:not([data-sidebar-collapsed]) [data-slot="sidebar"] nav > *:has(button[aria-current="page"])::before {
-  background: linear-gradient(180deg, #F8D38A 0%, #E84A5F 52%, #B8293D 100%);
-  box-shadow: 0 0 8px rgba(232, 74, 95, 0.78), 0 0 3px rgba(248, 211, 138, 0.60);
+  background: #F4C96B;
+  box-shadow: 0 0 8px rgba(244, 201, 107, 0.68), 0 0 2px rgba(255, 245, 214, 0.72);
 }
 
 /* Active nav icon & label: warm gilded contrast in Dark & deep garnet in Light so icon pops cleanly off the glass */
