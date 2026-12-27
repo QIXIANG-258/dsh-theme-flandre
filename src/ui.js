@@ -696,7 +696,7 @@ export function createUiComponents(React, store, assets, themeApi) {
               })
             : null,
           h(ToggleControl, {
-            label: '对话羊皮纸右上角极淡七彩水晶翼信纸水印',
+            label: '对话羊皮纸左上角极淡七彩水晶翼信纸水印',
             checked: settings.parchmentWatermark,
             onChange: (v) => { store.updateSettings({ parchmentWatermark: v }) },
           }),
@@ -1327,7 +1327,7 @@ export function createUiComponents(React, store, assets, themeApi) {
               })
             : null,
           h(ToggleControl, {
-            label: '羊皮纸右上角水晶翼淡水印',
+            label: '羊皮纸左上角水晶翼淡水印',
             checked: settings.parchmentWatermark,
             onChange: (v) => { store.updateSettings({ parchmentWatermark: v }) },
           }),

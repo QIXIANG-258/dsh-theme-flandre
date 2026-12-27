@@ -1237,9 +1237,9 @@ ${ORN}:not([data-flandre-col-clear="1"]) [data-phase="active"] [data-chat-flow]:
     linear-gradient(90deg, transparent, var(--fl-orn-primary), transparent);
 }
 
-/* Subtle Scarlet Devil Mansion 7-crystal wing parchment watermark (when not sharing top corner with Chibi) */
-${ORN}[data-flandre-parchment-watermark="1"]:not([data-flandre-col-clear="1"]):not([data-flandre-parchment-chibi="top"]) [data-phase="active"] [data-chat-flow]:not([data-step-process-content]) {
-  background-position: left 6px top 6px, right 6px top 6px, left 6px bottom 6px, right 6px bottom 6px, center top 6px, center bottom 6px, right 28px top 22px;
+/* Subtle Scarlet Devil Mansion 7-crystal wing parchment watermark at top-left (always clear of right-aligned first user bubble & top-right Chibi!) */
+${ORN}[data-flandre-parchment-watermark="1"]:not([data-flandre-col-clear="1"]) [data-phase="active"] [data-chat-flow]:not([data-step-process-content]) {
+  background-position: left 6px top 6px, right 6px top 6px, left 6px bottom 6px, right 6px bottom 6px, center top 6px, center bottom 6px, left 28px top 22px;
   background-size: 28px 28px, 28px 28px, 28px 28px, 28px 28px, 46% 1px, 46% 1px, 92px 43px;
   background-image:
     var(--fl-corner-tl),
@@ -1251,7 +1251,7 @@ ${ORN}[data-flandre-parchment-watermark="1"]:not([data-flandre-col-clear="1"]):n
     ${WATERMARK_LIGHT_URI};
 }
 
-${DARK}[data-flandre-ornaments="1"][data-flandre-parchment-watermark="1"]:not([data-flandre-col-clear="1"]):not([data-flandre-parchment-chibi="top"]) [data-phase="active"] [data-chat-flow]:not([data-step-process-content]) {
+${DARK}[data-flandre-ornaments="1"][data-flandre-parchment-watermark="1"]:not([data-flandre-col-clear="1"]) [data-phase="active"] [data-chat-flow]:not([data-step-process-content]) {
   background-image:
     var(--fl-corner-tl),
     var(--fl-corner-tr),
