@@ -56,17 +56,21 @@ export function installViewportWallpaper() {
   return () => {}
 }
 
-/* ── 2. Rightbar Width Avoidance (Zero document.body subtree/style observation!) ── */
+/* ── 2. Rightbar & Bottom-Right Widget Avoidance (Zero document.body subtree/style observation!) ── */
 export function installRightbarAvoidance() {
   if (typeof document === 'undefined' || typeof window === 'undefined') return () => {}
 
   let rightbarEl = null
   let frameEl = null
+  let whaleEl = null
   let ro = null
+  let whaleRo = null
   let frameMo = null
+  let bodyMo = null
   let bootMo = null
   let pendingRaf = 0
   let lastWidth = -1
+  let lastWhaleAvoid = -1
 
   function measureNow() {
     pendingRaf = 0
@@ -89,11 +93,42 @@ export function installRightbarAvoidance() {
       lastWidth = width
       document.documentElement.style.setProperty('--fl-rightbar-offset', `${width}px`)
     }
+
+    // Auto-avoid bottom-right floating widgets such as dsh-whale-widget (.dshwv-root)
+    let whaleAvoid = 0
+    if (whaleEl && whaleEl.isConnected) {
+      const target = whaleEl.querySelector('.dshwv-img') || whaleEl
+      const wr = target.getBoundingClientRect()
+      if (wr.width > 24 && wr.height > 24 && wr.bottom >= window.innerHeight - 32 && wr.right >= window.innerWidth - 40) {
+        whaleAvoid = Math.min(360, Math.max(0, Math.round(window.innerWidth - wr.left + 8)))
+      }
+    }
+    if (whaleAvoid !== lastWhaleAvoid) {
+      lastWhaleAvoid = whaleAvoid
+      document.documentElement.style.setProperty('--fl-bottom-right-avoid', `${whaleAvoid}px`)
+    }
   }
 
   function scheduleMeasure() {
     if (pendingRaf) return
     pendingRaf = window.requestAnimationFrame(measureNow)
+  }
+
+  function bindWhale() {
+    const nextWhale = document.querySelector('.dshwv-root')
+    if (nextWhale !== whaleEl) {
+      if (whaleRo) { whaleRo.disconnect(); whaleRo = null }
+      if (whaleEl) whaleEl.removeEventListener('transitionend', scheduleMeasure)
+      whaleEl = nextWhale
+      if (whaleEl) {
+        if (typeof ResizeObserver !== 'undefined') {
+          whaleRo = new ResizeObserver(scheduleMeasure)
+          whaleRo.observe(whaleEl)
+        }
+        whaleEl.addEventListener('transitionend', scheduleMeasure)
+      }
+      scheduleMeasure()
+    }
   }
 
   function bindTargets() {
@@ -122,6 +157,8 @@ export function installRightbarAvoidance() {
       scheduleMeasure()
     }
 
+    bindWhale()
+
     if (rightbarEl && frameEl && bootMo) {
       bootMo.disconnect()
       bootMo = null
@@ -134,15 +171,24 @@ export function installRightbarAvoidance() {
     bootMo = new MutationObserver(() => { bindTargets() })
     bootMo.observe(rootNode, { childList: true, subtree: true })
   }
+  // Watch direct children of document.body (subtree: false) so late-mounted floating widgets like .dshwv-root are detected at 0 Hz idle
+  bodyMo = new MutationObserver(bindWhale)
+  bodyMo.observe(document.body, { childList: true, subtree: false })
   window.addEventListener('resize', scheduleMeasure, { passive: true })
+  window.addEventListener('pointerup', scheduleMeasure, { passive: true })
 
   return () => {
     if (pendingRaf) window.cancelAnimationFrame(pendingRaf)
     if (bootMo) bootMo.disconnect()
+    if (bodyMo) bodyMo.disconnect()
     if (frameMo) frameMo.disconnect()
     if (ro) ro.disconnect()
+    if (whaleRo) whaleRo.disconnect()
+    if (whaleEl) whaleEl.removeEventListener('transitionend', scheduleMeasure)
     window.removeEventListener('resize', scheduleMeasure)
+    window.removeEventListener('pointerup', scheduleMeasure)
     document.documentElement.style.removeProperty('--fl-rightbar-offset')
+    document.documentElement.style.removeProperty('--fl-bottom-right-avoid')
   }
 }
 

@@ -1359,7 +1359,7 @@ ${R} [data-shell-bottom] {
 .fl-bottom-bar {
   position: relative;
   height: 24px;
-  padding: 0 14px;
+  padding: 0 calc(14px + var(--fl-bottom-right-avoid, 0px)) 0 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1370,6 +1370,7 @@ ${R} [data-shell-bottom] {
   line-height: 1;
   user-select: none;
   box-sizing: border-box;
+  transition: padding-right 0.18s ease;
 }
 
 .fl-bottom-bar::before {
@@ -1758,11 +1759,11 @@ ${R}[data-flandre-cursor="1"] [data-side="right"] {
 /* ── 15. Antigravity-Style Floating Live Tuner Drawer (auto-avoids rightbar & bottom bar) ── */
 .fl-tuner-drawer {
   position: fixed;
-  right: calc(var(--fl-rightbar-offset, 0px) + 18px);
+  right: calc(max(var(--fl-rightbar-offset, 0px), var(--fl-bottom-right-avoid, 0px)) + 18px);
   top: 18px;
   bottom: calc(var(--fl-bottom-bar-h, 0px) + 18px);
-  width: min(356px, calc(100vw - var(--fl-rightbar-offset, 0px) - 36px));
-  z-index: 90;
+  width: min(356px, calc(100vw - max(var(--fl-rightbar-offset, 0px), var(--fl-bottom-right-avoid, 0px)) - 36px));
+  z-index: 10020;
   isolation: isolate;
   display: flex;
   flex-direction: column;
