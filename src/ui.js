@@ -606,7 +606,7 @@ export function createUiComponents(React, store, assets, themeApi) {
           }),
           h(VisualGalleryPicker, {
             kind: 'wallpaper',
-            label: '浅色首页壁纸（雾湖白玫瑰）',
+            label: '浅色首页人物壁纸（甜点书屋 / 雾湖白玫瑰）',
             items: HERO_LIGHT_PRESETS,
             value: settings.heroLightWallpaper,
             onChange: (id) => { store.updateSettings({ heroLightWallpaper: id, wallpaperEnabled: true }) },

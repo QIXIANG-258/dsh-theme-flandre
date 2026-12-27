@@ -203,6 +203,8 @@ export function apply(ctx, React) {
   const MANAGED_PROPS = [
     '--fl-hero-wp-dark',
     '--fl-hero-wp-light',
+    '--fl-hero-pos-dark',
+    '--fl-hero-pos-light',
     '--fl-chat-wp-dark',
     '--fl-chat-wp-light',
     '--fl-chibi-idle',
@@ -318,6 +320,8 @@ export function apply(ctx, React) {
 
     setRootProp(root, '--fl-hero-wp-dark', `url("${heroDarkUrl}")`)
     setRootProp(root, '--fl-hero-wp-light', `url("${heroLightUrl}")`)
+    setRootProp(root, '--fl-hero-pos-dark', heroDark.pos || 'right center')
+    setRootProp(root, '--fl-hero-pos-light', heroLight.pos || 'right center')
     setRootProp(root, '--fl-chat-wp-dark', `url("${chatDarkUrl}")`)
     setRootProp(root, '--fl-chat-wp-light', `url("${chatLightUrl}")`)
     setRootProp(root, '--fl-chibi-idle', `url("${chibi.idle}")`)

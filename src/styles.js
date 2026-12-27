@@ -479,13 +479,14 @@ ${R}[data-flandre-wp-blur="1"] .fl-wallpaper-img {
 }
 
 .fl-wallpaper-hero {
-  background-position: right center;
+  background-position: var(--fl-hero-pos-light, right center);
   background-image: var(--fl-hero-wp-light);
   opacity: 0;
   visibility: hidden;
 }
 
 ${DARK} .fl-wallpaper-hero {
+  background-position: var(--fl-hero-pos-dark, right center);
   background-image: var(--fl-hero-wp-dark);
 }
 

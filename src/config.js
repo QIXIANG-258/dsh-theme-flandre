@@ -17,7 +17,8 @@ export const HERO_DARK_PRESETS = [
 ]
 
 export const HERO_LIGHT_PRESETS = [
-  { id: 'classic', label: '经典 · 雾湖白玫瑰（默认）', file: 'wallpaper-light.webp' },
+  { id: 'patisserie', label: '午后甜点书屋（默认）', file: 'hero-light-patisserie.webp', pos: '46% 36%' },
+  { id: 'classic', label: '经典 · 雾湖白玫瑰', file: 'wallpaper-light.webp', pos: 'right center' },
 ]
 
 export const CHAT_DARK_PRESETS = [
@@ -72,12 +73,12 @@ const VALID_CHIBI = new Set(CHIBI_STYLE_PRESETS.map((x) => x.id))
 const VALID_PARCHMENT_CHIBI = new Set(PARCHMENT_CHIBI_PRESETS.map((x) => x.id))
 
 export const DEFAULT_SETTINGS = Object.freeze({
-  prefsVersion: 7,
+  prefsVersion: 8,
   enabled: true,
   // Wallpaper galleries (Hero character spotlight vs Active Chat blood-moon lake)
   wallpaperEnabled: true,
   heroDarkWallpaper: 'crymachina',
-  heroLightWallpaper: 'classic',
+  heroLightWallpaper: 'patisserie',
   chatDarkWallpaper: 'bloodmoon-agy',
   chatLightWallpaper: 'hall-agy',
   floatingSidebar: true,
@@ -240,6 +241,10 @@ export function createThemeStore() {
         if (ver < 7 && parsed.columnBlur === 3) {
           // Upgrade legacy 3px default column blur to 0px so long conversations scroll 2.4x faster without backdrop-filter lag
           parsed.columnBlur = 0
+        }
+        if (ver < 8 && parsed.heroLightWallpaper === 'classic') {
+          // Upgrade legacy single-option light hero wallpaper to the new Patisserie & Bookshop cover
+          parsed.heroLightWallpaper = DEFAULT_SETTINGS.heroLightWallpaper
         }
         parsed.prefsVersion = DEFAULT_SETTINGS.prefsVersion
       }
