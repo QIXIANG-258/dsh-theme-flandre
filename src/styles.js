@@ -128,83 +128,48 @@ function buildWatermarkWingSvg(strokeHex, opacity) {
   )
 }
 
-// 6-frame Scarlet Devil Mansion flapping gothic vampire bat sprite sheet (144x18, 6 x 24x18 frames).
-// Pure GPU compositor translate3d + steps(6, end) animation — zero CPU repaint, freezes on wide crest under reduced motion.
+// 6-frame Scarlet Devil Mansion 3-bat perspective flock sprite sheet (144x22, 6 x 24x22 frames).
+// Minimalist stylized bat silhouettes + glowing eyes in 3 depth planes (large right, medium left, tiny top-center-right),
+// flapping in staggered phases on the GPU compositor via translate3d + steps(6, end).
 function buildRunningBatSpriteSvg(isDark) {
-  const wingTop = isDark ? '#F25A70' : '#A61E34'
-  const wingBot = isDark ? '#A61F36' : '#530F1E'
-  const bodyFill = isDark ? '#D8344D' : '#6A1424'
-  const veinColor = isDark ? '#F8D38A' : '#D49B2A'
-  const eyeColor = isDark ? '#FFF2BE' : '#FFF7D6'
-  const strokeColor = isDark ? '#320B16' : '#2E0912'
+  const fill = isDark ? '#E84A5F' : '#9E1E32'
+  const eyeColor = isDark ? '#FFF3C8' : '#FFF8E2'
 
-  // Six aerodynamic wingbeat frames: [dy, leftWingPath, leftVeinPath]
-  // Coordinates are in a local 24x18 frame centered at x=12; right wing is mathematically mirrored around x=12.
-  const frames = [
-    // Frame 0: Peak upstroke (wings swept high V, body dips slightly)
-    [
-      1.3,
-      'M10.4 7.6 C8.8 5.2 6.6 2.8 3.1 1.4 C4.4 4.1 5.1 5.9 5.5 7.4 C6.9 6.9 7.6 7.8 8.0 9.1 C9.0 8.6 9.8 9.2 10.5 10.6 Z',
-      'M10.1 7.4 C8.4 5.0 6.2 2.9 3.6 1.8',
-    ],
-    // Frame 1: Upper mid-glide
-    [
-      0.5,
-      'M10.4 7.6 C8.1 5.4 5.2 3.8 1.6 3.7 C3.4 6.0 4.4 7.5 4.9 9.0 C6.5 8.1 7.4 8.8 7.9 10.1 C9.0 9.3 9.8 9.7 10.5 10.8 Z',
-      'M10.1 7.5 C7.8 5.5 5.0 4.1 2.1 4.0',
-    ],
-    // Frame 2: Full iconic wide spread (Scarlet Mansion crest pose — also reduced-motion rest frame)
-    [
-      0.0,
-      'M10.4 7.6 C7.6 5.5 4.2 5.2 0.8 6.8 C2.9 8.4 4.0 9.6 4.5 11.1 C6.2 9.7 7.3 10.2 7.8 11.4 C9.0 10.2 9.8 10.4 10.5 11.1 Z',
-      'M10.1 7.6 C7.4 5.8 4.2 5.5 1.4 6.9',
-    ],
-    // Frame 3: Active downstroke (lifting body)
-    [
-      -0.8,
-      'M10.4 7.6 C7.9 7.0 4.9 8.2 2.0 11.2 C4.2 10.9 5.1 11.7 5.7 13.0 C7.1 11.3 8.0 11.6 8.5 12.6 C9.4 11.3 10.0 11.2 10.5 11.3 Z',
-      'M10.1 7.8 C7.8 7.3 5.1 8.5 2.6 11.0',
-    ],
-    // Frame 4: Peak downstroke / cape tuck (body highest)
-    [
-      -1.3,
-      'M10.4 7.6 C8.4 8.2 6.3 10.6 4.5 14.3 C6.3 12.8 7.0 13.2 7.5 14.2 C8.5 12.5 9.1 12.4 9.5 13.1 C10.0 11.9 10.3 11.5 10.6 11.3 Z',
-      'M10.1 7.9 C8.3 8.6 6.4 10.8 4.9 13.8',
-    ],
-    // Frame 5: Aerodynamic tucked recovery upstroke
-    [
-      -0.3,
-      'M10.4 7.6 C8.4 5.9 5.7 4.7 2.5 5.1 C4.2 7.2 5.0 8.5 5.5 9.8 C6.9 8.8 7.7 9.4 8.2 10.6 C9.2 9.7 9.9 9.9 10.5 10.9 Z',
-      'M10.1 7.5 C8.1 6.0 5.6 5.0 3.0 5.3',
-    ],
+  // Six clean minimalist iconic bat silhouette poses centered at (0, 0): [bobY, pathD]
+  const poses = [
+    [0.8, 'M0,-2.0 L-1.2,-3.7 L-1.6,-1.5 C-3.2,-2.2 -5.0,-3.8 -6.6,-5.0 C-5.8,-2.2 -5.4,-0.6 -4.6,0.6 C-3.4,0.0 -2.4,0.6 -1.8,1.7 C-1.0,1.4 -0.4,2.1 0,3.1 C0.4,2.1 1.0,1.4 1.8,1.7 C2.4,0.6 3.4,0.0 4.6,0.6 C5.4,-0.6 5.8,-2.2 6.6,-5.0 C5.0,-3.8 3.2,-2.2 1.6,-1.5 L1.2,-3.7 Z'],
+    [0.3, 'M0,-2.0 L-1.2,-3.7 L-1.6,-1.5 C-3.5,-2.5 -5.8,-2.9 -7.4,-2.4 C-6.0,-0.4 -5.2,0.8 -4.4,1.7 C-3.2,0.8 -2.3,1.1 -1.7,2.1 C-0.9,1.6 -0.4,2.2 0,3.1 C0.4,2.2 0.9,1.6 1.7,2.1 C2.3,1.1 3.2,0.8 4.4,1.7 C5.2,0.8 6.0,-0.4 7.4,-2.4 C5.8,-2.9 3.5,-2.5 1.6,-1.5 L1.2,-3.7 Z'],
+    [0.0, 'M0,-2.0 L-1.2,-3.7 L-1.6,-1.5 C-3.8,-2.5 -6.2,-2.0 -7.8,-0.2 C-6.1,0.8 -5.1,1.6 -4.4,2.4 C-3.2,1.2 -2.2,1.4 -1.6,2.3 C-0.9,1.7 -0.4,2.2 0,3.1 C0.4,2.2 0.9,1.7 1.6,2.3 C2.2,1.4 3.2,1.2 4.4,2.4 C5.1,1.6 6.1,0.8 7.8,-0.2 C6.2,-2.0 3.8,-2.5 1.6,-1.5 L1.2,-3.7 Z'],
+    [-0.5, 'M0,-2.0 L-1.2,-3.7 L-1.6,-1.5 C-3.6,-1.5 -5.8,-0.1 -7.0,2.4 C-5.4,2.0 -4.5,2.5 -3.9,3.2 C-2.8,1.9 -2.0,2.0 -1.5,2.6 C-0.8,1.9 -0.4,2.3 0,3.1 C0.4,2.3 0.8,1.9 1.5,2.6 C2.0,2.0 2.8,1.9 3.9,3.2 C4.5,2.5 5.4,2.0 7.0,2.4 C5.8,-0.1 3.6,-1.5 1.6,-1.5 L1.2,-3.7 Z'],
+    [-0.8, 'M0,-2.0 L-1.2,-3.7 L-1.6,-1.5 C-3.2,-0.8 -4.7,1.2 -5.2,4.0 C-4.0,2.9 -3.4,3.2 -2.9,3.7 C-2.2,2.4 -1.6,2.3 -1.2,2.8 C-0.7,2.1 -0.3,2.4 0,3.1 C0.3,2.4 0.7,2.1 1.2,2.8 C1.6,2.3 2.2,2.4 2.9,3.7 C3.4,3.2 4.0,2.9 5.2,4.0 C4.7,1.2 3.2,-0.8 1.6,-1.5 L1.2,-3.7 Z'],
+    [-0.2, 'M0,-2.0 L-1.2,-3.7 L-1.6,-1.5 C-3.3,-2.2 -5.2,-2.2 -6.6,-1.2 C-5.4,0.3 -4.6,1.2 -3.9,2.0 C-2.9,1.1 -2.1,1.3 -1.6,2.2 C-0.9,1.7 -0.4,2.2 0,3.1 C0.4,2.2 0.9,1.7 1.6,2.2 C2.1,1.3 2.9,1.1 3.9,2.0 C4.6,1.2 5.4,0.3 6.6,-1.2 C5.2,-2.2 3.3,-2.2 1.6,-1.5 L1.2,-3.7 Z'],
   ]
 
-  const bodySvg =
-    // Pointed gothic vampire ears + head + sleek torso + split tail
-    `<path d='M10.6 6.1 L9.9 3.3 L11.5 5.1 Q12 4.8 12.5 5.1 L14.1 3.3 L13.4 6.1 C13.9 6.7 14.0 7.7 13.7 8.8 C13.5 10.2 12.9 11.8 12.0 13.2 C11.1 11.8 10.5 10.2 10.3 8.8 C10.0 7.7 10.1 6.7 10.6 6.1 Z' fill='${bodyFill}' stroke='${strokeColor}' stroke-width='0.45' stroke-linejoin='round'/>`
-    // Gleaming golden vampire eyes
-    + `<circle cx='11.1' cy='6.8' r='0.62' fill='${eyeColor}'/>`
-    + `<circle cx='12.9' cy='6.8' r='0.62' fill='${eyeColor}'/>`
+  // 3 perspective flock bats: [cx, cy, scale, rotDeg, opacity, phaseOffset, eyeR]
+  const flock = [
+    [12.2, 4.3, 0.42, -12, 0.72, 4, 0.62],  // Tiny distant top-center-right bat
+    [4.7, 10.1, 0.56, 10, 0.86, 2, 0.54],   // Medium mid-left bat
+    [16.1, 15.1, 0.92, -7, 1.0, 0, 0.46],   // Large foreground right bat
+  ]
 
-  const cells = frames.map(([dy, wingD, veinD], idx) => {
-    const ox = idx * 24
-    const leftWing =
-      `<path d='${wingD}' fill='url(#flBatW)' stroke='${strokeColor}' stroke-width='0.45' stroke-linejoin='round'/>`
-      + `<path d='${veinD}' stroke='${veinColor}' stroke-opacity='0.72' stroke-width='0.55' stroke-linecap='round' fill='none'/>`
-    return (
-      `<g transform='translate(${ox} ${dy})'>`
-      + leftWing
-      + `<g transform='translate(24 0) scale(-1 1)'>${leftWing}</g>`
-      + bodySvg
-      + `</g>`
-    )
+  const cells = Array.from({ length: 6 }, (_, frameIdx) => {
+    const ox = frameIdx * 24
+    const bats = flock.map(([cx, cy, sc, rot, op, phase, eyeR]) => {
+      const [bob, d] = poses[(frameIdx + phase) % 6]
+      const y = Number((cy + bob * sc).toFixed(2))
+      return (
+        `<g transform='translate(${cx} ${y}) rotate(${rot}) scale(${sc})' opacity='${op}'>`
+        + `<path d='${d}' fill='${fill}'/>`
+        + `<circle cx='-0.68' cy='-0.65' r='${eyeR}' fill='${eyeColor}'/>`
+        + `<circle cx='0.68' cy='-0.65' r='${eyeR}' fill='${eyeColor}'/>`
+        + `</g>`
+      )
+    }).join('')
+    return `<g transform='translate(${ox} 0)'>${bats}</g>`
   }).join('')
 
   return svgDataUri(
-    `<svg xmlns='http://www.w3.org/2000/svg' width='144' height='18' viewBox='0 0 144 18' fill='none'>`
-    + `<defs><linearGradient id='flBatW' x1='0' y1='0' x2='0' y2='1'>`
-    + `<stop offset='0%' stop-color='${wingTop}'/><stop offset='100%' stop-color='${wingBot}'/>`
-    + `</linearGradient></defs>`
+    `<svg xmlns='http://www.w3.org/2000/svg' width='144' height='22' viewBox='0 0 144 22' fill='none'>`
     + cells
     + `</svg>`,
   )
@@ -1354,14 +1319,14 @@ ${ORN} [data-phase="active"] [data-variant="think"] {
 
 ${R}[data-flandre-brand="1"] [data-flandre-running-prism="1"] {
   width: 24px !important;
-  height: 18px !important;
+  height: 22px !important;
   contain: strict;
   overflow: hidden;
-  filter: drop-shadow(0 1px 3px rgba(184, 41, 61, 0.28));
+  filter: drop-shadow(0 1px 2px rgba(158, 30, 50, 0.22));
 }
 
 ${DARK}[data-flandre-brand="1"] [data-flandre-running-prism="1"] {
-  filter: drop-shadow(0 0 5px rgba(232, 74, 95, 0.48));
+  filter: drop-shadow(0 0 4px rgba(232, 74, 95, 0.42));
 }
 
 ${R}[data-flandre-brand="1"] [data-flandre-running-prism="1"] > * {
