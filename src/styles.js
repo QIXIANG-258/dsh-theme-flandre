@@ -1764,13 +1764,17 @@ ${R}[data-flandre-cursor="1"] [data-side="right"] {
   cursor: col-resize !important;
 }
 
-/* ── 15. Antigravity-Style Floating Live Tuner Drawer (auto-avoids rightbar & bottom bar) ── */
+/* ── 15. Antigravity-Style Floating Live Tuner Drawer (right-docked, auto-avoids rightbar & sits cleanly above floating corner widgets) ── */
+${R}[data-flandre-tuner-open="1"] [data-shell-overlay] {
+  z-index: 10020 !important;
+}
+
 .fl-tuner-drawer {
   position: fixed;
-  right: calc(max(var(--fl-rightbar-offset, 0px), var(--fl-bottom-right-avoid, 0px)) + 18px);
+  right: calc(var(--fl-rightbar-offset, 0px) + 18px);
   top: 18px;
   bottom: calc(var(--fl-bottom-bar-h, 0px) + 18px);
-  width: min(356px, calc(100vw - max(var(--fl-rightbar-offset, 0px), var(--fl-bottom-right-avoid, 0px)) - 36px));
+  width: min(356px, calc(100vw - var(--fl-rightbar-offset, 0px) - 36px));
   z-index: 10020;
   isolation: isolate;
   display: flex;

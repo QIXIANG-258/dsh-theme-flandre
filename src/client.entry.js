@@ -181,6 +181,7 @@ export function apply(ctx, React) {
     'data-flandre-parchment-chibi',
     'data-flandre-parchment-watermark',
     'data-flandre-ai-running',
+    'data-flandre-tuner-open',
     'data-flandre-brand',
     'data-flandre-prism',
     'data-flandre-prism-streaming',
@@ -357,6 +358,11 @@ export function apply(ctx, React) {
     syncTokenLayer(cfg.enabled)
     syncDocumentState(cfg)
   })
+  const unsubUi = store.subscribeUi((open) => {
+    if (typeof document !== 'undefined') {
+      setRootAttr(document.documentElement, 'data-flandre-tuner-open', open ? '1' : null)
+    }
+  })
   const unsubTheme = ctx.on('theme/change', () => {
     syncDocumentState(store.getSettings())
   })
@@ -524,6 +530,7 @@ export function apply(ctx, React) {
 
   ctx.effect(() => () => {
     unsubStore()
+    unsubUi()
     unsubTheme()
     if (typeof document !== 'undefined') {
       document.removeEventListener('visibilitychange', onVisibilityChange)
