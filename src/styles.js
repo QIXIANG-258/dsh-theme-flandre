@@ -279,42 +279,36 @@ ${DARK} {
   --shiki-token-link: #38BDF8;
 }
 
-/* ── 1. Top 2px 7-color Crystal Prism Bar (Pure Compositor transform/opacity — zero paint/filter!) ── */
+/* ── 1. Top 2px 7-color Crystal Prism Bar (Isolated GPU Compositor Layer — zero <html> reflow/layer teardown!) ── */
 @keyframes fl-prism-stream {
   0%   { transform: translate3d(0%, 0, 0); }
   100% { transform: translate3d(-50%, 0, 0); }
 }
 
-@keyframes fl-prism-sweep {
-  0%   { transform: translate3d(0%, 0, 0); opacity: 0.92; }
-  45%  { transform: translate3d(-25%, 0, 0); opacity: 1; }
-  100% { transform: translate3d(-50%, 0, 0); opacity: 0.86; }
-}
-
-${R}[data-flandre-prism="1"]::before {
-  content: "";
+.fl-prism-bar {
   position: fixed;
   top: 0;
   left: 0;
   width: 200%;
   height: 2px;
   pointer-events: none;
+  contain: strict;
   z-index: 9999;
   background: linear-gradient(90deg, ${PRISM_STOPS});
   opacity: 0.86;
   transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  will-change: transform;
   transition: opacity 0.25s ease;
 }
 
-${R}[data-flandre-prism="1"][data-flandre-prism-streaming="1"]::before {
-  opacity: 0.96;
-  will-change: transform;
-  animation: fl-prism-stream 4.2s linear infinite;
+.fl-prism-bar[data-visible="0"] {
+  display: none;
 }
 
-${R}[data-flandre-prism="1"][data-flandre-prism-sweep="1"]::before {
-  will-change: transform, opacity;
-  animation: fl-prism-sweep 1.05s cubic-bezier(0.22, 1, 0.36, 1) 1;
+.fl-prism-bar[data-streaming="1"] {
+  opacity: 0.96;
+  animation: fl-prism-stream 4.2s linear infinite;
 }
 
 /* ── 2. AGY Unified Scarlet Shell Frame (Left + Top + Right) × Inset Rounded-Left Conversation Canvas ── */
@@ -390,12 +384,16 @@ ${R}[data-flandre-floating-sidebar="1"] [data-conversation-content][data-convers
     inset 1px 0 0 var(--fl-orn-inset);
 }
 
-/* Wallpaper canvas lives directly inside [data-conversation-content] so 14px 0 0 14px clips it cleanly with zero seam */
+/* Wallpaper canvas lives directly inside [data-conversation-content] so 14px 0 0 14px clips it cleanly with zero seam.
+   Pinned to its own permanent GPU compositor layer so DSH turn-end collapse animations never re-rasterize or flash the background. */
 .fl-canvas-wallpaper {
   position: absolute;
   inset: 0;
   z-index: 0;
   contain: strict;
+  isolation: isolate;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
   pointer-events: none;
   overflow: hidden;
   user-select: none;
@@ -414,19 +412,22 @@ ${R}[data-flandre-floating-sidebar="1"] [data-conversation-content][data-convers
   height: 100%;
   background-size: cover;
   background-repeat: no-repeat;
-  transition: opacity 0.44s ease;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  transition: opacity 0.44s ease, visibility 0s linear 0.44s;
 }
 
 /* Only create a GPU filter pass when user explicitly raises wallpaper blur > 0px */
 ${R}[data-flandre-wp-blur="1"] .fl-wallpaper-img {
   filter: blur(var(--fl-wallpaper-blur, 0px));
-  transform: scale(var(--fl-wallpaper-scale, 1));
+  transform: translate3d(0, 0, 0) scale(var(--fl-wallpaper-scale, 1));
 }
 
 .fl-wallpaper-hero {
   background-position: right center;
   background-image: var(--fl-hero-wp-light);
   opacity: 0;
+  visibility: hidden;
 }
 
 ${DARK} .fl-wallpaper-hero {
@@ -437,6 +438,8 @@ ${DARK} .fl-wallpaper-hero {
   background-position: center center;
   background-image: var(--fl-chat-wp-light);
   opacity: 1;
+  visibility: visible;
+  transition: opacity 0.44s ease, visibility 0s;
 }
 
 ${DARK} .fl-wallpaper-chat {
@@ -449,10 +452,14 @@ ${R}[data-flandre-chat-pixel="1"] .fl-wallpaper-chat {
 
 .fl-canvas-wallpaper[data-mode="hero"] .fl-wallpaper-hero {
   opacity: 1;
+  visibility: visible;
+  transition: opacity 0.44s ease, visibility 0s;
 }
 
 .fl-canvas-wallpaper[data-mode="hero"] .fl-wallpaper-chat {
   opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.44s ease, visibility 0s linear 0.44s;
 }
 
 /* Smooth gentle bottom softening on Hero without harsh mid-canvas band break */
@@ -2433,7 +2440,7 @@ ${R} [data-shortcut-modal="settings"] [data-slot-factory="settings.section.view"
 }
 
 /* Pause decorative CSS animations automatically while browser tab is backgrounded */
-${R}[data-flandre-page-hidden="1"]::before,
+${R}[data-flandre-page-hidden="1"] .fl-prism-bar,
 ${R}[data-flandre-page-hidden="1"] [data-flandre-running-prism="1"]::after,
 ${R}[data-flandre-page-hidden="1"] .fl-companion-sprite {
   animation-play-state: paused !important;

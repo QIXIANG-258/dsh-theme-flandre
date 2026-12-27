@@ -24,31 +24,75 @@ function isDarkMode() {
       || document.body.hasAttribute('data-ds-dark-theme'))
 }
 
+let prismBarEl = null
+let prismSweepAnim = null
+
+export function installPrismBar(store) {
+  if (typeof document === 'undefined') return () => {}
+  const el = document.createElement('div')
+  el.className = 'fl-prism-bar'
+  el.setAttribute('aria-hidden', 'true')
+  document.body.appendChild(el)
+  prismBarEl = el
+
+  const syncVisible = (cfg) => {
+    const show = Boolean(cfg.enabled && cfg.showPrismBar)
+    el.setAttribute('data-visible', show ? '1' : '0')
+    if (!show) {
+      el.removeAttribute('data-streaming')
+      if (prismSweepAnim) {
+        try { prismSweepAnim.cancel() } catch {}
+        prismSweepAnim = null
+      }
+    }
+  }
+  syncVisible(store.getSettings())
+  const unsub = store.subscribe(syncVisible)
+
+  return () => {
+    unsub()
+    if (prismSweepAnim) {
+      try { prismSweepAnim.cancel() } catch {}
+      prismSweepAnim = null
+    }
+    el.remove()
+    if (prismBarEl === el) prismBarEl = null
+  }
+}
+
 export function triggerPrismSweep() {
   if (typeof document === 'undefined' || prefersReducedMotion() || document.hidden) return
-  const root = document.documentElement
-  if (root.getAttribute('data-flandre-theme') !== '1' || root.getAttribute('data-flandre-prism') !== '1') return
-  root.removeAttribute('data-flandre-prism-sweep')
-  void root.offsetWidth
-  root.setAttribute('data-flandre-prism-sweep', '1')
-  window.setTimeout(() => {
-    root.removeAttribute('data-flandre-prism-sweep')
-  }, 1150)
+  if (!prismBarEl || !prismBarEl.isConnected || prismBarEl.getAttribute('data-visible') !== '1') return
+  // Pure compositor WAAPI sweep on isolated 2px layer — ZERO <html> attr churn, ZERO forced offsetWidth reflow!
+  if (prismSweepAnim) {
+    try { prismSweepAnim.cancel() } catch {}
+    prismSweepAnim = null
+  }
+  if (typeof prismBarEl.animate === 'function') {
+    prismSweepAnim = prismBarEl.animate(
+      [
+        { transform: 'translate3d(0%, 0, 0)', opacity: 0.92 },
+        { transform: 'translate3d(-25%, 0, 0)', opacity: 1, offset: 0.45 },
+        { transform: 'translate3d(-50%, 0, 0)', opacity: 0.86 },
+      ],
+      { duration: 1050, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+    )
+    prismSweepAnim.onfinish = () => { prismSweepAnim = null }
+    prismSweepAnim.oncancel = () => { prismSweepAnim = null }
+  }
 }
 
 export function setPrismStreaming(streaming) {
-  if (typeof document === 'undefined') return
-  const root = document.documentElement
+  if (typeof document === 'undefined' || !prismBarEl || !prismBarEl.isConnected) return
   const want = Boolean(
     streaming
     && !document.hidden
     && !prefersReducedMotion()
-    && root.getAttribute('data-flandre-theme') === '1'
-    && root.getAttribute('data-flandre-prism') === '1',
+    && prismBarEl.getAttribute('data-visible') === '1',
   )
-  const has = root.getAttribute('data-flandre-prism-streaming') === '1'
-  if (want && !has) root.setAttribute('data-flandre-prism-streaming', '1')
-  else if (!want && has) root.removeAttribute('data-flandre-prism-streaming')
+  const has = prismBarEl.getAttribute('data-streaming') === '1'
+  if (want && !has) prismBarEl.setAttribute('data-streaming', '1')
+  else if (!want && has) prismBarEl.removeAttribute('data-streaming')
 }
 
 /* ── 1. Wallpaper lifecycle (mounted inside inset conversation canvas via FlandreHeroFrame) ── */
@@ -315,7 +359,7 @@ function isModalOpenFast() {
   const children = document.body.children
   for (let i = children.length - 1; i >= 0; i--) {
     const el = children[i]
-    if (el.id === 'root' || el.classList.contains('fl-companion') || el.classList.contains('fl-click-splash-host')) continue
+    if (el.id === 'root' || el.classList.contains('fl-companion') || el.classList.contains('fl-click-splash-host') || el.classList.contains('fl-prism-bar')) continue
     const dialog = el.matches('[role="dialog"], [aria-modal="true"]')
       ? el
       : el.querySelector('[role="dialog"], [aria-modal="true"]')

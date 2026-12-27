@@ -30,6 +30,7 @@ import { buildStaticThemeCss } from './styles.js'
 import {
   installClickSplash,
   installComposerCompanion,
+  installPrismBar,
   installRightbarAvoidance,
   installViewportWallpaper,
   setPrismStreaming,
@@ -226,6 +227,15 @@ export function apply(ctx, React) {
   // Diff-cache prevents redundant root attribute / CSS-var mutations & style invalidations
   const prevAttrs = Object.create(null)
   const prevProps = Object.create(null)
+  const warmedImages = new Map()
+
+  function warmImage(url) {
+    if (typeof Image === 'undefined' || !url || warmedImages.has(url)) return
+    const img = new Image()
+    img.decoding = 'async'
+    img.src = url
+    warmedImages.set(url, img)
+  }
 
   function setRootAttr(root, key, val) {
     if (prevAttrs[key] === val) return
@@ -304,6 +314,9 @@ export function apply(ctx, React) {
     setRootProp(root, '--fl-chibi-think', `url("${chibi.think}")`)
     setRootProp(root, '--fl-parchment-chibi-idle', `url("${parchmentChibi.idle}")`)
     setRootProp(root, '--fl-parchment-chibi-think', `url("${parchmentChibi.think}")`)
+    // Keep both parchment Chibi poses decoded in memory so idle <-> think swap never flashes blank after long tasks
+    warmImage(parchmentChibi.idle)
+    warmImage(parchmentChibi.think)
     setRootProp(root, '--fl-parchment-chibi-opacity', String(cfg.parchmentChibiOpacity))
     setRootProp(root, '--fl-avatar-icon', `url("${assets.avatarIcon}")`)
     setRootProp(root, '--fl-grain-tile', `url("${assets.grainTile}")`)
@@ -394,6 +407,7 @@ export function apply(ctx, React) {
     : 0
 
   const disposeWallpaper = installViewportWallpaper(store)
+  const disposePrismBar = installPrismBar(store)
   const disposeRightbar = installRightbarAvoidance()
   const disposeSplash = installClickSplash(store)
   const disposeCompanion = installComposerCompanion(store, () => isAnySessionRunning(ctx))
@@ -516,7 +530,9 @@ export function apply(ctx, React) {
     }
     if (runningPoll) window.clearInterval(runningPoll)
     disposeWallpaper()
+    disposePrismBar()
     disposeRightbar()
+    warmedImages.clear()
     disposeSplash()
     disposeCompanion()
     if (disposeTokens) {
