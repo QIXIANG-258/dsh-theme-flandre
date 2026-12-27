@@ -169,6 +169,7 @@ ${R} {
   --fl-sidebar-base: #ECE1D4;
   --fl-composer-base: #FAF4EE;
   --fl-wash-base: #F4ECE2;
+  --fl-bottom-scrim-rgb: 239, 228, 215;
   --fl-card-shadow: rgba(38, 26, 29, 0.11);
   --fl-card-ring: rgba(158, 116, 56, 0.10);
   --fl-prism-line: linear-gradient(90deg, transparent 0%, rgba(184, 66, 84, 0.30) 22%, rgba(168, 124, 56, 0.38) 50%, rgba(73, 127, 174, 0.28) 78%, transparent 100%);
@@ -210,6 +211,7 @@ ${DARK} {
   --fl-sidebar-base: #181013;
   --fl-composer-base: #21171B;
   --fl-wash-base: #140E10;
+  --fl-bottom-scrim-rgb: 14, 8, 10;
   --fl-card-shadow: rgba(6, 2, 4, 0.50);
   --fl-card-ring: rgba(0, 0, 0, 0.24);
   --fl-prism-line: linear-gradient(90deg, transparent 0%, rgba(216, 90, 106, 0.38) 22%, rgba(216, 178, 114, 0.46) 50%, rgba(111, 169, 216, 0.34) 78%, transparent 100%);
@@ -505,21 +507,22 @@ ${R}[data-flandre-chat-pixel="1"] .fl-wallpaper-chat {
   );
 }
 
-/* Full-width bottom softening band spanning 100% of [data-conversation-content] edge-to-edge
-   (covers scrollbar gutter & right aside margin seamlessly with zero vertical seam!) */
+/* Full-width bottom dark-feather band spanning 100% of [data-conversation-content] edge-to-edge
+   (matches [data-composer-seat]'s bottom scrim pixel-for-pixel across the right scrollbar gutter!) */
 .fl-canvas-wallpaper[data-mode="active"]::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 152px;
+  height: 140px;
   pointer-events: none;
   background: linear-gradient(
-    180deg,
-    transparent 0%,
-    color-mix(in srgb, var(--fl-wash-base) 22%, transparent) 44%,
-    color-mix(in srgb, var(--fl-wash-base) 44%, transparent) 100%
+    to top,
+    rgba(var(--fl-bottom-scrim-rgb, 14, 8, 10), 0.96) 0px,
+    rgba(var(--fl-bottom-scrim-rgb, 14, 8, 10), 0.88) 38px,
+    rgba(var(--fl-bottom-scrim-rgb, 14, 8, 10), 0.48) 76px,
+    transparent 136px
   );
 }
 
@@ -1271,13 +1274,23 @@ ${R} [data-chat-group-part="response"] ul > li::marker {
   color: var(--fl-orn-primary);
 }
 
-/* ── 9. Floating Rounded Composer Card ([data-composer-card]) + Full-Width Seam-Free Backdrop + 4.6 Jewel Stats ── */
-/* Keep [data-composer-seat] completely transparent so it never stops short of the right scrollbar gutter;
-   NEVER override its native position: sticky / bottom: 0 / z-index: 9 so the composer always stays pinned while scrolling! */
+/* ── 9. Floating Rounded Composer Card ([data-composer-card]) + Deep Seamless Bottom Scrim + 4.6 Jewel Stats ── */
+/* Smooth bottom-anchored dark gradient behind the composer & stats dock masks scrolling transcript text underneath
+   so stats (rounds / tok/s / cache %) stay crisp and legible; NEVER override native position: sticky / bottom: 0 / z-index: 9! */
 ${R} [data-phase="active"] [data-composer-seat] {
-  background: transparent !important;
+  background: linear-gradient(
+    to top,
+    rgba(var(--fl-bottom-scrim-rgb, 14, 8, 10), 0.96) 0px,
+    rgba(var(--fl-bottom-scrim-rgb, 14, 8, 10), 0.90) 38px,
+    rgba(var(--fl-bottom-scrim-rgb, 14, 8, 10), 0.56) 76px,
+    transparent 136px
+  ) !important;
   padding-top: 14px;
   padding-bottom: 10px;
+}
+
+${R} [data-phase="active"] [data-composer-seat] [data-composer-stat] {
+  color: color-mix(in srgb, var(--dsw-alias-label-primary) 80%, transparent) !important;
 }
 
 ${R} [data-composer-seat] [data-composer-card] {
