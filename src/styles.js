@@ -775,13 +775,13 @@ ${R} [data-conversation-scroll] {
 }
 
 /* Native DSH left/right conversation width drag handles default to z-index: 0;
-   lift them above [data-conversation-scroll] (z-index: 1) so edge drag-to-resize works seamlessly! */
-${R} [data-conversation-content][data-conversation-variant="main"] > [data-width-handle] {
-  z-index: 4 !important;
+   lift them above [data-conversation-scroll] (z-index: 1) and parchment edges so edge drag-to-resize works seamlessly! */
+${R} [data-width-handle] {
+  z-index: 6 !important;
   cursor: col-resize !important;
 }
 
-${R} [data-conversation-content][data-conversation-variant="main"] > [data-width-handle]::after {
+${R} [data-width-handle]::after {
   background: linear-gradient(
     to bottom,
     transparent calc(var(--dsh-width-handle-pointer-y, 50%) - 40px),
