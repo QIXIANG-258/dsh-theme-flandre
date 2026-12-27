@@ -50,6 +50,7 @@ export const FLANDRE_TOKEN_OVERRIDES = Object.freeze({
 
   // Brand & interactive actions
   '--dsw-alias-brand-primary': { light: '#B8293D', dark: '#E84A5F' },
+  '--dsw-alias-brand-primary-new-colorprimary-new-color': { light: '#B8293D', dark: '#E84A5F' },
   '--dsw-alias-brand-primary-invert': { light: '#261A1D', dark: '#F0E8EA' },
   '--dsw-alias-brand-text': { light: '#261A1D', dark: '#F0E8EA' },
   '--dsw-alias-button-primary-fill': { light: '#B8293D', dark: '#D6384B' },
@@ -120,6 +121,14 @@ export const FLANDRE_TOKEN_OVERRIDES = Object.freeze({
   '--dsw-specific-bubble': { light: 'rgba(184, 41, 61, 0.10)', dark: 'rgba(214, 56, 75, 0.16)' },
   '--dsw-specific-bubble-highlight': { light: 'rgba(184, 41, 61, 0.18)', dark: 'rgba(214, 56, 75, 0.26)' },
   '--dsw-specific-sidebar-right-flash': { light: '#B8293D', dark: '#E8B858' },
+
+  // Native empty-state illustrations (ScheduleEmptyIllustration / TaskManagerPage)
+  '--dsw-alias-illustration-background': { light: '#EDE1D3', dark: '#24171D' },
+  '--dsw-alias-illustration-backing': { light: '#DFCBB6', dark: '#36222B' },
+  '--dsw-alias-illustration-surface': { light: '#FAF4EE', dark: '#2B1B22' },
+  '--dsw-alias-illustration-detail': { light: '#A8783E', dark: '#C9A26B' },
+  '--dsw-alias-illustration-inset': { light: '#FAF4EE', dark: '#1E1318' },
+  '--dsw-alias-illustration-shadow': { light: 'rgba(158, 116, 56, 0.16)', dark: 'rgba(0, 0, 0, 0.36)' },
 
   // Scrollbars
   '--dsw-alias-scrollbar-bg-l1': { light: 'rgba(184, 41, 61, 0.22)', dark: 'rgba(214, 56, 75, 0.28)' },

@@ -2827,6 +2827,102 @@ ${R} [data-shortcut-modal="settings"] [data-slot-factory="settings.section.view"
   }
 }
 
+/* ── 15.8 Native DSH SVG Component Harmonization (Zero :has(), Zero CSS-Module Hash Dependency) ── */
+/* 1. Drag-and-drop Upload Overlay illustrations (DropOverlay.tsx, viewBox 0 0 115 84) */
+${R} svg[viewBox="0 0 115 84"] rect[fill="#9CE5ED"] {
+  fill: var(--fl-jewel-2) !important;
+}
+${R} svg[viewBox="0 0 115 84"] rect[fill="#679EFE"] {
+  fill: var(--dsw-alias-state-done-primary) !important;
+}
+${R} svg[viewBox="0 0 115 84"] rect[fill="#3964FE"] {
+  fill: var(--fl-accent) !important;
+}
+${R} svg[viewBox="0 0 115 84"] path[fill="#979DA6"] {
+  fill: #B5A097 !important;
+}
+${DARK} svg[viewBox="0 0 115 84"] path[fill="#979DA6"] {
+  fill: #5E4950 !important;
+}
+${R} svg[viewBox="0 0 115 84"] path[fill="#F59E0B"] {
+  fill: #C87A2B !important;
+}
+
+/* 2. Traditional FileTypeIcon badges (markdown / code / html / word / other, viewBox 0 0 28 28) */
+${R} svg[viewBox="0 0 28 28"] {
+  --dsw-static-deepseek-500: #B8293D;
+  --dsw-static-deepseek-450: #3A72A8;
+  --dsw-static-neutral-bluish-300: #A49088;
+}
+${DARK} svg[viewBox="0 0 28 28"] {
+  --dsw-static-deepseek-500: #D64456;
+  --dsw-static-deepseek-450: #5B98CF;
+  --dsw-static-neutral-bluish-300: #8D777D;
+}
+
+/* 3. Right Sidebar Terminal empty-state badge */
+${R} [data-sidebar-terminal] svg[viewBox="0 0 28 28"] rect[fill="#17191d"] {
+  fill: #3A242B !important;
+  stroke: var(--fl-orn-primary-soft);
+  stroke-width: 1px;
+}
+${DARK} [data-sidebar-terminal] svg[viewBox="0 0 28 28"] rect[fill="#17191d"] {
+  fill: #26181E !important;
+}
+${R} [data-sidebar-terminal] svg[viewBox="0 0 28 28"] path[stroke="#fff"] {
+  stroke: #FAF4EE !important;
+}
+
+/* 4. Right Sidebar Guide & Plugin Center fixed-palette artworks (viewBox 0 0 36 36 & 22 22) */
+${R} svg[viewBox="0 0 36 36"] path[stroke="#539CFA"] {
+  stroke: var(--fl-jewel-3) !important;
+}
+${R} svg[viewBox="0 0 22 22"][stroke="#A6B2C7"] {
+  stroke: var(--fl-orn-primary) !important;
+}
+${R} svg[viewBox="0 0 36 36"] path[stroke="#679EFE"],
+${R} svg[viewBox="0 0 36 36"] path[stroke="#658EFF"] {
+  stroke: var(--fl-accent) !important;
+}
+${R} svg[viewBox="0 0 36 36"] foreignObject > div {
+  background: conic-gradient(from 90deg, #E8B858 0deg, #E84A5F 140deg, #A855F7 250deg, #E8B858 360deg) !important;
+}
+${R} svg[viewBox="0 0 36 36"] path[fill="#4561EE"] {
+  fill: var(--fl-accent) !important;
+}
+${R} svg[viewBox="0 0 36 36"] path[fill="#658EFF"] {
+  fill: var(--fl-jewel-2) !important;
+}
+${R} svg[viewBox="0 0 36 36"] path[fill="#A797FC"] {
+  fill: var(--dsw-alias-state-done-primary) !important;
+}
+${R} svg[viewBox="0 0 36 36"] stop[stop-color="#658EFF"] {
+  stop-color: #E84A5F !important;
+}
+${R} svg[viewBox="0 0 36 36"] stop[stop-color="#54ECE7"],
+${R} svg[viewBox="0 0 36 36"] stop[stop-color="#69B9FF"] {
+  stop-color: #E8B858 !important;
+}
+${R} svg[viewBox="0 0 36 36"] stop[stop-color="#324DE2"] {
+  stop-color: #B8293D !important;
+}
+
+/* 5. Bottom Composer ContextMeter occupancy ring (viewBox 0 0 14 14) */
+${R} [data-composer-seat] svg[viewBox="0 0 14 14"] circle:first-child {
+  stroke: var(--fl-orn-primary-soft) !important;
+}
+${R} [data-composer-seat] svg[viewBox="0 0 14 14"] circle:last-child {
+  stroke: var(--fl-accent) !important;
+}
+
+/* 6. Left Sidebar workspace folder gold highlight & selected session crimson cue */
+${R} [data-slot="sidebar.workspaces"] [data-row-key^="workspace:"] svg {
+  color: var(--fl-jewel-2);
+}
+${R} [data-slot="sidebar.workspaces"] [data-row-key^="session:"][aria-selected="true"] svg {
+  color: var(--fl-accent);
+}
+
 /* Pause decorative CSS animations automatically while browser tab is backgrounded */
 ${R}[data-flandre-page-hidden="1"] .fl-prism-bar,
 ${R}[data-flandre-page-hidden="1"] [data-flandre-running-prism="1"]::after,
