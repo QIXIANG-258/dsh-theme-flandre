@@ -9,6 +9,7 @@
 
 export const STORAGE_KEY = 'dsh.theme.flandre.v1'
 const LAYOUT_WIDTHS_KEY = 'dsh.layout.widths'
+const CHAT_CONTENT_WIDTH_KEY = 'dsh.conversation.contentWidth'
 
 export const HERO_DARK_PRESETS = [
   { id: 'crymachina', label: 'CRYMACHINA 蓝夜圣殿', file: 'hero-dark-crymachina.webp' },
@@ -153,7 +154,7 @@ export function sanitizeSettings(raw) {
     strongContrast: typeof src.strongContrast === 'boolean' ? src.strongContrast : d.strongContrast,
     columnOpacity: clampNum(src.columnOpacity, 0, 100, d.columnOpacity),
     columnBlur: clampNum(src.columnBlur, 0, 20, d.columnBlur),
-    columnMaxWidth: src.columnMaxWidth === 0 ? 0 : clampNum(src.columnMaxWidth, 660, 960, d.columnMaxWidth),
+    columnMaxWidth: src.columnMaxWidth === 0 ? 0 : clampNum(src.columnMaxWidth, 640, 1280, d.columnMaxWidth),
     sidebarOpacity: clampNum(src.sidebarOpacity, 0, 100, d.sidebarOpacity),
     sidebarWidth: src.sidebarWidth === 0 ? 0 : clampNum(src.sidebarWidth, 220, 400, d.sidebarWidth),
     composerOpacity: clampNum(src.composerOpacity, 20, 100, d.composerOpacity),
@@ -301,6 +302,16 @@ export function createThemeStore() {
       state = next
       if (partial && 'sidebarWidth' in partial && next.sidebarWidth > 0) {
         syncDshSidebarPreference(next.sidebarWidth)
+      }
+      if (partial && 'columnMaxWidth' in partial) {
+        // Clear any prior native drag width so slider changes take immediate visual effect;
+        // subsequent native edge drags still override via --dsh-chat-user-width cleanly.
+        try { localStorage.removeItem(CHAT_CONTENT_WIDTH_KEY) } catch {}
+        if (typeof document !== 'undefined') {
+          for (const el of document.querySelectorAll('[data-conversation-content]')) {
+            el.style.removeProperty('--dsh-chat-user-width')
+          }
+        }
       }
       persist()
       emit()

@@ -760,11 +760,11 @@ ${ORN} [data-conversation-tabs] [role="tab"][aria-selected="true"]::after {
   background: linear-gradient(90deg, var(--fl-accent) 0%, var(--fl-orn-primary) 100%) !important;
 }
 
-/* ── 6. Conversation Column Geometry (strict <length> math) & Hero Quote Pill ── */
+/* ── 6. Conversation Column Geometry (strict <length> math) & Native Width Handles ── */
 ${R}[data-flandre-col-width="custom"] [data-conversation-content][data-conversation-variant="main"] {
   --dsh-chat-content-width-resolved: var(
     --dsh-chat-user-width,
-    clamp(320px, min(calc(var(--dsh-conversation-column-width) - 64px), var(--fl-col-max-width, 780px)), 960px)
+    clamp(320px, min(calc(var(--dsh-conversation-column-width) - 64px), var(--fl-col-max-width, 780px)), 1400px)
   );
   --dsh-chat-content-width: var(--dsh-chat-content-width-resolved);
 }
@@ -772,6 +772,23 @@ ${R}[data-flandre-col-width="custom"] [data-conversation-content][data-conversat
 ${R} [data-conversation-scroll] {
   position: relative;
   z-index: 1;
+}
+
+/* Native DSH left/right conversation width drag handles default to z-index: 0;
+   lift them above [data-conversation-scroll] (z-index: 1) so edge drag-to-resize works seamlessly! */
+${R} [data-conversation-content][data-conversation-variant="main"] > [data-width-handle] {
+  z-index: 4 !important;
+  cursor: col-resize !important;
+}
+
+${R} [data-conversation-content][data-conversation-variant="main"] > [data-width-handle]::after {
+  background: linear-gradient(
+    to bottom,
+    transparent calc(var(--dsh-width-handle-pointer-y, 50%) - 40px),
+    var(--fl-orn-primary) calc(var(--dsh-width-handle-pointer-y, 50%) - 10px),
+    var(--fl-orn-primary) calc(var(--dsh-width-handle-pointer-y, 50%) + 10px),
+    transparent calc(var(--dsh-width-handle-pointer-y, 50%) + 40px)
+  ) !important;
 }
 
 /* Suppress official home breaching whale canvas (belt-and-suspenders alongside slot shield) */

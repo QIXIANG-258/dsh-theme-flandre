@@ -657,10 +657,10 @@ export function createUiComponents(React, store, assets, themeApi) {
               onChange: (v) => { store.updateSettings({ sidebarWidth: v }) },
             }),
             h(SliderControl, {
-              label: '对话阅读列最大宽度',
+              label: '对话阅读列最大宽度（亦支持拖左右边缘）',
               displayValue: settings.columnMaxWidth === 0 ? '跟随默认' : `${settings.columnMaxWidth}px`,
-              min: 660,
-              max: 960,
+              min: 640,
+              max: 1280,
               step: 10,
               value: settings.columnMaxWidth === 0 ? 780 : settings.columnMaxWidth,
               onChange: (v) => { store.updateSettings({ columnMaxWidth: v }) },
@@ -1271,10 +1271,10 @@ export function createUiComponents(React, store, assets, themeApi) {
               )
             : null,
           h(SliderControl, {
-            label: '对话阅读列最大宽度',
+            label: '对话阅读列最大宽度（支持拖左右边缘）',
             displayValue: settings.columnMaxWidth === 0 ? '跟随默认' : `${settings.columnMaxWidth}px`,
-            min: 660,
-            max: 960,
+            min: 640,
+            max: 1280,
             step: 10,
             value: settings.columnMaxWidth === 0 ? 780 : settings.columnMaxWidth,
             onChange: (v) => { store.updateSettings({ columnMaxWidth: v }) },
