@@ -1,6 +1,6 @@
 # dsh-theme-flandre
 
-> 芙兰朵露 · 红魔馆（Flandre Scarlet）个人主题插件 —— 面向 `@deepseek-ai/dsh` (`0.3.x`) 标准 `dsh.client` 架构打造，同时兼容 Web 与 Desktop 端。
+> 芙兰朵露 · 红魔馆（Flandre Scarlet）个人主题插件 —— 面向 `@deepseek-ai/dsh` (`0.3.x` / 已实测兼容 `0.4.0-rc.1`) 标准 `dsh.client` 架构打造，同时兼容 Web 与 Desktop 端。
 
 ![暗色首页 · CRYMACHINA 蓝夜圣殿](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/hero-dark.jpg)
 

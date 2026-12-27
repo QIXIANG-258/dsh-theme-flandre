@@ -101,7 +101,7 @@ export function installViewportWallpaper() {
 }
 
 /* ── 2. Rightbar & Bottom-Right Widget Avoidance (Zero document.body subtree/style observation!) ── */
-export function installRightbarAvoidance() {
+export function installRightbarAvoidance(store) {
   if (typeof document === 'undefined' || typeof window === 'undefined') return () => {}
 
   let rightbarEl = null
@@ -118,6 +118,17 @@ export function installRightbarAvoidance() {
 
   function measureNow() {
     pendingRaf = 0
+    if (store && !store.getSettings().enabled) {
+      if (lastWidth !== -1) {
+        lastWidth = -1
+        document.documentElement.style.removeProperty('--fl-rightbar-offset')
+      }
+      if (lastWhaleAvoid !== -1) {
+        lastWhaleAvoid = -1
+        document.documentElement.style.removeProperty('--fl-bottom-right-avoid')
+      }
+      return
+    }
     let width = 0
     if (rightbarEl && rightbarEl.isConnected) {
       const rect = rightbarEl.getBoundingClientRect()
@@ -218,11 +229,13 @@ export function installRightbarAvoidance() {
   // Watch direct children of document.body (subtree: false) so late-mounted floating widgets like .dshwv-root are detected at 0 Hz idle
   bodyMo = new MutationObserver(bindWhale)
   bodyMo.observe(document.body, { childList: true, subtree: false })
+  const unsubStore = store ? store.subscribe(scheduleMeasure) : null
   window.addEventListener('resize', scheduleMeasure, { passive: true })
   window.addEventListener('pointerup', scheduleMeasure, { passive: true })
 
   return () => {
     if (pendingRaf) window.cancelAnimationFrame(pendingRaf)
+    if (unsubStore) unsubStore()
     if (bootMo) bootMo.disconnect()
     if (bodyMo) bodyMo.disconnect()
     if (frameMo) frameMo.disconnect()

@@ -248,7 +248,8 @@ export function apply(ctx, React) {
   function setRootProp(root, key, val) {
     if (prevProps[key] === val) return
     prevProps[key] = val
-    root.style.setProperty(key, val)
+    if (val === null) root.style.removeProperty(key)
+    else root.style.setProperty(key, val)
   }
 
   function syncDocumentState(cfg) {
@@ -263,7 +264,11 @@ export function apply(ctx, React) {
           prevAttrs[attr] = null
         }
       }
-      setRootProp(root, '--fl-bottom-bar-h', '0px')
+      for (const prop of MANAGED_PROPS) {
+        setRootProp(root, prop, null)
+      }
+      root.style.removeProperty('--fl-rightbar-offset')
+      root.style.removeProperty('--fl-bottom-right-avoid')
       return
     }
 
@@ -414,7 +419,7 @@ export function apply(ctx, React) {
 
   const disposeWallpaper = installViewportWallpaper(store)
   const disposePrismBar = installPrismBar(store)
-  const disposeRightbar = installRightbarAvoidance()
+  const disposeRightbar = installRightbarAvoidance(store)
   const disposeSplash = installClickSplash(store)
   const disposeCompanion = installComposerCompanion(store, () => isAnySessionRunning(ctx))
 
