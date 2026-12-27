@@ -48,6 +48,129 @@ export function createUiComponents(React, store, assets, themeApi) {
     return running
   }
 
+  function shortLabel(label, compact) {
+    let out = String(label || '')
+      .replace(/（默认）/g, '')
+      .replace(/\s*·\s*AGY\s*动态/g, '')
+      .replace(/\s*·\s*AGY\s*经典/g, '')
+      .replace(/^经典\s*·\s*/g, '')
+      .trim()
+    if (compact) {
+      out = out
+        .replace(/\s*·\s*Kazutake/gi, '')
+        .replace(/贴纸$/g, '')
+        .trim()
+    }
+    return out
+  }
+
+  function VisualGalleryPicker(props) {
+    const kind = props.kind || 'wallpaper' // 'wallpaper' | 'chibi'
+    const items = props.items || []
+    const cols = items.length === 1 ? '1' : (kind === 'chibi' && items.length === 3 ? '3' : '2')
+    const compactCaption = cols === '3'
+
+    return h(
+      'div',
+      { className: 'fl-strength-block fl-gallery-block' },
+      h(
+        'div',
+        { className: 'fl-slider-head' },
+        h('span', null, props.label),
+        props.currentLabel ? h('strong', null, props.currentLabel) : null,
+      ),
+      h(
+        'div',
+        {
+          className: 'fl-visual-grid',
+          'data-kind': kind,
+          'data-cols': cols,
+        },
+        items.map((item) => {
+          const active = props.value === item.id
+          const isFollow = kind === 'wallpaper' && !item.file
+          const isWideFollow = isFollow && items.length > 1 && items.length % 2 === 1
+          const isAnimated = kind === 'wallpaper' && /动态/.test(item.label || '')
+          const isDefault = /默认/.test(item.label || '')
+          const thumbFile = kind === 'chibi' ? item.idle : (item.file || props.fallbackFile)
+          const thumbUrl = thumbFile ? assets.assetUrl(thumbFile) : ''
+
+          return h(
+            'button',
+            {
+              key: item.id,
+              type: 'button',
+              className: 'fl-visual-card',
+              'data-kind': kind,
+              'data-active': active ? '1' : '0',
+              'data-follow': isFollow ? '1' : '0',
+              'data-wide': isWideFollow ? '1' : '0',
+              title: item.label,
+              onClick: () => { props.onChange(item.id) },
+            },
+            kind === 'wallpaper'
+              ? h(
+                  'div',
+                  { className: 'fl-vcard-thumb' },
+                  thumbUrl
+                    ? h('img', {
+                        src: thumbUrl,
+                        alt: '',
+                        loading: 'lazy',
+                        decoding: 'async',
+                        draggable: false,
+                      })
+                    : null,
+                  isFollow
+                    ? h(
+                        'span',
+                        { className: 'fl-vcard-follow-mask', 'aria-hidden': 'true' },
+                        h('span', { className: 'fl-vcard-follow-pill' }, '跟随首页'),
+                      )
+                    : null,
+                  isAnimated
+                    ? h('span', { className: 'fl-vcard-badge' }, '动态')
+                    : null,
+                  active && !isWideFollow
+                    ? h('span', { className: 'fl-vcard-check', 'aria-hidden': 'true' }, '✓')
+                    : null,
+                )
+              : h(
+                  'div',
+                  { className: 'fl-vcard-chibi-stage' },
+                  thumbUrl
+                    ? h('img', {
+                        src: thumbUrl,
+                        alt: '',
+                        loading: 'lazy',
+                        decoding: 'async',
+                        draggable: false,
+                      })
+                    : null,
+                  isDefault && !active
+                    ? h('span', { className: 'fl-vcard-badge fl-vcard-badge-soft' }, '默认')
+                    : null,
+                  active
+                    ? h('span', { className: 'fl-vcard-check', 'aria-hidden': 'true' }, '✓')
+                    : null,
+                ),
+            isWideFollow
+              ? h(
+                  'span',
+                  { className: 'fl-vcard-wide-meta' },
+                  h('span', { className: 'fl-vcard-caption' }, shortLabel(item.label, false)),
+                  h('span', { className: 'fl-vcard-sub' }, '与当前首页所选壁纸自动同步'),
+                )
+              : h('span', { className: 'fl-vcard-caption' }, shortLabel(item.label, compactCaption)),
+            isWideFollow && active
+              ? h('span', { className: 'fl-vcard-check fl-vcard-check-inline', 'aria-hidden': 'true' }, '✓')
+              : null,
+          )
+        }),
+      ),
+    )
+  }
+
   function ChipPicker(props) {
     return h(
       'div',
@@ -478,42 +601,52 @@ export function createUiComponents(React, store, assets, themeApi) {
         h(
           'div',
           { className: 'fl-native-card' },
-          h(ChipPicker, {
+          h(VisualGalleryPicker, {
+            kind: 'wallpaper',
             label: '暗色首页壁纸（新建空白会话展示人物）',
             items: HERO_DARK_PRESETS,
             value: settings.heroDarkWallpaper,
             onChange: (id) => { store.updateSettings({ heroDarkWallpaper: id, wallpaperEnabled: true }) },
           }),
-          h(ChipPicker, {
+          h(VisualGalleryPicker, {
+            kind: 'wallpaper',
             label: '浅色首页壁纸（雾湖白玫瑰）',
             items: HERO_LIGHT_PRESETS,
             value: settings.heroLightWallpaper,
             onChange: (id) => { store.updateSettings({ heroLightWallpaper: id, wallpaperEnabled: true }) },
           }),
-          h(ChipPicker, {
+          h(VisualGalleryPicker, {
+            kind: 'wallpaper',
             label: '暗色对话背景（AGY 动态红魔馆 · 也可跟随首页）',
             items: CHAT_DARK_PRESETS,
+            fallbackFile: (HERO_DARK_PRESETS.find((x) => x.id === settings.heroDarkWallpaper) || HERO_DARK_PRESETS[0]).file,
             value: settings.chatDarkWallpaper,
             onChange: (id) => { store.updateSettings({ chatDarkWallpaper: id, wallpaperEnabled: true }) },
           }),
-          h(ChipPicker, {
+          h(VisualGalleryPicker, {
+            kind: 'wallpaper',
             label: '浅色对话背景（玫瑰窗大殿 · 也可跟随首页）',
             items: CHAT_LIGHT_PRESETS,
+            fallbackFile: (HERO_LIGHT_PRESETS.find((x) => x.id === settings.heroLightWallpaper) || HERO_LIGHT_PRESETS[0]).file,
             value: settings.chatLightWallpaper,
             onChange: (id) => { store.updateSettings({ chatLightWallpaper: id, wallpaperEnabled: true }) },
           }),
-          h(ChipPicker, {
+          h('div', { className: 'fl-tuner-divider', 'aria-hidden': 'true' }),
+          h(VisualGalleryPicker, {
+            kind: 'chibi',
             label: '对话羊皮纸 Q 版造型（抱书仰望文本 · 独立于左侧栏）',
             items: PARCHMENT_CHIBI_PRESETS,
             value: settings.parchmentChibiStyle,
             onChange: (id) => { store.updateSettings({ parchmentChibiStyle: id }) },
           }),
-          h(ChipPicker, {
+          h(VisualGalleryPicker, {
+            kind: 'chibi',
             label: '左侧栏 Q 版贴纸造型（常驻待机）',
             items: CHIBI_STYLE_PRESETS,
             value: settings.chibiStyle,
             onChange: (id) => { store.updateSettings({ chibiStyle: id }) },
           }),
+          h('div', { className: 'fl-tuner-divider', 'aria-hidden': 'true' }),
           h(
             'div',
             { className: 'fl-strength-block' },
@@ -1086,10 +1219,11 @@ export function createUiComponents(React, store, assets, themeApi) {
           h(
             'div',
             { className: 'fl-tuner-section-title' },
-            h('span', null, isDark ? '壁纸画廊（当前：暗色）与羊皮纸 Q 版' : '壁纸画廊（当前：浅色）与羊皮纸 Q 版'),
+            h('span', null, isDark ? '壁纸画廊（暗色）' : '壁纸画廊（浅色）'),
           ),
-          h(ChipPicker, {
-            label: '首页人物壁纸（Hero）',
+          h(VisualGalleryPicker, {
+            kind: 'wallpaper',
+            label: '首页人物壁纸',
             items: isDark ? HERO_DARK_PRESETS : HERO_LIGHT_PRESETS,
             value: isDark ? settings.heroDarkWallpaper : settings.heroLightWallpaper,
             onChange: (id) => {
@@ -1100,9 +1234,14 @@ export function createUiComponents(React, store, assets, themeApi) {
               )
             },
           }),
-          h(ChipPicker, {
-            label: isDark ? '对话背景（AGY 动态红魔馆 / 跟随首页）' : '对话背景（玫瑰窗大殿 / 跟随首页）',
+          h('div', { className: 'fl-tuner-divider', 'aria-hidden': 'true' }),
+          h(VisualGalleryPicker, {
+            kind: 'wallpaper',
+            label: isDark ? '对话纯景背景' : '对话纯景背景',
             items: isDark ? CHAT_DARK_PRESETS : CHAT_LIGHT_PRESETS,
+            fallbackFile: isDark
+              ? (HERO_DARK_PRESETS.find((x) => x.id === settings.heroDarkWallpaper) || HERO_DARK_PRESETS[0]).file
+              : (HERO_LIGHT_PRESETS.find((x) => x.id === settings.heroLightWallpaper) || HERO_LIGHT_PRESETS[0]).file,
             value: isDark ? settings.chatDarkWallpaper : settings.chatLightWallpaper,
             onChange: (id) => {
               store.updateSettings(
@@ -1112,18 +1251,33 @@ export function createUiComponents(React, store, assets, themeApi) {
               )
             },
           }),
-          h(ChipPicker, {
-            label: '对话羊皮纸 Q 版造型（抱书仰望 · 独立区分）',
+        ),
+
+        // Section 1.6: Chibi Sticker Showcase (independent Parchment & Left Sidebar galleries)
+        h(
+          'div',
+          { className: 'fl-tuner-card' },
+          h(
+            'div',
+            { className: 'fl-tuner-section-title' },
+            h('span', null, '芙兰 Q 版立绘与贴纸'),
+          ),
+          h(VisualGalleryPicker, {
+            kind: 'chibi',
+            label: '对话羊皮纸伴读造型',
             items: PARCHMENT_CHIBI_PRESETS,
             value: settings.parchmentChibiStyle,
             onChange: (id) => { store.updateSettings({ parchmentChibiStyle: id }) },
           }),
-          h(ChipPicker, {
-            label: '左侧栏 Q 版贴纸造型（常驻待机）',
+          h('div', { className: 'fl-tuner-divider', 'aria-hidden': 'true' }),
+          h(VisualGalleryPicker, {
+            kind: 'chibi',
+            label: '左侧栏常驻贴纸造型',
             items: CHIBI_STYLE_PRESETS,
             value: settings.chibiStyle,
             onChange: (id) => { store.updateSettings({ chibiStyle: id }) },
           }),
+          h('div', { className: 'fl-tuner-divider', 'aria-hidden': 'true' }),
           h(
             'div',
             { className: 'fl-strength-block' },
@@ -1202,6 +1356,7 @@ export function createUiComponents(React, store, assets, themeApi) {
             checked: settings.strongContrast,
             onChange: (v) => { store.updateSettings({ strongContrast: v }) },
           }),
+          h('div', { className: 'fl-tuner-divider', 'aria-hidden': 'true' }),
           h(SliderControl, {
             label: '对话阅读纸不透明度',
             displayValue: settings.columnOpacity === 0 ? '0%（全透·代码块兜底）' : `${settings.columnOpacity}%`,
