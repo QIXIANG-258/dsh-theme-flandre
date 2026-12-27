@@ -486,7 +486,7 @@ export function createUiComponents(React, store, assets, themeApi) {
 
     return h(
       'div',
-      { className: 'fl-native-section', 'data-flandre-settings-section': '1' },
+      { className: 'fl-native-section dshwv-custmenu', 'data-flandre-settings-section': '1' },
       h(
         'div',
         { className: 'fl-native-section-head' },
@@ -1067,7 +1067,7 @@ export function createUiComponents(React, store, assets, themeApi) {
             ),
           ),
           h(ToggleControl, {
-            label: '绯红枪尖定制鼠标指针',
+            label: '芙兰黑桃手杖鼠标指针',
             hint: '输入/代码保留文本光标 · 按钮/拖拽句柄保留原生语义光标',
             checked: settings.useCustomCursor,
             onChange: (v) => { store.updateSettings({ useCustomCursor: v }) },
@@ -1142,7 +1142,7 @@ export function createUiComponents(React, store, assets, themeApi) {
     return h(
       'aside',
       {
-        className: 'fl-tuner-drawer',
+        className: 'fl-tuner-drawer dshwv-custmenu',
         role: 'dialog',
         'aria-label': '芙兰朵露主题实时微调面板',
       },
@@ -1714,7 +1714,7 @@ export function createUiComponents(React, store, assets, themeApi) {
             ),
           ),
           h(ToggleControl, {
-            label: '绯红枪尖定制鼠标指针',
+            label: '芙兰黑桃手杖鼠标指针',
             hint: '输入/代码保留文本光标 · 按钮/拖拽句柄保留原生语义光标',
             checked: settings.useCustomCursor,
             onChange: (v) => { store.updateSettings({ useCustomCursor: v }) },

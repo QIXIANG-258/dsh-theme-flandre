@@ -1777,16 +1777,23 @@ ${R}[data-flandre-cursor="1"] [data-side="right"] {
 
 /* ── 15. Antigravity-Style Floating Live Tuner Drawer (right-docked, auto-avoids rightbar & sits cleanly above floating corner widgets) ── */
 ${R}[data-flandre-tuner-open="1"] [data-shell-overlay] {
-  z-index: 10020 !important;
+  z-index: 10050 !important;
 }
 
-.fl-tuner-drawer {
+${R}[data-flandre-tuner-open="1"] .dshwv-root {
+  z-index: 9990 !important;
+}
+
+.fl-tuner-drawer,
+.fl-tuner-drawer.dshwv-custmenu {
   position: fixed;
   right: calc(var(--fl-rightbar-offset, 0px) + 18px);
   top: 18px;
   bottom: calc(var(--fl-bottom-bar-h, 0px) + 18px);
   width: min(396px, calc(100vw - var(--fl-rightbar-offset, 0px) - 36px));
-  z-index: 10020;
+  max-width: min(396px, calc(100vw - var(--fl-rightbar-offset, 0px) - 36px)) !important;
+  max-height: none !important;
+  z-index: 10050;
   isolation: isolate;
   display: flex;
   flex-direction: column;
@@ -2698,11 +2705,14 @@ ${R} [data-shortcut-modal="settings"] [data-slot-factory="settings.section.view"
 }
 
 /* Dedicated "芙兰朵露主题" native settings page layout */
-.fl-native-section {
+.fl-native-section,
+.fl-native-section.dshwv-custmenu {
   display: flex;
   flex-direction: column;
   gap: 24px;
   width: 100%;
+  max-width: none !important;
+  max-height: none !important;
   min-width: 0;
   padding: 8px 0 24px;
   color: var(--dsw-alias-label-primary);

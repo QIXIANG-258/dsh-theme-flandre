@@ -43,6 +43,10 @@ export const inject = ['theme', 'slots']
 
 const PKG_NAME = 'dsh-theme-flandre'
 
+// Flandre Scarlet iconic Lævateinn / Clock-Hand Hollow-Spade Demon-Tail Staff cursor (32x32 vector, hotspot 2,2)
+const FLANDRE_STAFF_CURSOR_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><defs><linearGradient id="fi" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6A1B2C"/><stop offset="38%" stop-color="#341018"/><stop offset="100%" stop-color="#19070C"/></linearGradient><linearGradient id="fr" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF9F2"/><stop offset="65%" stop-color="#F5DFC2"/><stop offset="100%" stop-color="#E2BA86"/></linearGradient></defs><g transform="translate(2.8 2.8) rotate(-45)"><path fill="none" stroke="url(#fr)" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" d="M0,0 C0.45,2.15 1.18,3.7 2.2,4.6 C3.2,5.3 4.35,5.0 5.15,4.15 C4.55,5.6 3.3,6.35 1.95,6.5 C4.5,8.05 7.0,10.95 6.9,13.8 C6.8,16.05 4.75,17.4 2.3,16.95 C1.5,16.8 1.05,17.1 0.96,17.85 L0.88,30.1 C0.88,31.95 1.95,32.95 3.3,32.35 C4.0,32.05 4.5,31.35 4.65,30.4 C5.08,31.55 4.88,32.8 4.05,33.6 C4.72,33.7 5.3,33.55 5.8,33.15 C5.05,34.58 3.5,35.4 1.85,35.15 C0.1,34.9 -0.92,33.6 -0.92,31.45 L-0.96,17.85 C-1.05,17.1 -1.5,16.8 -2.3,16.95 C-4.75,17.4 -6.8,16.05 -6.9,13.8 C-7.0,10.95 -4.5,8.05 -1.95,6.5 C-3.3,6.35 -4.55,5.6 -5.15,4.15 C-4.35,5.0 -3.2,5.3 -2.2,4.6 C-1.18,3.7 -0.45,2.15 0,0 Z"/><path fill="url(#fi)" fill-rule="evenodd" d="M0,0 C0.45,2.15 1.18,3.7 2.2,4.6 C3.2,5.3 4.35,5.0 5.15,4.15 C4.55,5.6 3.3,6.35 1.95,6.5 C4.5,8.05 7.0,10.95 6.9,13.8 C6.8,16.05 4.75,17.4 2.3,16.95 C1.5,16.8 1.05,17.1 0.96,17.85 L0.88,30.1 C0.88,31.95 1.95,32.95 3.3,32.35 C4.0,32.05 4.5,31.35 4.65,30.4 C5.08,31.55 4.88,32.8 4.05,33.6 C4.72,33.7 5.3,33.55 5.8,33.15 C5.05,34.58 3.5,35.4 1.85,35.15 C0.1,34.9 -0.92,33.6 -0.92,31.45 L-0.96,17.85 C-1.05,17.1 -1.5,16.8 -2.3,16.95 C-4.75,17.4 -6.8,16.05 -6.9,13.8 C-7.0,10.95 -4.5,8.05 -1.95,6.5 C-3.3,6.35 -4.55,5.6 -5.15,4.15 C-4.35,5.0 -3.2,5.3 -2.2,4.6 C-1.18,3.7 -0.45,2.15 0,0 Z M1.22,10.75 C1.22,9.88 2.15,10.08 3.35,11.15 C4.52,12.22 4.88,13.68 4.24,14.66 C3.6,15.54 2.15,15.44 1.5,14.56 C1.22,14.12 1.22,12.8 1.22,10.75 Z M-1.22,10.75 C-1.22,9.88 -2.15,10.08 -3.35,11.15 C-4.52,12.22 -4.88,13.68 -4.24,14.66 C-3.6,15.54 -2.15,15.44 -1.5,14.56 C-1.22,14.12 -1.22,12.8 -1.22,10.75 Z"/><path fill="none" stroke="#F5E2C8" stroke-opacity="0.78" stroke-width="0.52" d="M1.22,10.75 C1.22,9.88 2.15,10.08 3.35,11.15 C4.52,12.22 4.88,13.68 4.24,14.66 C3.6,15.54 2.15,15.44 1.5,14.56 C1.22,14.12 1.22,12.8 1.22,10.75 Z M-1.22,10.75 C-1.22,9.88 -2.15,10.08 -3.35,11.15 C-4.52,12.22 -4.88,13.68 -4.24,14.66 C-3.6,15.54 -2.15,15.44 -1.5,14.56 C-1.22,14.12 -1.22,12.8 -1.22,10.75 Z"/><path fill="none" stroke="#E84A5F" stroke-opacity="0.74" stroke-width="0.6" stroke-linecap="round" d="M0,1.4 L0,15.4"/><ellipse cx="0" cy="17.5" rx="1.6" ry="0.62" fill="#E8B858" fill-opacity="0.92"/></g></svg>'
+const FLANDRE_STAFF_CURSOR_DATA_URI = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(FLANDRE_STAFF_CURSOR_SVG)}`
+
 function resolveAssetUrl(ctx, fileName) {
   const rel = `plugins/${PKG_NAME}/assets/${fileName}`
   try {
@@ -328,7 +332,7 @@ export function apply(ctx, React) {
     setRootProp(root, '--fl-grain-tile', `url("${assets.grainTile}")`)
     setRootProp(root, '--fl-caret-idle', `url("${assets.caretIdle}")`)
     setRootProp(root, '--fl-caret-run', `url("${assets.caretRun}")`)
-    setRootProp(root, '--fl-cursor-url', `url("${assets.cursor}") 4 4, auto`)
+    setRootProp(root, '--fl-cursor-url', `url("${FLANDRE_STAFF_CURSOR_DATA_URI}") 2 2, url("${assets.cursor}") 2 2, auto`)
 
     setRootProp(root, '--fl-wash-opacity', String(Number(finalWash.toFixed(3))))
     setRootProp(root, '--fl-wallpaper-blur', `${cfg.wallpaperBlur}px`)
