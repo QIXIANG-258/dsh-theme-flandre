@@ -61,5 +61,6 @@
   "scripts": {
     "build": "node scripts/build.mjs"
   },
+  "author": "qx_t1me",
   "license": "MIT"
 }

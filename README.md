@@ -2,11 +2,11 @@
 
 > 芙兰朵露 · 红魔馆（Flandre Scarlet）个人主题插件 —— 面向 `@deepseek-ai/dsh` (`0.3.x`) 标准 `dsh.client` 架构打造，同时兼容 Web 与 Desktop 端。
 
-![暗色首页 · CRYMACHINA 蓝夜圣殿](./docs/screenshots/hero-dark.jpg)
+![暗色首页 · CRYMACHINA 蓝夜圣殿](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/hero-dark.jpg)
 
 | 暗色对话态 · 血月雾湖动态 × 绯红羊皮纸 | 浅色对话态 · 玫瑰窗大殿 × 暖金羊皮纸 |
 | :---: | :---: |
-| ![暗色对话态](./docs/screenshots/chat-dark.jpg) | ![浅色对话态](./docs/screenshots/chat-light.jpg) |
+| ![暗色对话态](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/chat-dark.jpg) | ![浅色对话态](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/chat-light.jpg) |
 
 ---
 
@@ -61,31 +61,35 @@
 
 ## 安装与接入 DeepSeek Harness
 
-### 方式一：本地开发目录挂载（推荐自用）
+### 方式一：DSH 官方命令一键安装（推荐，npm）
 
-1. 克隆或放置本仓库至本地目录（例如 `D:/dsh_env/plugins/dsh-theme-flandre`）；
-2. 编辑你的 DSH Profile 清单（如 `~/.dsh/profiles/web/package.json`）：
-   - 在 `dependencies` 中加入：
-     ```json
-     "dsh-theme-flandre": "link:D:/dsh_env/plugins/dsh-theme-flandre"
-     ```
-   - 在 `dsh.profile.bundles` 数组中加入：
-     ```json
-     "dsh-theme-flandre"
-     ```
-3. 在对应 profile 目录执行依赖安装，并运行预检确认零报错、无 `skipping profile bundle`：
+无需手动编辑配置，DSH 0.3 会自动下载插件并写入 `dsh.profile.bundles`：
+
+```bash
+# Web 端一键安装
+dsh plugin --profile web add dsh-theme-flandre
+
+# Desktop 端一键安装（请先完全退出桌面端再执行）
+dsh plugin --profile desktop add dsh-theme-flandre
+```
+
+安装完成后重启或刷新 DeepSeek Harness 即可生效。卸载命令：`dsh plugin --profile web remove dsh-theme-flandre`。
+
+### 方式二：直接从 GitHub 一键安装
+
+```bash
+dsh plugin --profile web add github:QIXIANG-258/dsh-theme-flandre
+```
+
+### 方式三：本地开发目录挂载（二次开发 / 调试用）
+
+1. 克隆本仓库至本地目录（例如 `D:/dsh_env/plugins/dsh-theme-flandre`）；
+2. 在 `~/.dsh/profiles/web/package.json` 的 `dependencies` 中加入 `"dsh-theme-flandre": "link:D:/dsh_env/plugins/dsh-theme-flandre"`，并在 `dsh.profile.bundles` 数组中加入 `"dsh-theme-flandre"`；
+3. 建立目录联接或在 profile 目录安装依赖后，执行预检确认退出码为 `0`、无 `skipping profile bundle`：
    ```bash
    dsh --profile web --dump-config
    ```
 4. 启动或刷新 DeepSeek Harness 即可生效。
-
-### 方式二：从 GitHub 直接安装
-
-在 `~/.dsh/profiles/web/package.json` 的 `dependencies` 中添加：
-```json
-"dsh-theme-flandre": "github:QIXIANG-258/dsh-theme-flandre"
-```
-并在 `dsh.profile.bundles` 中加入 `"dsh-theme-flandre"`，安装依赖后重启 DSH。
 
 ---
 
