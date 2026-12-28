@@ -33,18 +33,18 @@ export const FLANDRE_TOKEN_OVERRIDES = Object.freeze({
   '--dsw-alias-appearance-selected-border': { light: '#B8293D', dark: '#E84A5F' },
   '--dsw-alias-appearance-selected-fill': { light: 'rgba(184, 41, 61, 0.11)', dark: 'rgba(214, 56, 75, 0.20)' },
 
-  // Typography & Ink hierarchy
-  '--dsw-alias-label-primary': { light: '#261A1D', dark: '#F0E8EA' },
-  '--dsw-alias-label-primary-dimmed': { light: '#3A282D', dark: '#E3D7DA' },
+  // Typography & Ink hierarchy (deepened light cocoa inks for high contrast over sunlit parchment & wallpapers)
+  '--dsw-alias-label-primary': { light: '#1E1316', dark: '#F0E8EA' },
+  '--dsw-alias-label-primary-dimmed': { light: '#302025', dark: '#E3D7DA' },
   '--dsw-alias-label-primary-bluish': { light: '#7A1927', dark: '#F6CFD6' },
   '--dsw-alias-label-primary-foreground': { light: '#FAF4EE', dark: '#FFF6F7' },
   '--dsw-alias-label-primary-inverted': { light: '#FAF4EE', dark: '#140E10' },
   '--dsw-alias-label-on-color': { light: '#FAF4EE', dark: '#FFF6F7' },
-  '--dsw-alias-label-secondary': { light: '#624E54', dark: '#B7A2A8' },
-  '--dsw-alias-label-tertiary': { light: '#7A646A', dark: '#8E777E' },
-  '--dsw-alias-label-caption': { light: '#927B81', dark: '#776168' },
-  '--dsw-alias-label-dimmed': { light: '#B9ABA3', dark: '#56434A' },
-  '--dsw-alias-menu-icon': { light: '#4E393F', dark: '#E3D7DA' },
+  '--dsw-alias-label-secondary': { light: '#4A383E', dark: '#B7A2A8' },
+  '--dsw-alias-label-tertiary': { light: '#614E54', dark: '#8E777E' },
+  '--dsw-alias-label-caption': { light: '#7A646B', dark: '#776168' },
+  '--dsw-alias-label-dimmed': { light: '#A89790', dark: '#56434A' },
+  '--dsw-alias-menu-icon': { light: '#3D2B31', dark: '#E3D7DA' },
   '--dsw-alias-label-deep-diving': { light: '#A02234', dark: '#E8B858' },
   '--dsw-alias-label-deep-diving-shimmer': { light: '#D6384B', dark: '#FDE68A' },
 

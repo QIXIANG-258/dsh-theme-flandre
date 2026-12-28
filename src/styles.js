@@ -1061,6 +1061,13 @@ ${R}[data-flandre-custom-headline="1"] [data-phase="hero"] span:has([data-slot="
   text-shadow: 0 2px 14px color-mix(in srgb, var(--fl-wash-base) 72%, transparent);
 }
 
+${LIGHT}[data-flandre-custom-headline="1"] [data-phase="hero"] span:has([data-slot="conversation.hero.brand.mark"]) + span > span:first-child::after {
+  text-shadow:
+    0 0 18px rgba(250, 244, 238, 0.96),
+    0 1px 6px rgba(250, 244, 238, 0.94),
+    0 0 2px rgba(255, 252, 248, 0.90);
+}
+
 ${R}[data-flandre-custom-headline="1"] [data-phase="hero"] span:has([data-slot="conversation.hero.brand.mark"]) + span > span:nth-child(2) {
   display: inline-flex;
   align-items: center;

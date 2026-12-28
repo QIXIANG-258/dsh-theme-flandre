@@ -388,6 +388,8 @@ export function createUiComponents(React, store, assets, themeApi) {
           ? '花纹·浓'
           : '花纹·中'
 
+    const colOpacity = isDark ? settings.columnOpacity : settings.columnOpacityLight
+
     return h(
       'div',
       { className: 'fl-bottom-bar', 'data-flandre-bottom-bar': '1' },
@@ -400,9 +402,9 @@ export function createUiComponents(React, store, assets, themeApi) {
             type: 'button',
             className: 'fl-bottom-btn',
             title: '快速切换 0% 全透 / 恢复阅读纸',
-            onClick: () => { store.toggleClearPaper() },
+            onClick: () => { store.toggleClearPaper(isDark) },
           },
-          settings.columnOpacity === 0 ? '阅读纸 0% 全透' : `阅读纸 ${settings.columnOpacity}%`,
+          colOpacity === 0 ? '阅读纸 0% 全透' : `阅读纸 ${colOpacity}%`,
         ),
         h('span', { className: 'fl-jewel-sep', 'data-jewel': '2', 'aria-hidden': 'true' }),
         h('span', { className: 'fl-bottom-item' }, strengthLabel),
@@ -788,12 +790,14 @@ export function createUiComponents(React, store, assets, themeApi) {
             'div',
             { className: 'fl-native-grid' },
             h(SliderControl, {
-              label: '对话阅读纸不透明度',
-              displayValue: settings.columnOpacity === 0 ? '0%（全透·兜底）' : `${settings.columnOpacity}%`,
+              label: isDark ? '对话阅读纸不透明度（暗色）' : '对话阅读纸不透明度（浅色）',
+              displayValue: (isDark ? settings.columnOpacity : settings.columnOpacityLight) === 0
+                ? '0%（全透·兜底）'
+                : `${isDark ? settings.columnOpacity : settings.columnOpacityLight}%`,
               min: 0,
               max: 100,
-              value: settings.columnOpacity,
-              onChange: (v) => { store.updateSettings({ columnOpacity: v }) },
+              value: isDark ? settings.columnOpacity : settings.columnOpacityLight,
+              onChange: (v) => { store.updateSettings(isDark ? { columnOpacity: v } : { columnOpacityLight: v }) },
             }),
             h(SliderControl, {
               label: '阅读纸毛玻璃模糊',
@@ -1421,12 +1425,14 @@ export function createUiComponents(React, store, assets, themeApi) {
           }),
           h('div', { className: 'fl-tuner-divider', 'aria-hidden': 'true' }),
           h(SliderControl, {
-            label: '对话阅读纸不透明度',
-            displayValue: settings.columnOpacity === 0 ? '0%（全透·代码块兜底）' : `${settings.columnOpacity}%`,
+            label: isDark ? '对话阅读纸不透明度（暗色）' : '对话阅读纸不透明度（浅色）',
+            displayValue: (isDark ? settings.columnOpacity : settings.columnOpacityLight) === 0
+              ? '0%（全透·代码块兜底）'
+              : `${isDark ? settings.columnOpacity : settings.columnOpacityLight}%`,
             min: 0,
             max: 100,
-            value: settings.columnOpacity,
-            onChange: (v) => { store.updateSettings({ columnOpacity: v }) },
+            value: isDark ? settings.columnOpacity : settings.columnOpacityLight,
+            onChange: (v) => { store.updateSettings(isDark ? { columnOpacity: v } : { columnOpacityLight: v }) },
           }),
           h(SliderControl, {
             label: '阅读纸毛玻璃模糊',

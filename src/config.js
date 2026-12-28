@@ -85,7 +85,7 @@ const VALID_CHIBI = new Set(CHIBI_STYLE_PRESETS.map((x) => x.id))
 const VALID_PARCHMENT_CHIBI = new Set(PARCHMENT_CHIBI_PRESETS.map((x) => x.id))
 
 export const DEFAULT_SETTINGS = Object.freeze({
-  prefsVersion: 9,
+  prefsVersion: 10,
   enabled: true,
   // Wallpaper galleries (Hero character spotlight vs Active Chat blood-moon lake)
   wallpaperEnabled: true,
@@ -100,8 +100,9 @@ export const DEFAULT_SETTINGS = Object.freeze({
   wallpaperWashLight: 30,
   wallpaperBlur: 0,
   strongContrast: false,
-  // Translucent surfaces (0-100%)
+  // Translucent surfaces (0-100%; Dark & Light parchment opacity stored independently)
   columnOpacity: 64,
+  columnOpacityLight: 90,
   columnBlur: 0,
   columnMaxWidth: 780,
   sidebarOpacity: 78,
@@ -170,6 +171,7 @@ export function sanitizeSettings(raw) {
     wallpaperBlur: clampNum(src.wallpaperBlur, 0, 16, d.wallpaperBlur),
     strongContrast: typeof src.strongContrast === 'boolean' ? src.strongContrast : d.strongContrast,
     columnOpacity: clampNum(src.columnOpacity, 0, 100, d.columnOpacity),
+    columnOpacityLight: clampNum(src.columnOpacityLight, 0, 100, d.columnOpacityLight),
     columnBlur: clampNum(src.columnBlur, 0, 20, d.columnBlur),
     columnMaxWidth: src.columnMaxWidth === 0 ? 0 : clampNum(src.columnMaxWidth, 640, 1280, d.columnMaxWidth),
     sidebarOpacity: clampNum(src.sidebarOpacity, 0, 100, d.sidebarOpacity),
@@ -223,7 +225,8 @@ export function createThemeStore() {
   let isFirstInstall = true
   let drawerOpen = false
   let aiRunning = false
-  let lastNonZeroColOpacity = DEFAULT_SETTINGS.columnOpacity
+  let lastNonZeroColOpacityDark = DEFAULT_SETTINGS.columnOpacity
+  let lastNonZeroColOpacityLight = DEFAULT_SETTINGS.columnOpacityLight
   const listeners = new Set()
   const uiListeners = new Set()
   const runListeners = new Set()
@@ -266,7 +269,8 @@ export function createThemeStore() {
       }
       state = sanitizeSettings(parsed)
     }
-    if (state.columnOpacity > 0) lastNonZeroColOpacity = state.columnOpacity
+    if (state.columnOpacity > 0) lastNonZeroColOpacityDark = state.columnOpacity
+    if (state.columnOpacityLight > 0) lastNonZeroColOpacityLight = state.columnOpacityLight
   } catch {
     state = { ...DEFAULT_SETTINGS }
   }
@@ -323,7 +327,8 @@ export function createThemeStore() {
     getSettings: () => state,
     updateSettings(partial) {
       const next = sanitizeSettings({ ...state, ...partial })
-      if (next.columnOpacity > 0) lastNonZeroColOpacity = next.columnOpacity
+      if (next.columnOpacity > 0) lastNonZeroColOpacityDark = next.columnOpacity
+      if (next.columnOpacityLight > 0) lastNonZeroColOpacityLight = next.columnOpacityLight
       state = next
       if (partial && 'sidebarWidth' in partial && next.sidebarWidth > 0) {
         syncDshSidebarPreference(next.sidebarWidth)
@@ -342,13 +347,18 @@ export function createThemeStore() {
       emit()
       return state
     },
-    toggleClearPaper() {
-      const target = state.columnOpacity === 0 ? (lastNonZeroColOpacity || DEFAULT_SETTINGS.columnOpacity) : 0
-      return this.updateSettings({ columnOpacity: target })
+    toggleClearPaper(isDark = true) {
+      if (isDark) {
+        const target = state.columnOpacity === 0 ? (lastNonZeroColOpacityDark || DEFAULT_SETTINGS.columnOpacity) : 0
+        return this.updateSettings({ columnOpacity: target })
+      }
+      const target = state.columnOpacityLight === 0 ? (lastNonZeroColOpacityLight || DEFAULT_SETTINGS.columnOpacityLight) : 0
+      return this.updateSettings({ columnOpacityLight: target })
     },
     resetSettings() {
       state = { ...DEFAULT_SETTINGS }
-      lastNonZeroColOpacity = DEFAULT_SETTINGS.columnOpacity
+      lastNonZeroColOpacityDark = DEFAULT_SETTINGS.columnOpacity
+      lastNonZeroColOpacityLight = DEFAULT_SETTINGS.columnOpacityLight
       persist()
       emit()
       return state
