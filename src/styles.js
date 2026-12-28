@@ -545,7 +545,7 @@ ${R}[data-flandre-chat-pixel="1"] .fl-wallpaper-chat {
 }
 
 .fl-canvas-wallpaper[data-mode="hero"] .fl-wallpaper-wash {
-  opacity: calc(var(--fl-wash-opacity, 0.32) * 0.34);
+  opacity: min(calc(var(--fl-wash-opacity, 0.32) * 0.34), 0.14);
 }
 
 .fl-wallpaper-vignette {

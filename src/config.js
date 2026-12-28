@@ -85,7 +85,7 @@ const VALID_CHIBI = new Set(CHIBI_STYLE_PRESETS.map((x) => x.id))
 const VALID_PARCHMENT_CHIBI = new Set(PARCHMENT_CHIBI_PRESETS.map((x) => x.id))
 
 export const DEFAULT_SETTINGS = Object.freeze({
-  prefsVersion: 10,
+  prefsVersion: 11,
   enabled: true,
   // Wallpaper galleries (Hero character spotlight vs Active Chat blood-moon lake)
   wallpaperEnabled: true,
@@ -97,7 +97,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   chatLightWallpaper: 'hall-agy',
   floatingSidebar: true,
   wallpaperWashDark: 34,
-  wallpaperWashLight: 30,
+  wallpaperWashLight: 76,
   wallpaperBlur: 0,
   strongContrast: false,
   // Translucent surfaces (0-100%; Dark & Light parchment opacity stored independently)
@@ -264,6 +264,10 @@ export function createThemeStore() {
         if (ver < 8 && parsed.heroLightWallpaper === 'classic') {
           // Upgrade legacy single-option light hero wallpaper to the new Patisserie & Bookshop cover
           parsed.heroLightWallpaper = DEFAULT_SETTINGS.heroLightWallpaper
+        }
+        if (ver < 11 && parsed.wallpaperWashLight === 30) {
+          // Upgrade legacy 30% light chat wash to 76% high-key pastel wash (Scheme 3) so text stays crisp even at 0% paper
+          parsed.wallpaperWashLight = DEFAULT_SETTINGS.wallpaperWashLight
         }
         parsed.prefsVersion = DEFAULT_SETTINGS.prefsVersion
       }
