@@ -520,7 +520,8 @@ ${R}[data-flandre-chat-pixel="1"] .fl-wallpaper-chat {
 
 /* Smooth gentle bottom softening on Hero without harsh mid-canvas band break */
 .fl-canvas-wallpaper[data-mode="hero"] .fl-wallpaper-hero,
-.fl-canvas-wallpaper[data-mode="hero"] .fl-wallpaper-video {
+.fl-canvas-wallpaper[data-mode="hero"] .fl-wallpaper-video,
+.fl-canvas-wallpaper[data-mode="hero"] .fl-wallpaper-atmosphere {
   -webkit-mask-image: linear-gradient(
     to bottom,
     rgba(0, 0, 0, 1) 0%,
@@ -535,6 +536,19 @@ ${R}[data-flandre-chat-pixel="1"] .fl-wallpaper-chat {
     rgba(0, 0, 0, 0.68) 82%,
     rgba(0, 0, 0, 0.24) 100%
   );
+}
+
+/* Native Hero live atmosphere canvas (god-rays / autumn leaves / moonlight sparks; 0 Hz in active chat) */
+.fl-wallpaper-atmosphere {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+  contain: strict;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
 }
 
 /* Hardware-decoded H.264 MP4 live Hero wallpaper layer (zero VP8 color banding & zero CPU decode load) */

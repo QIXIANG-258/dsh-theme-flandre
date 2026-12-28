@@ -134,6 +134,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   parchmentChibiOpacity: 91,    // 25 - 100%
   parchmentWatermark: true,
   // Flandre signature decorations & interactions
+  showHeroAtmosphere: true,
   showPrismBar: true,
   showOrnaments: true,
   ornamentStrength: 'medium', // 'subtle' | 'medium' | 'rich'
@@ -211,6 +212,7 @@ export function sanitizeSettings(raw) {
         : d.parchmentChibiMode,
     parchmentChibiOpacity: clampNum(src.parchmentChibiOpacity, 25, 100, d.parchmentChibiOpacity),
     parchmentWatermark: typeof src.parchmentWatermark === 'boolean' ? src.parchmentWatermark : d.parchmentWatermark,
+    showHeroAtmosphere: typeof src.showHeroAtmosphere === 'boolean' ? src.showHeroAtmosphere : d.showHeroAtmosphere,
     showPrismBar: typeof src.showPrismBar === 'boolean' ? src.showPrismBar : d.showPrismBar,
     showOrnaments: typeof src.showOrnaments === 'boolean' ? src.showOrnaments : d.showOrnaments,
     ornamentStrength:

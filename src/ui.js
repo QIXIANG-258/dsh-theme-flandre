@@ -26,6 +26,7 @@ import {
   PARCHMENT_CHIBI_PRESETS,
   PLACEHOLDER_PRESETS,
 } from './config.js'
+import { mountHeroAtmosphere, resolveAtmosphereScene } from './atmosphere.js'
 
 export function createUiComponents(React, store, assets, themeApi) {
   const h = React.createElement
@@ -396,6 +397,21 @@ export function createUiComponents(React, store, assets, themeApi) {
     })
   }
 
+  /* ── Native Hero Live Atmosphere Particle Canvas (god-rays / autumn leaves / moonlight sparks) ── */
+  function FlandreHeroAtmosphere(props) {
+    const canvasRef = React.useRef(null)
+    React.useEffect(() => {
+      const el = canvasRef.current
+      if (!el || !props.scene) return undefined
+      return mountHeroAtmosphere(el, props.scene)
+    }, [props.scene])
+    return h('canvas', {
+      ref: canvasRef,
+      className: 'fl-wallpaper-atmosphere',
+      'aria-hidden': 'true',
+    })
+  }
+
   /* ── 1. conversation.hero.frame (HOC slot: Hero quote pill & optional Hero sticker) ── */
   function FlandreHeroFrame(props) {
     const settings = useThemeSettings()
@@ -420,6 +436,8 @@ export function createUiComponents(React, store, assets, themeApi) {
       && heroPreset.videoFile
       && (isHero || !chatPreset.file),
     )
+    const showAtmosphere = Boolean(settings.wallpaperEnabled && isHero && settings.showHeroAtmosphere)
+    const atmosphereScene = showAtmosphere ? resolveAtmosphereScene(isDark, heroPreset.id) : ''
 
     return h(
       React.Fragment,
@@ -440,6 +458,7 @@ export function createUiComponents(React, store, assets, themeApi) {
                   objectPosition: isHero ? (heroPreset.pos || 'right center') : 'center center',
                 })
               : null,
+            showAtmosphere ? h(FlandreHeroAtmosphere, { scene: atmosphereScene }) : null,
             h('div', { className: 'fl-wallpaper-wash' }),
             h('div', { className: 'fl-wallpaper-vignette' }),
           )
@@ -873,6 +892,12 @@ export function createUiComponents(React, store, assets, themeApi) {
             label: '全窗口通体芙兰双态壁纸',
             checked: settings.wallpaperEnabled,
             onChange: (v) => { store.updateSettings({ wallpaperEnabled: v }) },
+          }),
+          h(ToggleControl, {
+            label: '首页实时氛围粒子层（体积晨光 / 飘叶 / 魔法星尘）',
+            hint: '按当前首页封面自动匹配实时粒子，仅在首页生效，进入对话自动零占用休眠',
+            checked: settings.showHeroAtmosphere,
+            onChange: (v) => { store.updateSettings({ showHeroAtmosphere: v }) },
           }),
           h(ToggleControl, {
             label: 'AGY 包围式内嵌圆角画布（左圆右直）',
@@ -1400,6 +1425,13 @@ export function createUiComponents(React, store, assets, themeApi) {
                   : { heroLightAnimated: next, wallpaperEnabled: true },
               )
             },
+          }),
+          h('div', { className: 'fl-tuner-divider', 'aria-hidden': 'true' }),
+          h(ToggleControl, {
+            label: '首页实时氛围粒子层',
+            hint: '晨光体积光尘 / 书屋飘落秋叶 / 蓝夜魔力星尘（对话零占用）',
+            checked: settings.showHeroAtmosphere,
+            onChange: (v) => { store.updateSettings({ showHeroAtmosphere: v }) },
           }),
           h('div', { className: 'fl-tuner-divider', 'aria-hidden': 'true' }),
           h(VisualGalleryPicker, {

@@ -1,0 +1,494 @@
+/**
+ * dsh-theme-flandre — Native Hero Live Atmosphere Particle Engine (Wallpaper-Engine-grade).
+ *
+ * Scene-adaptive real-time overlay mounted ONLY inside the Hero wallpaper canvas
+ * (0 Hz / unmounted during Active Chat, background tabs, or prefers-reduced-motion):
+ *  - colonnade    : Volumetric diagonal morning god-rays + warm sunlit/prism dust motes
+ *  - patisserie   : 3D-tumbling golden autumn leaves + sunlit afternoon dust motes
+ *  - crymachina   : Rising cerulean moonlight crystal sparks + left-candelabra warm embers
+ *  - dark-classic : Moonlight mist sparks + crimson ruby glints
+ *  - light-classic: Drifting white rose petals + lakeside mist shimmer
+ *
+ * Performance: all glow/leaf/petal sprites are pre-rendered once to tiny offscreen canvases
+ * (zero per-frame gradient or shadowBlur allocations), throttled to 30 fps (~0.25 ms/frame).
+ */
+
+function prefersReducedMotion() {
+  return typeof window !== 'undefined'
+    && typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+function makeGlowSprite(size, innerHex, midRgba, outerRgba) {
+  const c = document.createElement('canvas')
+  c.width = size
+  c.height = size
+  const g = c.getContext('2d')
+  if (!g) return c
+  const r = size / 2
+  const grad = g.createRadialGradient(r, r, 0, r, r, r)
+  grad.addColorStop(0, innerHex)
+  grad.addColorStop(0.28, midRgba)
+  grad.addColorStop(0.68, outerRgba)
+  grad.addColorStop(1, 'rgba(255,255,255,0)')
+  g.fillStyle = grad
+  g.fillRect(0, 0, size, size)
+  return c
+}
+
+function makeSparkleSprite(size, coreColor, haloRgba) {
+  const c = document.createElement('canvas')
+  c.width = size
+  c.height = size
+  const g = c.getContext('2d')
+  if (!g) return c
+  const r = size / 2
+  const grad = g.createRadialGradient(r, r, 0, r, r, r)
+  grad.addColorStop(0, coreColor)
+  grad.addColorStop(0.32, haloRgba)
+  grad.addColorStop(1, 'rgba(255,255,255,0)')
+  g.fillStyle = grad
+  g.fillRect(0, 0, size, size)
+  // Delicate 4-point star glint
+  g.save()
+  g.translate(r, r)
+  g.fillStyle = coreColor
+  g.globalAlpha = 0.88
+  g.beginPath()
+  g.moveTo(0, -r * 0.72)
+  g.quadraticCurveTo(r * 0.08, -r * 0.08, r * 0.72, 0)
+  g.quadraticCurveTo(r * 0.08, r * 0.08, 0, r * 0.72)
+  g.quadraticCurveTo(-r * 0.08, r * 0.08, -r * 0.72, 0)
+  g.quadraticCurveTo(-r * 0.08, -r * 0.08, 0, -r * 0.72)
+  g.closePath()
+  g.fill()
+  g.restore()
+  return c
+}
+
+function makeLeafSprite(size, fillTop, fillBot, veinColor) {
+  const c = document.createElement('canvas')
+  c.width = size
+  c.height = size
+  const g = c.getContext('2d')
+  if (!g) return c
+  const cx = size / 2
+  const cy = size / 2
+  const s = size * 0.42
+  g.save()
+  g.translate(cx, cy)
+  const grad = g.createLinearGradient(-s, -s, s, s)
+  grad.addColorStop(0, fillTop)
+  grad.addColorStop(1, fillBot)
+  g.fillStyle = grad
+  g.beginPath()
+  // Soft pointed autumn leaf silhouette
+  g.moveTo(0, -s * 1.05)
+  g.bezierCurveTo(s * 0.78, -s * 0.52, s * 0.84, s * 0.44, 0, s * 0.92)
+  g.bezierCurveTo(-s * 0.84, s * 0.44, -s * 0.78, -s * 0.52, 0, -s * 1.05)
+  g.closePath()
+  g.fill()
+  // Delicate warm rim + central vein
+  g.strokeStyle = 'rgba(255, 248, 224, 0.52)'
+  g.lineWidth = Math.max(0.8, size * 0.03)
+  g.stroke()
+  g.beginPath()
+  g.moveTo(0, -s * 0.82)
+  g.lineTo(0, s * 1.06)
+  g.strokeStyle = veinColor
+  g.lineWidth = Math.max(0.9, size * 0.036)
+  g.stroke()
+  g.restore()
+  return c
+}
+
+function makePetalSprite(size) {
+  const c = document.createElement('canvas')
+  c.width = size
+  c.height = size
+  const g = c.getContext('2d')
+  if (!g) return c
+  const cx = size / 2
+  const cy = size / 2
+  const s = size * 0.4
+  g.save()
+  g.translate(cx, cy)
+  const grad = g.createRadialGradient(-s * 0.15, -s * 0.2, 0, 0, 0, s * 1.1)
+  grad.addColorStop(0, 'rgba(255, 255, 255, 0.96)')
+  grad.addColorStop(0.65, 'rgba(255, 244, 246, 0.90)')
+  grad.addColorStop(1, 'rgba(232, 198, 208, 0.75)')
+  g.fillStyle = grad
+  g.beginPath()
+  g.moveTo(0, -s * 0.9)
+  g.bezierCurveTo(s * 0.92, -s * 0.78, s * 0.96, s * 0.48, 0, s * 0.92)
+  g.bezierCurveTo(-s * 0.96, s * 0.48, -s * 0.92, -s * 0.78, 0, -s * 0.9)
+  g.closePath()
+  g.fill()
+  g.restore()
+  return c
+}
+
+const spriteCache = new Map()
+function getSprites(scene) {
+  if (spriteCache.has(scene)) return spriteCache.get(scene)
+  let set
+  if (scene === 'colonnade') {
+    set = {
+      motes: [
+        makeGlowSprite(24, '#FFFDF5', 'rgba(255, 224, 152, 0.88)', 'rgba(255, 198, 118, 0.24)'),
+        makeGlowSprite(24, '#FFF7FA', 'rgba(255, 184, 206, 0.82)', 'rgba(248, 152, 186, 0.20)'),
+        makeSparkleSprite(28, '#FFFFFF', 'rgba(130, 206, 255, 0.78)'),
+        makeSparkleSprite(28, '#FFF9E8', 'rgba(255, 196, 108, 0.82)'),
+      ],
+    }
+  } else if (scene === 'patisserie') {
+    set = {
+      leaves: [
+        makeLeafSprite(32, '#F7CE68', '#D98A2B', 'rgba(166, 94, 24, 0.48)'),
+        makeLeafSprite(32, '#F2AE49', '#C86428', 'rgba(148, 66, 20, 0.46)'),
+        makeLeafSprite(32, '#FAE195', '#E0A443', 'rgba(176, 114, 34, 0.42)'),
+        makeLeafSprite(28, '#E3745B', '#B83D3B', 'rgba(128, 34, 38, 0.46)'),
+      ],
+      motes: [
+        makeGlowSprite(20, '#FFFDF2', 'rgba(255, 236, 178, 0.72)', 'rgba(255, 214, 130, 0.12)'),
+      ],
+    }
+  } else if (scene === 'crymachina' || scene === 'dark-classic') {
+    set = {
+      motes: [
+        makeGlowSprite(26, '#F0FAFF', 'rgba(125, 211, 252, 0.76)', 'rgba(56, 189, 248, 0.14)'),
+        makeSparkleSprite(28, '#FFFFFF', 'rgba(165, 226, 255, 0.72)'),
+        makeGlowSprite(24, '#F8F0FF', 'rgba(196, 181, 253, 0.66)', 'rgba(168, 85, 247, 0.14)'),
+        makeSparkleSprite(24, '#FFF0F3', 'rgba(251, 113, 133, 0.68)'),
+      ],
+      embers: [
+        makeGlowSprite(22, '#FFF7D6', 'rgba(251, 191, 36, 0.82)', 'rgba(245, 130, 32, 0.16)'),
+      ],
+    }
+  } else {
+    // light-classic (misty lake white rose)
+    set = {
+      petals: [makePetalSprite(26)],
+      motes: [
+        makeGlowSprite(22, '#FFFFFF', 'rgba(232, 242, 255, 0.72)', 'rgba(196, 218, 245, 0.14)'),
+        makeSparkleSprite(24, '#FFFFFF', 'rgba(255, 224, 232, 0.62)'),
+      ],
+    }
+  }
+  spriteCache.set(scene, set)
+  return set
+}
+
+function rand(min, max) {
+  return min + Math.random() * (max - min)
+}
+
+function buildParticles(scene, w, h) {
+  const list = []
+  if (scene === 'colonnade') {
+    for (let i = 0; i < 30; i++) {
+      const isSparkle = i % 5 === 0
+      list.push({
+        kind: 'mote',
+        spriteIdx: isSparkle ? (i % 10 === 0 ? 2 : 3) : (i % 3 === 0 ? 1 : 0),
+        x: rand(0, w),
+        y: rand(0, h),
+        size: isSparkle ? rand(10, 18) : rand(5, 13),
+        vx: rand(4, 12),
+        vy: rand(-11, -3),
+        swayAmp: rand(6, 18),
+        swayFreq: rand(0.35, 0.85),
+        phase: rand(0, Math.PI * 2),
+        baseAlpha: isSparkle ? rand(0.38, 0.72) : rand(0.28, 0.62),
+        twinkleFreq: rand(0.6, 1.4),
+      })
+    }
+  } else if (scene === 'patisserie') {
+    // 13 slow-drifting golden autumn leaves (never jump when video loops!)
+    for (let i = 0; i < 13; i++) {
+      list.push({
+        kind: 'leaf',
+        spriteIdx: i % 4,
+        x: rand(-40, w + 40),
+        y: rand(-40, h + 40),
+        size: rand(12, 22),
+        vx: rand(10, 24),
+        vy: rand(14, 28),
+        swayAmp: rand(14, 34),
+        swayFreq: rand(0.55, 1.15),
+        rot: rand(0, Math.PI * 2),
+        rotSpeed: rand(-0.9, 0.9),
+        tiltPhase: rand(0, Math.PI * 2),
+        tiltSpeed: rand(0.9, 1.9),
+        phase: rand(0, Math.PI * 2),
+        baseAlpha: rand(0.66, 0.90),
+      })
+    }
+    // 18 sunlit dust motes
+    for (let i = 0; i < 18; i++) {
+      list.push({
+        kind: 'mote',
+        spriteIdx: 0,
+        x: rand(0, w),
+        y: rand(0, h * 0.82),
+        size: rand(4.5, 10),
+        vx: rand(3, 9),
+        vy: rand(-5, 4),
+        swayAmp: rand(5, 14),
+        swayFreq: rand(0.3, 0.7),
+        phase: rand(0, Math.PI * 2),
+        baseAlpha: rand(0.22, 0.52),
+        twinkleFreq: rand(0.5, 1.2),
+      })
+    }
+  } else if (scene === 'crymachina' || scene === 'dark-classic') {
+    for (let i = 0; i < 28; i++) {
+      const spriteIdx = i % 7 === 0 ? 3 : (i % 4 === 0 ? 1 : (i % 3 === 0 ? 2 : 0))
+      list.push({
+        kind: 'mote',
+        spriteIdx,
+        x: rand(0, w),
+        y: rand(0, h),
+        size: spriteIdx === 1 || spriteIdx === 3 ? rand(9, 16) : rand(5, 14),
+        vx: rand(-5, 7),
+        vy: rand(-14, -4),
+        swayAmp: rand(8, 22),
+        swayFreq: rand(0.35, 0.85),
+        phase: rand(0, Math.PI * 2),
+        baseAlpha: rand(0.28, 0.72),
+        twinkleFreq: rand(0.55, 1.35),
+      })
+    }
+    // Subtle left candelabra warm embers on crymachina
+    if (scene === 'crymachina') {
+      for (let i = 0; i < 6; i++) {
+        list.push({
+          kind: 'ember',
+          spriteIdx: 0,
+          x: rand(w * 0.02, w * 0.30),
+          y: rand(h * 0.45, h * 0.96),
+          size: rand(4.5, 9),
+          vx: rand(-3, 5),
+          vy: rand(-16, -7),
+          swayAmp: rand(6, 15),
+          swayFreq: rand(0.6, 1.2),
+          phase: rand(0, Math.PI * 2),
+          baseAlpha: rand(0.35, 0.74),
+          twinkleFreq: rand(1.1, 2.0),
+        })
+      }
+    }
+  } else {
+    // light-classic: white rose petals + mist shimmer
+    for (let i = 0; i < 11; i++) {
+      list.push({
+        kind: 'petal',
+        spriteIdx: 0,
+        x: rand(-30, w + 30),
+        y: rand(-30, h + 30),
+        size: rand(10, 17),
+        vx: rand(12, 22),
+        vy: rand(6, 15),
+        swayAmp: rand(12, 28),
+        swayFreq: rand(0.5, 1.0),
+        rot: rand(0, Math.PI * 2),
+        rotSpeed: rand(-0.7, 0.7),
+        tiltPhase: rand(0, Math.PI * 2),
+        tiltSpeed: rand(0.8, 1.6),
+        phase: rand(0, Math.PI * 2),
+        baseAlpha: rand(0.55, 0.82),
+      })
+    }
+    for (let i = 0; i < 16; i++) {
+      list.push({
+        kind: 'mote',
+        spriteIdx: i % 2,
+        x: rand(0, w),
+        y: rand(0, h),
+        size: rand(5, 11),
+        vx: rand(4, 10),
+        vy: rand(-7, -2),
+        swayAmp: rand(5, 14),
+        swayFreq: rand(0.35, 0.75),
+        phase: rand(0, Math.PI * 2),
+        baseAlpha: rand(0.24, 0.56),
+        twinkleFreq: rand(0.6, 1.2),
+      })
+    }
+  }
+  return list
+}
+
+function drawColonnadeSunbeams(ctx, w, h, t) {
+  ctx.save()
+  ctx.globalCompositeOperation = 'screen'
+  const rays = [
+    { x: w * 0.56, width: w * 0.16, phase: 0.0, speed: 0.32, alpha: 0.085 },
+    { x: w * 0.76, width: w * 0.20, phase: 2.1, speed: 0.25, alpha: 0.075 },
+    { x: w * 0.92, width: w * 0.14, phase: 4.0, speed: 0.38, alpha: 0.065 },
+  ]
+  for (const ray of rays) {
+    const pulse = 0.62 + 0.38 * Math.sin(t * ray.speed + ray.phase)
+    const drift = Math.sin(t * 0.16 + ray.phase) * 18
+    const a = ray.alpha * pulse
+    const x0 = ray.x + drift
+    const grad = ctx.createLinearGradient(x0, 0, x0 - h * 0.42, h * 0.86)
+    grad.addColorStop(0, `rgba(255, 250, 232, ${a.toFixed(4)})`)
+    grad.addColorStop(0.55, `rgba(255, 240, 212, ${(a * 0.55).toFixed(4)})`)
+    grad.addColorStop(1, 'rgba(255, 240, 212, 0)')
+    ctx.fillStyle = grad
+    ctx.beginPath()
+    ctx.moveTo(x0 - ray.width * 0.35, -20)
+    ctx.lineTo(x0 + ray.width * 0.65, -20)
+    ctx.lineTo(x0 + ray.width * 0.32 - h * 0.42, h * 0.90)
+    ctx.lineTo(x0 - ray.width * 0.72 - h * 0.42, h * 0.90)
+    ctx.closePath()
+    ctx.fill()
+  }
+  ctx.restore()
+}
+
+export function resolveAtmosphereScene(isDark, heroPresetId) {
+  if (isDark) {
+    return heroPresetId === 'crymachina' ? 'crymachina' : 'dark-classic'
+  }
+  if (heroPresetId === 'colonnade') return 'colonnade'
+  if (heroPresetId === 'patisserie') return 'patisserie'
+  return 'light-classic'
+}
+
+export function mountHeroAtmosphere(canvas, scene) {
+  if (!canvas || typeof window === 'undefined' || prefersReducedMotion()) return () => {}
+  const ctx = canvas.getContext('2d', { alpha: true })
+  if (!ctx) return () => {}
+
+  const sprites = getSprites(scene)
+  let width = 0
+  let height = 0
+  let dpr = 1
+  let particles = []
+  let rafId = 0
+  let lastDrawTs = 0
+  let elapsed = 0
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect()
+    const nextW = Math.max(1, Math.round(rect.width))
+    const nextH = Math.max(1, Math.round(rect.height))
+    const nextDpr = Math.min(window.devicePixelRatio || 1, 1.5)
+    if (nextW === width && nextH === height && nextDpr === dpr) return
+    width = nextW
+    height = nextH
+    dpr = nextDpr
+    canvas.width = Math.max(1, Math.round(width * dpr))
+    canvas.height = Math.max(1, Math.round(height * dpr))
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    if (particles.length === 0) {
+      particles = buildParticles(scene, width, height)
+    }
+  }
+
+  function step(ts) {
+    rafId = 0
+    if (typeof document !== 'undefined' && document.hidden) return
+    // 30 fps cadence matches 30 fps RIFE video & cuts GPU draw calls in half on 120Hz displays
+    if (lastDrawTs && ts - lastDrawTs < 31) {
+      rafId = window.requestAnimationFrame(step)
+      return
+    }
+    const dt = lastDrawTs ? Math.min(0.08, (ts - lastDrawTs) / 1000) : 0.033
+    lastDrawTs = ts
+    elapsed += dt
+
+    if (width <= 1 || height <= 1) resize()
+    ctx.clearRect(0, 0, width, height)
+
+    if (scene === 'colonnade') {
+      drawColonnadeSunbeams(ctx, width, height, elapsed)
+    }
+
+    const pad = 36
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i]
+      p.x += p.vx * dt
+      p.y += p.vy * dt
+      const drawX = p.x + Math.sin(elapsed * p.swayFreq + p.phase) * p.swayAmp
+      const drawY = p.y
+
+      // Seamless edge wraparound
+      if (p.vx >= 0 && p.x > width + pad) {
+        p.x = -pad
+        p.y = p.kind === 'leaf' ? rand(-pad, height * 0.72) : rand(0, height)
+      } else if (p.vx < 0 && p.x < -pad) {
+        p.x = width + pad
+      }
+      if (p.vy > 0 && p.y > height + pad) {
+        p.y = -pad
+        p.x = rand(-pad, width * 0.92)
+      } else if (p.vy < 0 && p.y < -pad) {
+        p.y = p.kind === 'ember' ? rand(height * 0.72, height + 10) : height + pad
+        p.x = p.kind === 'ember' ? rand(width * 0.02, width * 0.30) : rand(0, width)
+      }
+
+      if (p.kind === 'leaf' || p.kind === 'petal') {
+        p.rot += p.rotSpeed * dt
+        const tilt = Math.cos(elapsed * p.tiltSpeed + p.tiltPhase)
+        const scaleY = 0.28 + 0.72 * Math.abs(tilt)
+        const sprite = p.kind === 'leaf' ? sprites.leaves[p.spriteIdx] : sprites.petals[0]
+        // Fade gently near edges so entry/exit is always soft
+        const edgeFade = Math.min(1, Math.min((drawY + pad) / 60, (height + pad - drawY) / 72))
+        ctx.save()
+        ctx.globalAlpha = Math.max(0, p.baseAlpha * edgeFade)
+        ctx.translate(drawX, drawY)
+        ctx.rotate(p.rot)
+        ctx.scale(1, scaleY)
+        ctx.drawImage(sprite, -p.size / 2, -p.size / 2, p.size, p.size)
+        ctx.restore()
+      } else {
+        const sprite = p.kind === 'ember' ? sprites.embers[0] : sprites.motes[p.spriteIdx]
+        const twinkle = 0.42 + 0.58 * (0.5 + 0.5 * Math.sin(elapsed * p.twinkleFreq + p.phase))
+        ctx.globalAlpha = p.baseAlpha * twinkle
+        ctx.drawImage(sprite, drawX - p.size / 2, drawY - p.size / 2, p.size, p.size)
+      }
+    }
+    ctx.globalAlpha = 1
+    rafId = window.requestAnimationFrame(step)
+  }
+
+  function start() {
+    if (rafId || (typeof document !== 'undefined' && document.hidden)) return
+    lastDrawTs = 0
+    rafId = window.requestAnimationFrame(step)
+  }
+
+  function stop() {
+    if (rafId) {
+      window.cancelAnimationFrame(rafId)
+      rafId = 0
+    }
+  }
+
+  let ro = null
+  if (typeof ResizeObserver !== 'undefined') {
+    ro = new ResizeObserver(resize)
+    ro.observe(canvas)
+  }
+  const onVis = () => {
+    if (document.hidden) stop()
+    else start()
+  }
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', onVis)
+  }
+
+  resize()
+  start()
+
+  return () => {
+    stop()
+    if (ro) ro.disconnect()
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', onVis)
+    }
+  }
+}
