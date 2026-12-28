@@ -2,6 +2,38 @@
 
 All notable changes to `dsh-theme-flandre` are documented in this file.
 
+## [0.4.1] - 2026-12-28
+
+### Added
+- **4 Symmetrical 1080p Soft-Glow Animated Hero Covers & Day/Night Twin Sync**:
+  - Added Dark **`夜色甜点书屋`** (`hero-dark-patisserie.mp4` + `hero-dark-patisserie.webp`) paired with Light **`午后甜点书屋`** as the new default Day/Night streetscape twins, alongside **`CRYMACHINA 蓝夜圣殿`** ↔ **`晨光回廊`** sanctuary twins (removed static-only classic Hero cards so all 4 Hero presets are 1080p RIFE-smoothed soft-glow H.264 live covers).
+  - Added per-card inline **`动态` / `2K 静态`** toggle in Tuner & Settings and automatic Day/Night twin alignment when switching themes.
+- **Hero Live Atmosphere Canvas Layer (`src/atmosphere.js`)**: Scene-matched real-time Canvas effects — `midnight-rain` slant rain & ground puddle ripples (`夜色甜点书屋`), multi-lobed autumn maple & ivy leaves (`午后甜点书屋`), floating blue prism motes (`蓝夜圣殿`), and drifting sunbeams (`晨光回廊`) — auto-pausing cleanly when hidden, in Active Chat, or under `prefers-reduced-motion`.
+- **Option A Hero Character Showcase & Cinematic Veil Dissolve**:
+  - Bottom-docked liquid-glass composer stage (`heroShowcase`) giving full-height unobstructed framing to Flandre, paired with a top-right **`纯享观景`** Zen View toggle.
+  - Crystal-clear `0%` Hero wash transitioning smoothly (`0.74s`) into the Active Chat reading veil when starting or opening a conversation.
+- **AGY Slim Double-Shelled Frosted Cradle & SVG-Only Jewel Tinting**:
+  - Redesigned the Hero workspace + mode + composer stack into a concentric AGY double-shelled frosted cradle (`::before`-isolated `backdrop-filter: blur(16px)` so floating dropdown popovers are never clipped or trapped).
+  - Applied restrained SVG-only jewel tinting: Champagne Gold workspace folder, Scarlet Ruby mode icon, and 4-tier semantic permission shields (Emerald Read-Only / Azure Workspace-Write / Amber Ask-Review / Crimson Full-Access).
+- **Streamlined Bottom Bar & B+C Liquid Glass Stats Capsule**: Removed duplicate bottom-bar mode badge and Flandre avatar, upgraded the running spinner to crimson, and unified the bottom stats cluster into a single Liquid Glass capsule with gold diamond dividers.
+- **Independent Light Paper Defaults**: Split Light parchment opacity (`columnOpacityLight: 90%`) and soft pastel wash (`wallpaperWashLight: 76%`) from Dark (`64%` / `34%`) with deepened Light ink contrast (`prefsVersion: 14`).
+
+### Performance
+- **Eliminated Rapid-Scroll Long Tasks (`12/12` Rounds `0 LT`, `180–223 FPS`)**:
+  - Replaced `109` of `113` `:has()` CSS selectors (`-96.5%`) with O(1) `data-fl-*` DOM anchors via `installStyleAnchors` (zero `[data-chat-flow]` subtree observation, with parent-level remount detection across workspace/session switches).
+  - Collapsed 16 permission SVG rules into 4 CSS-variable-driven rules and scoped global SVG selectors to panels/settings.
+  - Moved the `14px 0 0 14px` AGY left-rounded visual clip off the scrolling `[data-conversation-content]` container onto `.fl-canvas-wallpaper` + `pointer-events: none` border ring, eliminating per-frame non-rectangular HitTest/Paint clipping while keeping `will-change: scroll-position`.
+- **Slashed Streaming `RecalcStyle` (`2.75×` → `1.30×`) & Zero-Hz Companion Patrol**:
+  - Rewrote the pixel companion patrol loop from 240Hz JS `rAF` `el.style.transform` + 5Hz `getBoundingClientRect()` polling to pure GPU-compositor WAAPI `el.animate(...)` legs (`0` rAF ticks, `0` forced layouts during streaming).
+  - Fixed `isAnySessionRunning` to fast-return on DSH store snapshots and exclude held `[data-chat-running][data-holding]` idle indicators.
+
+### Fixed
+- **Strict Zero-Residual Theme Disable (`P0-2`)**: Pausing the theme now fully detaches `<style data-dsh-theme-flandre="1">` (keeping static UI controls in a separate zero-host-selector `<style data-dsh-theme-flandre-ui="1">`), removes `.fl-prism-bar` / `.fl-companion` / `.fl-click-splash-host` / all `data-fl-*` anchors, and guards background polling, visibility, and running-whale hooks (`0` attribute/style leaks during both idle and active streaming).
+- **Zen View Companion Click-Through (`P2`)**: Defaulted `.fl-companion` to `pointer-events: none` (enabled only when `[data-visible="1"]`), added explicit Zen View CSS override, and fixed `[data-phase="hero"|"active"]` detection so the hidden companion never intercepts clicks in `纯享观景`.
+- **Black Cat Blink Ghosting & Mode Dropdown Re-Open**: Eliminated frame ghosting on the Patisserie black cat and ensured `::before` cradle glass never interferes with Mode/Folder/Permission dropdown reopen states.
+
+---
+
 ## [0.4.0] - 2026-12-27
 
 ### Added

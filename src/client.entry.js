@@ -26,12 +26,13 @@ import {
   createThemeStore,
 } from './config.js'
 import { FLANDRE_TOKEN_OVERRIDES } from './tokens.js'
-import { buildStaticThemeCss } from './styles.js'
+import { buildStaticThemeCss, buildStaticUiCss } from './styles.js'
 import {
   installClickSplash,
   installComposerCompanion,
   installPrismBar,
   installRightbarAvoidance,
+  installStyleAnchors,
   installViewportWallpaper,
   setPrismStreaming,
   triggerPrismSweep,
@@ -87,12 +88,13 @@ function isAnySessionRunning(ctx) {
       for (const entry of Object.values(snap.byId)) {
         if (entry && entry.running === true) return true
       }
+      return false
     }
   } catch {
     // fallback to DOM signal
   }
   if (typeof document !== 'undefined') {
-    if (document.querySelector('[data-chat-running], [data-composer-seat] button[aria-label*="Stop"], [data-composer-seat] button[aria-label*="停止"]')) {
+    if (document.querySelector('[data-chat-running]:not([data-holding]):not([aria-hidden="true"]), [data-composer-seat] button[aria-label*="Stop"], [data-composer-seat] button[aria-label*="停止"]')) {
       return true
     }
   }
@@ -167,12 +169,26 @@ export function apply(ctx, React) {
     },
   }
 
+  let styleUiEl = null
   let styleEl = null
   if (typeof document !== 'undefined') {
+    styleUiEl = document.createElement('style')
+    styleUiEl.setAttribute('data-dsh-theme-flandre-ui', '1')
+    styleUiEl.textContent = buildStaticUiCss(assets.avatarIcon)
+    document.head.appendChild(styleUiEl)
+
     styleEl = document.createElement('style')
     styleEl.setAttribute('data-dsh-theme-flandre', '1')
     styleEl.textContent = buildStaticThemeCss()
-    document.head.appendChild(styleEl)
+  }
+
+  function syncStyleLayer(enabled) {
+    if (!styleEl || typeof document === 'undefined') return
+    if (enabled && !styleEl.isConnected) {
+      document.head.appendChild(styleEl)
+    } else if (!enabled && styleEl.isConnected) {
+      styleEl.remove()
+    }
   }
 
   let disposeTokens = null
@@ -275,12 +291,27 @@ export function apply(ctx, React) {
     else root.style.setProperty(key, val)
   }
 
+  let prevRunning = false
+  function clearRunningWhaleTags() {
+    if (typeof document === 'undefined') return
+    const tagged = document.querySelectorAll('[data-flandre-running-prism]')
+    for (let i = 0; i < tagged.length; i++) {
+      tagged[i].removeAttribute('data-flandre-running-prism')
+    }
+  }
+
   function syncDocumentState(cfg) {
     if (typeof document === 'undefined') return
     const root = document.documentElement
     const isDark = ctx.theme.getTheme()?.active?.colorScheme === 'dark'
 
     if (!cfg.enabled) {
+      if (prevRunning) {
+        prevRunning = false
+        store.setAiRunning(false)
+        setPrismStreaming(false)
+      }
+      clearRunningWhaleTags()
       for (const attr of MANAGED_ATTRS) {
         if (prevAttrs[attr] !== null) {
           root.removeAttribute(attr)
@@ -310,6 +341,8 @@ export function apply(ctx, React) {
 
     setRootAttr(root, 'data-flandre-theme', '1')
     setRootAttr(root, 'data-flandre-scheme', isDark ? 'dark' : 'light')
+    setRootAttr(root, 'data-flandre-page-hidden', document.hidden ? '1' : null)
+    setRootAttr(root, 'data-flandre-tuner-open', store.isDrawerOpen() ? '1' : null)
     setRootAttr(root, 'data-flandre-wallpaper', cfg.wallpaperEnabled ? '1' : '0')
     setRootAttr(root, 'data-flandre-hero-showcase', cfg.heroShowcase ? '1' : '0')
     setRootAttr(root, 'data-flandre-wp-blur', cfg.wallpaperBlur > 0 ? '1' : '0')
@@ -383,16 +416,19 @@ export function apply(ctx, React) {
     }
     store.markInitialized()
   }
+  syncStyleLayer(initial.enabled)
   syncTokenLayer(initial.enabled)
   syncDocumentState(initial)
 
   const unsubStore = store.subscribe((cfg) => {
+    syncStyleLayer(cfg.enabled)
     syncTokenLayer(cfg.enabled)
     syncDocumentState(cfg)
   })
   const unsubUi = store.subscribeUi((open) => {
     if (typeof document !== 'undefined') {
-      setRootAttr(document.documentElement, 'data-flandre-tuner-open', open ? '1' : null)
+      const want = store.getSettings().enabled && open
+      setRootAttr(document.documentElement, 'data-flandre-tuner-open', want ? '1' : null)
     }
   })
   const unsubTheme = ctx.on('theme/change', () => {
@@ -400,20 +436,21 @@ export function apply(ctx, React) {
   })
 
   // Track AI running state for companion patrol, prism ambient glow, completion sweep & Chibi dual-state
-  // Pauses while tab is hidden, only writes root attrs on actual transition, and tags running whale once (zero :has() in chat flow!)
-  let prevRunning = false
+  // Pauses while tab is hidden or theme disabled, only writes root attrs on actual transition, and tags running whale once (zero :has() in chat flow!)
   function tagRunningWhale() {
-    if (typeof document === 'undefined') return
+    if (typeof document === 'undefined' || !store.getSettings().enabled) return
     const scope = document.querySelector('[data-phase="active"]') || document
-    const pathEl = scope.querySelector('svg path[d^="M8.844 13.742"]')
-    const hostSpan = pathEl?.closest('span[aria-hidden="true"]')
-    if (hostSpan && !hostSpan.hasAttribute('data-flandre-running-prism')) {
-      hostSpan.setAttribute('data-flandre-running-prism', '1')
+    const paths = scope.querySelectorAll('svg path[d^="M8.844 13.742"]')
+    for (let i = 0; i < paths.length; i++) {
+      const hostSpan = paths[i].closest('span[aria-hidden="true"]')
+      if (hostSpan && !hostSpan.hasAttribute('data-flandre-running-prism')) {
+        hostSpan.setAttribute('data-flandre-running-prism', '1')
+      }
     }
   }
 
   const onVisibilityChange = () => {
-    if (typeof document === 'undefined') return
+    if (typeof document === 'undefined' || !store.getSettings().enabled) return
     setRootAttr(document.documentElement, 'data-flandre-page-hidden', document.hidden ? '1' : null)
     if (document.hidden) setPrismStreaming(false)
     else if (prevRunning) setPrismStreaming(true)
@@ -422,9 +459,20 @@ export function apply(ctx, React) {
     document.addEventListener('visibilitychange', onVisibilityChange)
   }
 
+  const styleAnchors = installStyleAnchors(store)
+
   const runningPoll = typeof window !== 'undefined'
     ? window.setInterval(() => {
         if (typeof document !== 'undefined' && document.hidden) return
+        const cfg = store.getSettings()
+        if (!cfg.enabled) {
+          if (prevRunning) {
+            prevRunning = false
+            store.setAiRunning(false)
+            setPrismStreaming(false)
+          }
+          return
+        }
         const now = isAnySessionRunning(ctx)
         if (now !== prevRunning) {
           store.setAiRunning(now)
@@ -434,10 +482,11 @@ export function apply(ctx, React) {
           setPrismStreaming(now)
           if (prevRunning && !now) {
             triggerPrismSweep()
+            window.setTimeout(() => { styleAnchors.syncTurnProcess() }, 180)
           }
           prevRunning = now
         }
-        if (now && store.getSettings().useFlandreBrand) {
+        if (now && cfg.useFlandreBrand) {
           tagRunningWhale()
         }
       }, 450)
@@ -574,6 +623,7 @@ export function apply(ctx, React) {
     disposeWallpaper()
     disposePrismBar()
     disposeRightbar()
+    styleAnchors.dispose()
     warmedImages.clear()
     disposeSplash()
     disposeCompanion()
@@ -581,9 +631,14 @@ export function apply(ctx, React) {
       disposeTokens()
       disposeTokens = null
     }
+    clearRunningWhaleTags()
     if (styleEl) {
       styleEl.remove()
       styleEl = null
+    }
+    if (styleUiEl) {
+      styleUiEl.remove()
+      styleUiEl = null
     }
     if (typeof document !== 'undefined') {
       const root = document.documentElement

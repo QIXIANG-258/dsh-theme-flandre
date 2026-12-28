@@ -32,18 +32,23 @@ export function installPrismBar(store) {
   const el = document.createElement('div')
   el.className = 'fl-prism-bar'
   el.setAttribute('aria-hidden', 'true')
-  document.body.appendChild(el)
-  prismBarEl = el
+  el.setAttribute('data-visible', '0')
 
   const syncVisible = (cfg) => {
     const show = Boolean(cfg.enabled && cfg.showPrismBar)
-    el.setAttribute('data-visible', show ? '1' : '0')
-    if (!show) {
+    if (show) {
+      if (!el.isConnected) document.body.appendChild(el)
+      el.setAttribute('data-visible', '1')
+      prismBarEl = el
+    } else {
+      el.setAttribute('data-visible', '0')
       el.removeAttribute('data-streaming')
       if (prismSweepAnim) {
         try { prismSweepAnim.cancel() } catch {}
         prismSweepAnim = null
       }
+      if (el.isConnected) el.remove()
+      if (prismBarEl === el) prismBarEl = null
     }
   }
   syncVisible(store.getSettings())
@@ -169,18 +174,24 @@ export function installRightbarAvoidance(store) {
     pendingRaf = window.requestAnimationFrame(measureNow)
   }
 
+  function scheduleMeasureIfEnabled() {
+    if (store && !store.getSettings().enabled) return
+    scheduleMeasure()
+  }
+
   function bindWhale() {
+    if (store && !store.getSettings().enabled) return
     const nextWhale = document.querySelector('.dshwv-root')
     if (nextWhale !== whaleEl) {
       if (whaleRo) { whaleRo.disconnect(); whaleRo = null }
-      if (whaleEl) whaleEl.removeEventListener('transitionend', scheduleMeasure)
+      if (whaleEl) whaleEl.removeEventListener('transitionend', scheduleMeasureIfEnabled)
       whaleEl = nextWhale
       if (whaleEl) {
         if (typeof ResizeObserver !== 'undefined') {
-          whaleRo = new ResizeObserver(scheduleMeasure)
+          whaleRo = new ResizeObserver(scheduleMeasureIfEnabled)
           whaleRo.observe(whaleEl)
         }
-        whaleEl.addEventListener('transitionend', scheduleMeasure)
+        whaleEl.addEventListener('transitionend', scheduleMeasureIfEnabled)
       }
       scheduleMeasure()
     }
@@ -194,22 +205,22 @@ export function installRightbarAvoidance(store) {
       if (ro) { ro.disconnect(); ro = null }
       rightbarEl = nextRightbar
       if (typeof ResizeObserver !== 'undefined') {
-        ro = new ResizeObserver(scheduleMeasure)
+        ro = new ResizeObserver(scheduleMeasureIfEnabled)
         ro.observe(rightbarEl)
       }
-      scheduleMeasure()
+      scheduleMeasureIfEnabled()
     }
 
     if (nextFrame && nextFrame !== frameEl) {
       if (frameMo) { frameMo.disconnect(); frameMo = null }
       frameEl = nextFrame
-      frameMo = new MutationObserver(scheduleMeasure)
+      frameMo = new MutationObserver(scheduleMeasureIfEnabled)
       // ONLY observe frame-level rightbar collapse/fullscreen attrs (subtree: false -> ZERO streaming callbacks!)
       frameMo.observe(frameEl, {
         attributes: true,
         attributeFilter: ['data-rightbar-collapsed', 'data-rightbar-fullscreen'],
       })
-      scheduleMeasure()
+      scheduleMeasureIfEnabled()
     }
 
     bindWhale()
@@ -229,11 +240,15 @@ export function installRightbarAvoidance(store) {
   // Watch direct children of document.body (subtree: false) so late-mounted floating widgets like .dshwv-root are detected at 0 Hz idle
   bodyMo = new MutationObserver(bindWhale)
   bodyMo.observe(document.body, { childList: true, subtree: false })
-  const unsubStore = store ? store.subscribe(scheduleMeasure) : null
+  const unsubStore = store ? store.subscribe((cfg) => {
+    if (cfg.enabled) bindTargets()
+    scheduleMeasure()
+  }) : null
   function onPointerUp() {
+    if (store && !store.getSettings().enabled) return
     if (whaleEl && whaleEl.isConnected) scheduleMeasure()
   }
-  window.addEventListener('resize', scheduleMeasure, { passive: true })
+  window.addEventListener('resize', scheduleMeasureIfEnabled, { passive: true })
   window.addEventListener('pointerup', onPointerUp, { passive: true })
 
   return () => {
@@ -244,8 +259,8 @@ export function installRightbarAvoidance(store) {
     if (frameMo) frameMo.disconnect()
     if (ro) ro.disconnect()
     if (whaleRo) whaleRo.disconnect()
-    if (whaleEl) whaleEl.removeEventListener('transitionend', scheduleMeasure)
-    window.removeEventListener('resize', scheduleMeasure)
+    if (whaleEl) whaleEl.removeEventListener('transitionend', scheduleMeasureIfEnabled)
+    window.removeEventListener('resize', scheduleMeasureIfEnabled)
     window.removeEventListener('pointerup', onPointerUp)
     document.documentElement.style.removeProperty('--fl-rightbar-offset')
     document.documentElement.style.removeProperty('--fl-bottom-right-avoid')
@@ -358,8 +373,16 @@ export function installClickSplash(store) {
     window.setTimeout(() => { burst.remove() }, 640)
   }
 
+  const unsubStore = store.subscribe((cfg) => {
+    if ((!cfg.enabled || cfg.clickSplashMode === 'off') && hostEl) {
+      hostEl.remove()
+      hostEl = null
+    }
+  })
+
   document.addEventListener('pointerdown', onPointerDown, { passive: true })
   return () => {
+    unsubStore()
     document.removeEventListener('pointerdown', onPointerDown)
     if (hostEl) {
       hostEl.remove()
@@ -399,21 +422,25 @@ export function installComposerCompanion(store, isAiRunning) {
   const sprite = document.createElement('div')
   sprite.className = 'fl-companion-sprite'
   el.appendChild(sprite)
-  document.body.appendChild(el)
 
   let posFraction = 0.88
   let patrolDir = 1
   let state = 'idle'
   let dir = 'right'
   let visible = false
+  let mounted = false
   let lastX = -9999
   let lastY = -9999
   let lastHero = null
   let idleTimer = 0
   let hopTimer = 0
   let syncRaf = 0
-  let patrolRaf = 0
-  let patrolLastTs = 0
+  let patrolAnim = null
+  let patrolLegFrom = 0
+  let patrolLegTo = 0
+  let patrolLegStart = 0
+  let patrolLegMs = 0
+  let patrolLastY = -9999
   let settleTimer = 0
 
   let cardEl = null
@@ -431,6 +458,38 @@ export function installComposerCompanion(store, isAiRunning) {
     if (next === visible) return
     visible = next
     el.setAttribute('data-visible', next ? '1' : '0')
+  }
+
+  function mountCompanion() {
+    if (mounted) return
+    document.body.appendChild(el)
+    mounted = true
+    if (!bodyMo) {
+      bodyMo = new MutationObserver(scheduleSync)
+      bodyMo.observe(document.body, { childList: true, subtree: false })
+    }
+  }
+
+  function unmountCompanion() {
+    stopPatrol()
+    if (idleTimer) { window.clearTimeout(idleTimer); idleTimer = 0 }
+    if (hopTimer) { window.clearTimeout(hopTimer); hopTimer = 0 }
+    if (settleTimer) { window.clearTimeout(settleTimer); settleTimer = 0 }
+    setVisible(false)
+    setState('idle')
+    lastX = -9999
+    lastY = -9999
+    cachedRect = null
+    if (ro) { ro.disconnect(); ro = null }
+    if (phaseMo) { phaseMo.disconnect(); phaseMo = null }
+    if (bodyMo) { bodyMo.disconnect(); bodyMo = null }
+    if (bootMo) { bootMo.disconnect(); bootMo = null }
+    cardEl = null
+    seatEl = null
+    phaseEl = null
+    convEl = null
+    if (el.isConnected) el.remove()
+    mounted = false
   }
 
   function setState(nextState, nextDir) {
@@ -467,7 +526,7 @@ export function installComposerCompanion(store, isAiRunning) {
     const nextCard = document.querySelector('[data-composer-seat] [data-composer-card]')
       || document.querySelector('[data-composer-card]')
     const nextSeat = nextCard?.closest('[data-composer-seat]') || document.querySelector('[data-composer-seat]')
-    const nextPhase = document.querySelector('[data-phase]')
+    const nextPhase = document.querySelector('[data-phase="hero"], [data-phase="active"]')
     const nextConv = document.querySelector('[data-conversation-content][data-conversation-variant="main"]')
 
     let changed = false
@@ -515,12 +574,25 @@ export function installComposerCompanion(store, isAiRunning) {
 
   function syncNow() {
     syncRaf = 0
+    const cfg = store.getSettings()
+    if (!cfg.enabled || !cfg.showCompanion) {
+      unmountCompanion()
+      return
+    }
+    mountCompanion()
     if (!cardEl || !cardEl.isConnected || !seatEl || !seatEl.isConnected || !phaseEl || !phaseEl.isConnected) {
       bindObservers()
+      if ((!cardEl || !phaseEl) && !bootMo) {
+        const rootNode = document.getElementById('root') || document.body
+        bootMo = new MutationObserver(() => {
+          bindObservers()
+          if (cardEl) scheduleSync()
+        })
+        bootMo.observe(rootNode, { childList: true, subtree: true })
+      }
     }
-    const cfg = store.getSettings()
     const zenHidden = document.documentElement.getAttribute('data-flandre-hero-zen') === '1' && isHeroNow()
-    if (!cfg.enabled || !cfg.showCompanion || document.hidden || zenHidden || isModalOpenFast()) {
+    if (document.hidden || zenHidden || isModalOpenFast()) {
       setVisible(false)
       stopPatrol()
       return
@@ -532,7 +604,8 @@ export function installComposerCompanion(store, isAiRunning) {
     const hero = isHeroNow()
     let anchorEl = cardEl
     if (hero && cfg.heroShowcase && seatEl && seatEl.isConnected) {
-      const trayRow = seatEl.querySelector('div:has(> button[aria-haspopup="menu"]):has([data-slot="conversation.hero.agentPreset"])')
+      const trayRow = seatEl.querySelector('[data-fl-hero-tray="1"]')
+        || seatEl.querySelector('div:has(> button[aria-haspopup="menu"]):has([data-slot="conversation.hero.agentPreset"])')
       if (trayRow) anchorEl = trayRow
     }
     const rect = anchorEl.getBoundingClientRect()
@@ -550,7 +623,15 @@ export function installComposerCompanion(store, isAiRunning) {
       posFraction = Math.max(minPos, Math.min(maxPos, hero ? 0.88 : posFraction))
     }
 
-    applyTransformFromRect(rect)
+    const nextY = Math.round(rect.top - 33)
+    if (patrolAnim) {
+      if (nextY !== patrolLastY) {
+        posFraction = currentPatrolPos()
+        startPatrolLeg()
+      }
+    } else {
+      applyTransformFromRect(rect)
+    }
     setVisible(true)
     updatePatrolLoop()
   }
@@ -560,54 +641,92 @@ export function installComposerCompanion(store, isAiRunning) {
     syncRaf = window.requestAnimationFrame(syncNow)
   }
 
+  function currentPatrolPos() {
+    if (patrolAnim && patrolLegMs > 0) {
+      const now = typeof performance !== 'undefined' ? performance.now() : patrolLegStart
+      const t = Math.max(0, Math.min(1, (now - patrolLegStart) / patrolLegMs))
+      return patrolLegFrom + (patrolLegTo - patrolLegFrom) * t
+    }
+    return posFraction
+  }
+
   function stopPatrol() {
-    if (patrolRaf) {
-      window.cancelAnimationFrame(patrolRaf)
-      patrolRaf = 0
+    if (patrolAnim) {
+      posFraction = currentPatrolPos()
+      const anim = patrolAnim
+      patrolAnim = null
+      patrolLegMs = 0
+      anim.onfinish = null
+      try { anim.cancel() } catch {}
+      if (cachedRect) {
+        lastX = -9999
+        applyTransformFromRect(cachedRect)
+      }
     }
     if (!idleTimer && state === 'run') {
       setState('idle')
     }
   }
 
-  function patrolStep(ts) {
-    patrolRaf = 0
+  function startPatrolLeg() {
     const cfg = store.getSettings()
     if (!cfg.enabled || !cfg.showCompanion || document.hidden || prefersReducedMotion() || !isAiRunning() || !visible || !cachedRect) {
       stopPatrol()
       return
     }
-    // Lightweight ~5 Hz anchor re-verify during active patrol so Todo dock / stats bar shifts never cause Y drift (0 Hz when idle)
-    if (!cardEl || !cardEl.isConnected) {
-      bindObservers()
-    }
-    if (cardEl && cardEl.isConnected && ts - rectSyncTs >= 200) {
-      const fresh = cardEl.getBoundingClientRect()
-      rectSyncTs = ts
-      if (fresh.width < 160 || fresh.height < 40 || fresh.top < 36 || fresh.top > window.innerHeight - 20) {
-        setVisible(false)
-        stopPatrol()
-        return
-      }
-      cachedRect = fresh
-    }
-    const dt = patrolLastTs ? Math.min(0.08, Math.max(0.001, (ts - patrolLastTs) / 1000)) : 0.016
-    patrolLastTs = ts
+    if (typeof el.animate !== 'function') return
 
     const hero = isHeroNow()
     const minPos = hero ? 0.50 : 0.05
     const maxPos = hero ? 0.94 : 0.92
-    posFraction += patrolDir * dt * 0.24
-    if (posFraction >= maxPos) {
-      posFraction = maxPos
-      patrolDir = -1
-    } else if (posFraction <= minPos) {
-      posFraction = minPos
-      patrolDir = 1
+    posFraction = Math.max(minPos, Math.min(maxPos, posFraction))
+    let targetPos = patrolDir > 0 ? maxPos : minPos
+    if (Math.abs(targetPos - posFraction) < 0.04) {
+      patrolDir = -patrolDir
+      targetPos = patrolDir > 0 ? maxPos : minPos
     }
+
+    const padX = 24
+    const travel = Math.max(0, cachedRect.width - padX * 2 - 38)
+    const xFrom = Math.round(cachedRect.left + padX + travel * posFraction)
+    const xTo = Math.round(cachedRect.left + padX + travel * targetPos)
+    const y = Math.round(cachedRect.top - 33)
+    const legMs = Math.max(360, Math.round((Math.abs(targetPos - posFraction) / 0.24) * 1000))
+
+    if (patrolAnim) {
+      patrolAnim.onfinish = null
+      try { patrolAnim.cancel() } catch {}
+      patrolAnim = null
+    }
+
     setState('run', patrolDir > 0 ? 'right' : 'left')
-    applyTransformFromRect(cachedRect)
-    patrolRaf = window.requestAnimationFrame(patrolStep)
+    patrolLegFrom = posFraction
+    patrolLegTo = targetPos
+    patrolLegStart = typeof performance !== 'undefined' ? performance.now() : 0
+    patrolLegMs = legMs
+    patrolLastY = y
+
+    // Pure GPU compositor WAAPI leg animation: 0 Hz JS rAF, 0 inline style mutations, 0 RecalcStyles during streaming!
+    const anim = el.animate(
+      [
+        { transform: `translate3d(${xFrom}px, ${y}px, 0)` },
+        { transform: `translate3d(${xTo}px, ${y}px, 0)` },
+      ],
+      { duration: legMs, easing: 'linear', fill: 'forwards' },
+    )
+    patrolAnim = anim
+    anim.onfinish = () => {
+      if (patrolAnim !== anim) return
+      patrolAnim = null
+      patrolLegMs = 0
+      posFraction = targetPos
+      patrolDir = -patrolDir
+      if (cachedRect) {
+        lastX = -9999
+        applyTransformFromRect(cachedRect)
+      }
+      updatePatrolLoop()
+    }
   }
 
   function updatePatrolLoop() {
@@ -621,10 +740,9 @@ export function installComposerCompanion(store, isAiRunning) {
       && cachedRect
       && isAiRunning(),
     )
-    if (shouldPatrol && !patrolRaf) {
-      patrolLastTs = 0
-      patrolRaf = window.requestAnimationFrame(patrolStep)
-    } else if (!shouldPatrol && patrolRaf) {
+    if (shouldPatrol && !patrolAnim) {
+      startPatrolLeg()
+    } else if (!shouldPatrol && patrolAnim) {
       stopPatrol()
     }
   }
@@ -671,63 +789,560 @@ export function installComposerCompanion(store, isAiRunning) {
     }, 380)
   }
 
-  // Only watch direct children of document.body (portalled modals), ZERO subtree walk!
-  bodyMo = new MutationObserver(scheduleSync)
-  bodyMo.observe(document.body, { childList: true, subtree: false })
-
-  // Bootstrap observer disconnects automatically the moment [data-composer-card] mounts
-  bindObservers()
-  if (!cardEl || !phaseEl) {
-    const rootNode = document.getElementById('root') || document.body
-    bootMo = new MutationObserver(() => {
-      bindObservers()
-      if (cardEl) scheduleSync()
-    })
-    bootMo.observe(rootNode, { childList: true, subtree: true })
-  }
-
-  const unsubStore = store.subscribe(scheduleSync)
+  const unsubStore = store.subscribe((cfg) => {
+    if (!cfg.enabled || !cfg.showCompanion) {
+      if (syncRaf) { window.cancelAnimationFrame(syncRaf); syncRaf = 0 }
+      unmountCompanion()
+    } else {
+      scheduleSync()
+    }
+  })
   const unsubRun = store.subscribeRunning(() => {
+    const cfg = store.getSettings()
+    if (!cfg.enabled || !cfg.showCompanion) return
     scheduleSync()
     updatePatrolLoop()
   })
 
   function onVisibility() {
+    const cfg = store.getSettings()
+    if (!cfg.enabled || !cfg.showCompanion) return
     if (document.hidden) stopPatrol()
     else scheduleSync()
   }
 
   function onFrameTransitionEnd(ev) {
     if (ev.propertyName === 'grid-template-columns') {
+      const cfg = store.getSettings()
+      if (!cfg.enabled || !cfg.showCompanion) return
       scheduleSync()
     }
+  }
+
+  function onWindowResize() {
+    const cfg = store.getSettings()
+    if (!cfg.enabled || !cfg.showCompanion) return
+    scheduleSync()
   }
 
   el.addEventListener('click', onCompanionClick)
   document.addEventListener('keydown', onKeyDown, true)
   document.addEventListener('visibilitychange', onVisibility)
   document.addEventListener('transitionend', onFrameTransitionEnd, true)
-  window.addEventListener('resize', scheduleSync, { passive: true })
+  window.addEventListener('resize', onWindowResize, { passive: true })
 
-  scheduleSync()
+  if (store.getSettings().enabled && store.getSettings().showCompanion) {
+    scheduleSync()
+  }
 
   return () => {
     if (syncRaf) window.cancelAnimationFrame(syncRaf)
-    stopPatrol()
-    if (idleTimer) window.clearTimeout(idleTimer)
-    if (hopTimer) window.clearTimeout(hopTimer)
-    if (settleTimer) window.clearTimeout(settleTimer)
     unsubStore()
     unsubRun()
-    if (ro) ro.disconnect()
-    if (phaseMo) phaseMo.disconnect()
-    if (bodyMo) bodyMo.disconnect()
-    if (bootMo) bootMo.disconnect()
+    unmountCompanion()
     el.removeEventListener('click', onCompanionClick)
     document.removeEventListener('keydown', onKeyDown, true)
     document.removeEventListener('visibilitychange', onVisibility)
     document.removeEventListener('transitionend', onFrameTransitionEnd, true)
-    window.removeEventListener('resize', scheduleSync)
-    el.remove()
+    window.removeEventListener('resize', onWindowResize)
+  }
+}
+
+/* ── 5. O(1) Structural Style Anchors (Eliminates 109 expensive :has() CSS selectors; ZERO chat-flow observation!) ── */
+const ANCHOR_ATTRS = [
+  'data-fl-app-frame',
+  'data-fl-sidebar-col',
+  'data-fl-workspaces-wrap',
+  'data-fl-nav-item',
+  'data-fl-nav-active',
+  'data-fl-tabs-tail',
+  'data-fl-hero-mark-wrap',
+  'data-fl-hero-title',
+  'data-fl-hero-badge',
+  'data-fl-hero-brand-row',
+  'data-fl-hero-stage',
+  'data-fl-hero-tray',
+  'data-fl-hero-cradle',
+  'data-fl-cradle-hot',
+  'data-fl-dock-active',
+  'data-fl-dock-open',
+  'data-fl-dock-slot',
+  'data-fl-dock-pill',
+  'data-fl-turn-done',
+  'data-fl-settings-head',
+  'data-fl-settings-action',
+  'data-fl-settings-view',
+  'data-fl-settings-card',
+]
+
+export function installStyleAnchors(store) {
+  if (typeof document === 'undefined' || typeof window === 'undefined') {
+    return { dispose() {}, syncTurnProcess() {} }
+  }
+
+  const taggedByAttr = new Map()
+  for (const attr of ANCHOR_ATTRS) taggedByAttr.set(attr, new Set())
+
+  function setAnchor(el, attr) {
+    if (!el || !el.isConnected) return
+    const set = taggedByAttr.get(attr)
+    if (!el.hasAttribute(attr)) el.setAttribute(attr, '1')
+    set.add(el)
+  }
+
+  function syncAnchorSet(attr, desiredEls) {
+    const set = taggedByAttr.get(attr)
+    const desired = desiredEls instanceof Set ? desiredEls : new Set(desiredEls)
+    for (const prev of set) {
+      if (!desired.has(prev)) {
+        if (prev.isConnected) prev.removeAttribute(attr)
+        set.delete(prev)
+      }
+    }
+    for (const el of desired) {
+      if (el && el.isConnected) {
+        if (!el.hasAttribute(attr)) el.setAttribute(attr, '1')
+        set.add(el)
+      }
+    }
+  }
+
+  function clearAllAnchors() {
+    for (const [attr, set] of taggedByAttr) {
+      for (const el of set) {
+        if (el.isConnected) el.removeAttribute(attr)
+      }
+      set.clear()
+    }
+  }
+
+  let navEl = null
+  let navMo = null
+  let phaseEl = null
+  let phaseMo = null
+  let phaseParentEl = null
+  let phaseParentMo = null
+  let heroMo = null
+  let headerEl = null
+  let headerMo = null
+  let dockEl = null
+  let dockMo = null
+  let settingsEl = null
+  let settingsMo = null
+  let bodyMo = null
+  let bootMo = null
+  let hotCardEl = null
+  let hotStageEl = null
+  let syncRaf = 0
+
+  function detachCardHover() {
+    if (hotCardEl) {
+      hotCardEl.removeEventListener('pointerenter', onCardEnter)
+      hotCardEl.removeEventListener('pointerleave', onCardLeave)
+      hotCardEl = null
+    }
+    if (hotStageEl) {
+      if (hotStageEl.isConnected) hotStageEl.removeAttribute('data-fl-cradle-hot')
+      taggedByAttr.get('data-fl-cradle-hot').delete(hotStageEl)
+      hotStageEl = null
+    }
+  }
+
+  function onCardEnter() {
+    if (hotStageEl && hotStageEl.isConnected) setAnchor(hotStageEl, 'data-fl-cradle-hot')
+  }
+  function onCardLeave() {
+    if (hotStageEl && hotStageEl.isConnected) {
+      hotStageEl.removeAttribute('data-fl-cradle-hot')
+      taggedByAttr.get('data-fl-cradle-hot').delete(hotStageEl)
+    }
+  }
+
+  function syncShellAndSidebar() {
+    // 1. App frame, sidebar wrapper column & workspaces divider wrap
+    const appFrame = document.querySelector('[data-slot="root"] > div')
+    syncAnchorSet('data-fl-app-frame', appFrame ? [appFrame] : [])
+
+    const sb = document.querySelector('[data-slot="sidebar"]')
+    const sbCol = sb?.parentElement
+    syncAnchorSet('data-fl-sidebar-col', sbCol ? [sbCol] : [])
+
+    const ws = document.querySelector('[data-sidebar-scrollport] > div > [data-slot="sidebar.workspaces"]')
+    syncAnchorSet('data-fl-workspaces-wrap', ws?.parentElement ? [ws.parentElement] : [])
+
+    // 2. Sidebar nav items (6-8 rows)
+    const nextNav = document.querySelector('[data-slot="sidebar"] nav')
+    if (nextNav !== navEl) {
+      if (navMo) { navMo.disconnect(); navMo = null }
+      navEl = nextNav
+      if (navEl) {
+        navMo = new MutationObserver(syncSidebarNav)
+        navMo.observe(navEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-current'] })
+      }
+    }
+    syncSidebarNav()
+  }
+
+  function syncSidebarNav() {
+    if (!store.getSettings().enabled) return
+    if (!navEl || !navEl.isConnected) {
+      syncAnchorSet('data-fl-nav-item', [])
+      syncAnchorSet('data-fl-nav-active', [])
+      return
+    }
+    const items = []
+    const actives = []
+    for (let i = 0; i < navEl.children.length; i++) {
+      const child = navEl.children[i]
+      if (child.querySelector('button')) {
+        items.push(child)
+        if (child.querySelector('button[aria-current="page"]')) actives.push(child)
+      }
+    }
+    syncAnchorSet('data-fl-nav-item', items)
+    syncAnchorSet('data-fl-nav-active', actives)
+  }
+
+  function syncTabsTail() {
+    const tabs = document.querySelector('[data-conversation-tabs]')
+    const tail = tabs?.parentElement?.lastElementChild
+    syncAnchorSet('data-fl-tabs-tail', tail ? [tail] : [])
+  }
+
+  function syncHeroStage() {
+    const hero = document.querySelector('[data-phase="hero"]')
+    if (!hero) {
+      detachCardHover()
+      syncAnchorSet('data-fl-hero-mark-wrap', [])
+      syncAnchorSet('data-fl-hero-title', [])
+      syncAnchorSet('data-fl-hero-badge', [])
+      syncAnchorSet('data-fl-hero-brand-row', [])
+      syncAnchorSet('data-fl-hero-stage', [])
+      syncAnchorSet('data-fl-hero-tray', [])
+      syncAnchorSet('data-fl-hero-cradle', [])
+      return
+    }
+
+    // Hero brand mark wrapper span whose next sibling holds the headline & badge spans
+    const markSlot = hero.querySelector('[data-slot="conversation.hero.brand.mark"]')
+    let markWrap = null
+    let cur = markSlot
+    while (cur && cur !== hero) {
+      if (cur.tagName === 'SPAN' && cur.nextElementSibling && cur.nextElementSibling.tagName === 'SPAN') {
+        markWrap = cur
+        break
+      }
+      cur = cur.parentElement
+    }
+    syncAnchorSet('data-fl-hero-mark-wrap', markWrap ? [markWrap] : [])
+    const textWrap = markWrap?.nextElementSibling
+    const heroTitle = textWrap?.children?.[0] && textWrap.children[0].tagName === 'SPAN' ? textWrap.children[0] : null
+    const heroBadge = textWrap?.children?.[1] && textWrap.children[1].tagName === 'SPAN' ? textWrap.children[1] : null
+    syncAnchorSet('data-fl-hero-title', heroTitle ? [heroTitle] : [])
+    syncAnchorSet('data-fl-hero-badge', heroBadge ? [heroBadge] : [])
+
+    const seat = hero.querySelector('[data-composer-seat]')
+    const card = seat?.querySelector('[data-composer-card]')
+    const cradle = card?.parentElement && card.parentElement.tagName === 'DIV' ? card.parentElement : null
+    syncAnchorSet('data-fl-hero-cradle', cradle ? [cradle] : [])
+
+    const preset = seat?.querySelector('[data-slot="conversation.hero.agentPreset"]')
+    let tray = null
+    cur = preset?.parentElement
+    while (cur && cur !== seat) {
+      if (cur.tagName === 'DIV') {
+        let hasDirectMenuBtn = false
+        for (let i = 0; i < cur.children.length; i++) {
+          const ch = cur.children[i]
+          if (ch.tagName === 'BUTTON' && ch.getAttribute('aria-haspopup') === 'menu') {
+            hasDirectMenuBtn = true
+            break
+          }
+        }
+        if (hasDirectMenuBtn) {
+          tray = cur
+          break
+        }
+      }
+      cur = cur.parentElement
+    }
+    syncAnchorSet('data-fl-hero-tray', tray ? [tray] : [])
+
+    let stage = null
+    if (tray && cradle && tray.parentElement && tray.parentElement.contains(card)) {
+      stage = tray.parentElement
+    }
+    syncAnchorSet('data-fl-hero-stage', stage ? [stage] : [])
+
+    let brandRow = null
+    if (stage && markSlot) {
+      for (let i = 0; i < stage.children.length; i++) {
+        const ch = stage.children[i]
+        if (ch.tagName === 'DIV' && ch.contains(markSlot)) {
+          brandRow = ch
+          break
+        }
+      }
+    }
+    syncAnchorSet('data-fl-hero-brand-row', brandRow ? [brandRow] : [])
+
+    if (card !== hotCardEl || stage !== hotStageEl) {
+      detachCardHover()
+      if (card && stage) {
+        hotCardEl = card
+        hotStageEl = stage
+        hotCardEl.addEventListener('pointerenter', onCardEnter, { passive: true })
+        hotCardEl.addEventListener('pointerleave', onCardLeave, { passive: true })
+      }
+    }
+  }
+
+  function syncDock() {
+    if (!store.getSettings().enabled) return
+    const nextDock = document.querySelector('[data-phase="active"] [data-composer-dock]')
+    if (nextDock !== dockEl) {
+      if (dockMo) { dockMo.disconnect(); dockMo = null }
+      dockEl = nextDock
+      if (dockEl) {
+        dockMo = new MutationObserver(syncDockInner)
+        dockMo.observe(dockEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-expanded'] })
+      }
+    }
+    syncDockInner()
+  }
+
+  function syncDockInner() {
+    if (!store.getSettings().enabled) return
+    if (!dockEl || !dockEl.isConnected) {
+      syncAnchorSet('data-fl-dock-active', [])
+      syncAnchorSet('data-fl-dock-open', [])
+      syncAnchorSet('data-fl-dock-slot', [])
+      syncAnchorSet('data-fl-dock-pill', [])
+      return
+    }
+    const hasContent = Boolean(dockEl.querySelector('[data-composer-stat], button'))
+    syncAnchorSet('data-fl-dock-active', hasContent ? [dockEl] : [])
+    const hasExpanded = Boolean(dockEl.querySelector('[aria-expanded="true"]'))
+    syncAnchorSet('data-fl-dock-open', hasExpanded ? [dockEl] : [])
+
+    const slots = []
+    for (let i = 0; i < dockEl.children.length; i++) {
+      const ch = dockEl.children[i]
+      if (ch.tagName === 'SPAN' && !ch.hasAttribute('data-composer-stat') && ch.querySelector('button')) {
+        slots.push(ch)
+      }
+    }
+    syncAnchorSet('data-fl-dock-slot', slots)
+
+    const pills = []
+    const statSpans = dockEl.querySelectorAll('[data-composer-stat] span')
+    for (let i = 0; i < statSpans.length; i++) {
+      const sp = statSpans[i]
+      for (let j = 0; j < sp.children.length; j++) {
+        if (sp.children[j].tagName.toLowerCase() === 'svg') {
+          pills.push(sp)
+          break
+        }
+      }
+    }
+    syncAnchorSet('data-fl-dock-pill', pills)
+  }
+
+  function syncTurnProcess() {
+    if (!store.getSettings().enabled) return
+    const active = document.querySelector('[data-phase="active"]')
+    if (!active) {
+      syncAnchorSet('data-fl-turn-done', [])
+      return
+    }
+    const btns = active.querySelectorAll('button[data-turn-process]')
+    const rows = []
+    for (let i = 0; i < btns.length; i++) {
+      const row = btns[i].closest('[data-chat-flow-kind="turn-process"]')
+      if (row) rows.push(row)
+    }
+    syncAnchorSet('data-fl-turn-done', rows)
+  }
+
+  function syncSettingsModal() {
+    if (!store.getSettings().enabled) return
+    const nextModal = document.querySelector('[data-shortcut-modal="settings"]')
+    if (nextModal !== settingsEl) {
+      if (settingsMo) { settingsMo.disconnect(); settingsMo = null }
+      settingsEl = nextModal
+      if (settingsEl) {
+        settingsMo = new MutationObserver(syncSettingsInner)
+        settingsMo.observe(settingsEl, { childList: true, subtree: true })
+      }
+    }
+    syncSettingsInner()
+  }
+
+  function syncSettingsInner() {
+    if (!store.getSettings().enabled) return
+    if (!settingsEl || !settingsEl.isConnected) {
+      syncAnchorSet('data-fl-settings-head', [])
+      syncAnchorSet('data-fl-settings-action', [])
+      syncAnchorSet('data-fl-settings-view', [])
+      syncAnchorSet('data-fl-settings-card', [])
+      return
+    }
+    const heads = []
+    const actions = []
+    const views = []
+    for (let i = 0; i < settingsEl.children.length; i++) {
+      const ch = settingsEl.children[i]
+      if (ch.tagName !== 'DIV') continue
+      if (ch.querySelector('[data-slot="settings.header"]')) heads.push(ch)
+      if (ch.querySelector('[data-slot="settings.action"]')) actions.push(ch)
+      if (ch.querySelector('[data-slot-factory="settings.section.view"]')) views.push(ch)
+    }
+    syncAnchorSet('data-fl-settings-head', heads)
+    syncAnchorSet('data-fl-settings-action', actions)
+    syncAnchorSet('data-fl-settings-view', views)
+
+    const cards = []
+    const groups = settingsEl.querySelectorAll('[data-slot-factory="settings.section.view"] section > div > [data-slot="settings.general.group"]')
+    for (let i = 0; i < groups.length; i++) {
+      if (groups[i].parentElement) cards.push(groups[i].parentElement)
+    }
+    syncAnchorSet('data-fl-settings-card', cards)
+  }
+
+  function bindPhaseObserver() {
+    const nextPhase = document.querySelector('[data-phase="hero"], [data-phase="active"]')
+    const nextParent = nextPhase?.parentElement || null
+    if (nextParent && nextParent !== phaseParentEl) {
+      if (phaseParentMo) { phaseParentMo.disconnect(); phaseParentMo = null }
+      phaseParentEl = nextParent
+      // Watch ONLY direct children (subtree: false -> 0 cost during scroll/stream!) so React session/workspace remounts of [data-phase] re-tag instantaneously!
+      phaseParentMo = new MutationObserver(() => {
+        scheduleSync()
+        window.setTimeout(scheduleSync, 120)
+      })
+      phaseParentMo.observe(phaseParentEl, { childList: true, subtree: false })
+    }
+    if (nextPhase !== phaseEl) {
+      if (phaseMo) { phaseMo.disconnect(); phaseMo = null }
+      if (heroMo) { heroMo.disconnect(); heroMo = null }
+      phaseEl = nextPhase
+      if (phaseEl) {
+        phaseMo = new MutationObserver(() => {
+          scheduleSync()
+          window.setTimeout(scheduleSync, 180)
+        })
+        phaseMo.observe(phaseEl, { attributes: true, attributeFilter: ['data-phase'], childList: true, subtree: false })
+      }
+    }
+    // While on Hero (small static welcome DOM, zero chat stream), watch subtree so workspace/mode remounts stay 100% tagged.
+    // The instant phase leaves Hero -> disconnect heroMo completely (ZERO observation during Active Chat scroll/stream!).
+    const isHero = Boolean(phaseEl && phaseEl.getAttribute('data-phase') === 'hero')
+    if (isHero && !heroMo && phaseEl) {
+      heroMo = new MutationObserver(scheduleSync)
+      heroMo.observe(phaseEl, { childList: true, subtree: true })
+    } else if (!isHero && heroMo) {
+      heroMo.disconnect()
+      heroMo = null
+    }
+
+    // Watch tiny conversation header slot (never mutates on scroll/stream) so [data-fl-tabs-tail] stays synced across sessions
+    const nextHeader = phaseEl?.querySelector(':scope > [data-slot="conversation.header"]') || null
+    if (nextHeader !== headerEl) {
+      if (headerMo) { headerMo.disconnect(); headerMo = null }
+      headerEl = nextHeader
+      if (headerEl) {
+        headerMo = new MutationObserver(syncTabsTail)
+        headerMo.observe(headerEl, { childList: true, subtree: true })
+      }
+    }
+  }
+
+  function syncAllNow() {
+    syncRaf = 0
+    if (!store.getSettings().enabled) {
+      teardownActive()
+      return
+    }
+    bindPhaseObserver()
+    syncShellAndSidebar()
+    syncTabsTail()
+    syncHeroStage()
+    syncDock()
+    syncTurnProcess()
+    syncSettingsModal()
+
+    const hasCore = Boolean(document.querySelector('[data-slot="sidebar"] nav') && phaseEl && document.querySelector('[data-composer-card]'))
+    if (hasCore && bootMo) {
+      bootMo.disconnect()
+      bootMo = null
+    } else if (!hasCore && !bootMo) {
+      const rootNode = document.getElementById('root') || document.body
+      bootMo = new MutationObserver(scheduleSync)
+      bootMo.observe(rootNode, { childList: true, subtree: true })
+    }
+  }
+
+  function scheduleSync() {
+    if (syncRaf || !store.getSettings().enabled) return
+    syncRaf = window.requestAnimationFrame(syncAllNow)
+  }
+
+  function teardownActive() {
+    if (syncRaf) { window.cancelAnimationFrame(syncRaf); syncRaf = 0 }
+    detachCardHover()
+    if (navMo) { navMo.disconnect(); navMo = null }
+    if (phaseMo) { phaseMo.disconnect(); phaseMo = null }
+    if (phaseParentMo) { phaseParentMo.disconnect(); phaseParentMo = null }
+    if (heroMo) { heroMo.disconnect(); heroMo = null }
+    if (headerMo) { headerMo.disconnect(); headerMo = null }
+    if (dockMo) { dockMo.disconnect(); dockMo = null }
+    if (settingsMo) { settingsMo.disconnect(); settingsMo = null }
+    if (bodyMo) { bodyMo.disconnect(); bodyMo = null }
+    if (bootMo) { bootMo.disconnect(); bootMo = null }
+    navEl = null
+    phaseEl = null
+    phaseParentEl = null
+    headerEl = null
+    dockEl = null
+    settingsEl = null
+    clearAllAnchors()
+  }
+
+  function onSidebarClick(ev) {
+    if (!store.getSettings().enabled) return
+    if (ev.target instanceof Element && ev.target.closest('[data-slot="sidebar"]')) {
+      window.setTimeout(scheduleSync, 220)
+    }
+  }
+
+  function startActive() {
+    if (!bodyMo) {
+      bodyMo = new MutationObserver(syncSettingsModal)
+      bodyMo.observe(document.body, { childList: true, subtree: false })
+    }
+    document.addEventListener('click', onSidebarClick, { passive: true, capture: true })
+    scheduleSync()
+  }
+
+  const unsubStore = store.subscribe((cfg) => {
+    if (!cfg.enabled) {
+      document.removeEventListener('click', onSidebarClick, true)
+      teardownActive()
+    } else {
+      startActive()
+    }
+  })
+
+  if (store.getSettings().enabled) {
+    startActive()
+  }
+
+  return {
+    syncTurnProcess,
+    dispose() {
+      unsubStore()
+      document.removeEventListener('click', onSidebarClick, true)
+      teardownActive()
+    },
   }
 }
