@@ -608,7 +608,7 @@ ${R}[data-flandre-chat-pixel="1"] .fl-wallpaper-chat {
   transform: translate3d(0, 0, 0) scale(calc(var(--fl-wallpaper-scale, 1) * var(--fl-layer-scale, 1)));
   backface-visibility: hidden;
   transition:
-    opacity 0.38s ease,
+    opacity 0.16s ease,
     transform 0.82s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -2197,7 +2197,7 @@ ${R} [data-phase="active"] [data-composer-seat] [data-composer-card] [data-compo
   min-height: 28px !important;
 }
 
-${R} [data-phase="active"] [data-composer-seat] [data-composer-card] > div:last-child {
+${R} [data-phase="active"] [data-composer-seat] [data-composer-card] > div:last-of-type {
   padding: 2px 6px 4px !important;
 }
 
@@ -2510,12 +2510,15 @@ ${R} [data-rightbar-col] [data-dockkit-float] {
   backdrop-filter: blur(18px);
 }
 
-/* ── 12. Pixel Flandre Composer Companion ── */
+/* ── 12. Pixel Flandre Composer Companion (DOM-welded to active composer/tray via position: absolute) ── */
 .fl-companion {
-  position: fixed;
-  top: 0;
+  position: absolute;
+  top: -33px;
   left: 0;
-  z-index: 14;
+  z-index: 6;
+  display: block;
+  width: 38px;
+  height: 38px;
   pointer-events: none;
   cursor: pointer;
   user-select: none;
@@ -2524,12 +2527,17 @@ ${R} [data-rightbar-col] [data-dockkit-float] {
   transition: opacity 0.2s ease;
 }
 
+[data-fl-hero-tray="1"] > .fl-companion {
+  top: -34px;
+}
+
 .fl-companion[data-visible="1"] {
   opacity: 1;
   pointer-events: auto;
 }
 
 .fl-companion-sprite {
+  display: block;
   width: 38px;
   height: 38px;
   background-repeat: no-repeat;

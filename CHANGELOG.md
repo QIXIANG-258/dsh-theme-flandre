@@ -2,6 +2,21 @@
 
 All notable changes to `dsh-theme-flandre` are documented in this file.
 
+## [0.4.2] - 2026-12-28
+
+### Fixed
+- **DOM-Welded Pixel Flandre Composer Companion (`dy = 0px`)**: Re-architected `.fl-companion` from a `document.body`-mounted `position: fixed` element (which could detach or drift during multiline input growth, bottom stats capsule toggles, sidebar collapse/resize, or Hero ↔ Active session switches) into a `<span>` element physically welded inside the active composer card / Hero AGY tray (`position: absolute; top: -33px; left: 0`, `-34px` on `1px`-bordered Hero tray). Preserves 0 Hz GPU-compositor WAAPI patrol, Zen View zero-interception (`pointer-events: none`), strict zero-residual disable, and exact bottom toolbar padding (`> div:last-of-type`). Verified across 10 live transitions at exact `0px` vertical drift.
+
+### Performance
+- **5× Faster Live Hero MP4 Loading & Instant Day/Night Switching**:
+  - Upgraded host `/flandre-media/*.mp4` route ([lib/index.js](./lib/index.js)) with a lazy `mtimeMs + size`-validated in-memory `Buffer` cache (eliminating per-request 64KB stream-pull overhead; cold serve `1,520.5 ms → 66.4 ms`, **22.9× faster**) and `Cache-Control: public, max-age=604800, immutable` for `?v=`-versioned URLs while keeping full HTTP 200/206/304/416/404/405 protocol compliance.
+  - Reused the `<video>` element across cover switches (no `key={props.src}` teardown stall) with immediate `pause() + removeAttribute('src') + load()` hardware-decoder release on unmount, early `onLoadedData` reveal (`0.16s` dissolve), and idle `200 OK` HTTP cache pre-warming of the active cover, paired Day/Night twin MP4, and paired 2K static WebP — cutting first Dark → Light network time from `1,482 ms` to **`2.6 ms`** (`fromDisk: true`) and total visible startup from `~2.1 s` to **`~0.4 s`**.
+
+### Docs
+- Added the 2×2 showcase gallery of all 4 paired Day/Night 2K Hero character cover artworks directly in `README.md`.
+
+---
+
 ## [0.4.1] - 2026-12-28
 
 ### Added

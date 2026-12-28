@@ -14,7 +14,7 @@
 [![Scroll Performance](https://img.shields.io/badge/Scroll-226--235%20FPS%20%7C%200%20LT-52B788?labelColor=1B1316)](#5-性能加固架构零空闲开销--零滚动长任务)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6FA9D8?labelColor=1B1316)](./LICENSE)
 
-[快速安装](#快速安装与接入) · [视觉特性](#核心特性) · [性能实测](#5-性能加固架构零空闲开销--零滚动长任务) · [更新日志](./CHANGELOG.md)
+[快速安装](#快速安装与接入) · [立绘画廊](#四套首页封面立绘明暗双生联动) · [视觉特性](#核心特性) · [性能实测](#5-性能加固架构零空闲开销--零滚动长任务) · [更新日志](./CHANGELOG.md)
 
 </div>
 
@@ -27,6 +27,20 @@
 | 暗色对话态 · 动态血月雾湖 × 绯红羊皮纸 × B+C 统计胶囊 | 浅色对话态 · 玫瑰窗大殿 × 90% 暖金羊皮纸 × Shiki 七彩高亮 |
 | :---: | :---: |
 | ![暗色对话态](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/chat-dark.jpg) | ![浅色对话态](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/chat-light.jpg) |
+
+---
+
+## 四套首页封面立绘（明暗双生联动）
+
+四套封面均内置 **1080p 柔光 RIFE 30fps 无缝循环动态版 + 2K 原画静态版**（卡片内一键切换），并与专属实时 Canvas 氛围层联动；切明暗主题自动切换同机位双生景致：
+
+| 暗色默认 · 夜色甜点书屋（雨夜打伞 + `midnight-rain` 雨丝涟漪） | 浅色默认 · 午后甜点书屋（暖阳街景 + 秋日枫叶飘落） |
+| :---: | :---: |
+| ![夜色甜点书屋](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/lib/assets/hero-dark-patisserie.webp) | ![午后甜点书屋](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/lib/assets/hero-light-patisserie.webp) |
+
+| 暗色圣殿 · CRYMACHINA 蓝夜圣殿（绯夜玫瑰 + 棱镜浮尘） | 浅色回廊 · 晨光回廊（白玫瑰露台 + 柔和体积晨光） |
+| :---: | :---: |
+| ![CRYMACHINA 蓝夜圣殿](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/lib/assets/hero-dark-crymachina.webp) | ![晨光回廊](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/lib/assets/hero-light-colonnade.webp) |
 
 ---
 
@@ -74,7 +88,8 @@
 经真实 GPU 合成 Chrome CDP（`1440×900` / `1920×1080` 240Hz，40 条工具调用 + 20 段思考链 + 12 段代码 + 3 张表格长对话 + Mock SSE 流式压测）多轮分析与 `v0.4.1` 深度重构：
 - **`:has()` 选择器骤降 `96.5%`（`113 → 4`）**：通过零聊天流子树监听的 O(1) 结构锚点标记器 `installStyleAnchors` 替代高开销跨树 `:has()`，并将 16 条权限图标规则合并为 4 条 CSS 变量规则；
 - **非裁切 AGY 左圆角画布**：将 `14px 0 0 14px` 圆角裁切从滚动视口 `[data-conversation-content]` 下沉至独立壁纸层与 `pointer-events: none` 边框环，彻底消除滚动 `HitTest` / `Paint` 非矩形裁切长任务，同时保留 `will-change: scroll-position` 合成通道；
-- **0 Hz 纯合成器 WAAPI 伴宠巡逻**：流式输出期间由 Web Animations API 在 GPU 合成器线程驱动巡逻轨迹（`0` 次 JS `rAF` 改样式、`0` 次强制回流），静止与后台自动零开销休眠；
+- **0 Hz 纯合成器 WAAPI 伴宠巡逻与原生 DOM 焊死**：像素芙兰直接以 `position: absolute; top: -33px` 锚定于当前输入框/首页托盘内部（多行输入增高、统计胶囊显隐、侧栏收起与跨会话切换全程 `dy = 0px` 零脱锚），流式输出期间由 Web Animations API 在 GPU 合成器线程驱动巡逻轨迹（`0` 次 JS `rAF` 改样式、`0` 次强制回流），静止与后台自动零开销休眠；
+- **5× 首页动态视频秒开加速（`v0.4.2`）**：后端 `/flandre-media/*.mp4` 路由采用按 `mtimeMs` 校验的懒加载内存 `Buffer` 切片响应与 `?v=` 强缓存（`immutable`），配合前端复用 `<video>`、首帧 `loadeddata` 立即显影与空闲 `200 OK` 预热当前及对偶昼夜封面，首次暗→浅视频网络耗时从 `1,482 ms` 降至 **`2.6 ms`**（`fromDisk: true`），完整起播耗时压缩 **5.2×**；
 - **停用零残留保证**：一键暂停主题时彻底卸载主题 `<style>`、移除全部浮层/动效 DOM 与 `data-fl-*` 锚点并关闭全部轮询，静止与流式期间均保持 `0` 属性与样式泄漏。
 
 | 实测指标（独立终验 · 真实 GPU Chrome CDP · 40 工具调用长对话 / 干净配对流式压测） | 停用基线 | `v0.4.0` 压测 | `v0.4.1` 终验 | 对比结论 |
@@ -84,6 +99,7 @@
 | 流式输出 `RecalcStyle` 倍率（相对停用基线） | 1.00× | 2.75× | **1.27×**（204.1 vs 209.8 FPS） | **开销削减 53.8%，Script -14.6%** |
 | 活跃 CSS `:has()` 规则数 | 0 | 113 | **4** | **-96.5%** |
 | 停用主题后静态 & 流式残留 / 纯享伴宠穿透 | 0 | 有残留 / 拦截点击 | **全部为 0** | **严格零残留 & 零误触** |
+| 首页暗→浅动态视频切换起播（`v0.4.2` 内存缓冲 + 空闲预热） | — | ~2,117 ms（网络 1,482 ms） | **~405 ms（缓存 2.6 ms）** | **起播提速 5.2×** |
 
 ---
 
@@ -105,7 +121,7 @@
 无需手动编辑配置，DSH 会自动下载插件并写入 `dsh.profile.bundles`：
 
 ```bash
-# Web 端一键安装（或更新至最新 v0.4.1）
+# Web 端一键安装（或更新至最新 v0.4.2）
 dsh plugin --profile web add dsh-theme-flandre
 
 # Desktop 端一键安装（请先完全退出桌面端再执行）

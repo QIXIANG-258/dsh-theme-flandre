@@ -1,5 +1,5 @@
 /**
- * dsh-theme-flandre — React UI components (v0.4.1, zero JSX compiler required).
+ * dsh-theme-flandre — React UI components (v0.4.2, zero JSX compiler required).
  *
  * 1. FlandreHeroFrame (`conversation.hero.frame` HOC slot):
  *    - Centered winged frosted Flandre quote pill on Hero
@@ -328,7 +328,25 @@ export function createUiComponents(React, store, assets, themeApi) {
     return h(React.Fragment, null, props.children)
   }
 
-  /* ── Hardware-decoded H.264 MP4 Live Wallpaper Layer (zero banding, auto-pauses when hidden or reduced-motion) ── */
+  /* ── Hardware-decoded H.264 MP4 Live Wallpaper Layer (reuses <video>, instant loadeddata reveal, idle HTTP-cache warm) ── */
+  const warmedMediaUrls = new Set()
+
+  function warmMediaUrl(url) {
+    if (!url || warmedMediaUrls.has(url) || typeof fetch !== 'function') return
+    warmedMediaUrls.add(url)
+    fetch(url, { credentials: 'same-origin' })
+      .then((res) => (res.ok ? res.arrayBuffer() : null))
+      .catch(() => { warmedMediaUrls.delete(url) })
+  }
+
+  function warmImageUrl(url) {
+    if (!url || warmedMediaUrls.has(url) || typeof Image === 'undefined') return
+    warmedMediaUrls.add(url)
+    const img = new Image()
+    img.decoding = 'async'
+    img.src = url
+  }
+
   function FlandreHeroVideo(props) {
     const videoRef = React.useRef(null)
     const [readySrc, setReadySrc] = React.useState('')
@@ -351,11 +369,15 @@ export function createUiComponents(React, store, assets, themeApi) {
 
     React.useEffect(() => {
       const v = videoRef.current
-      if (!v || reducedMotion) return undefined
+      if (!v || reducedMotion || !props.src) return undefined
+      const markReady = () => {
+        if (v.readyState >= 2) setReadySrc(props.src)
+      }
       const syncPlay = () => {
         if (typeof document !== 'undefined' && document.hidden) {
           try { v.pause() } catch {}
         } else {
+          markReady()
           const p = v.play()
           if (p && typeof p.catch === 'function') p.catch(() => {})
         }
@@ -369,11 +391,48 @@ export function createUiComponents(React, store, assets, themeApi) {
       }
     }, [props.src, reducedMotion])
 
+    // Release hardware decoder & HTTP byte-range socket immediately on full unmount (Active Chat / 2K static / disable)
+    React.useEffect(() => () => {
+      const v = videoRef.current
+      if (!v) return
+      try {
+        v.pause()
+        v.removeAttribute('src')
+        v.load()
+      } catch {}
+    }, [])
+
+    // Pre-warm current MP4 (as full HTTP 200 so Chromium caches it for 6ms fromDisk 206 playback on return/reload!)
+    // plus paired Day/Night twin MP4 & 2K static WebP on idle so Dark <-> Light switching is instant.
+    React.useEffect(() => {
+      if (!ready || reducedMotion || typeof window === 'undefined') return undefined
+      if (typeof document !== 'undefined' && document.hidden) return undefined
+      let idleId = 0
+      const runWarm = () => {
+        if (typeof document !== 'undefined' && document.hidden) return
+        if (props.src) warmMediaUrl(props.src)
+        if (props.preloadTwinSrc) warmMediaUrl(props.preloadTwinSrc)
+        if (props.preloadTwinPoster) warmImageUrl(props.preloadTwinPoster)
+      }
+      const timer = window.setTimeout(() => {
+        if (typeof window.requestIdleCallback === 'function') {
+          idleId = window.requestIdleCallback(runWarm, { timeout: 2000 })
+        } else {
+          runWarm()
+        }
+      }, 650)
+      return () => {
+        window.clearTimeout(timer)
+        if (idleId && typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idleId)
+      }
+    }, [ready, reducedMotion, props.src, props.preloadTwinSrc, props.preloadTwinPoster])
+
     if (reducedMotion || !props.src) return null
 
+    // Reuse the single <video> element across cover switches (no key={props.src}) so switching src aborts
+    // the previous byte-range socket immediately instead of stalling Chromium's connection pool for ~1.5s!
     return h('video', {
       ref: videoRef,
-      key: props.src,
       className: 'fl-wallpaper-video',
       'data-ready': ready ? '1' : '0',
       style: props.objectPosition ? { objectPosition: props.objectPosition } : undefined,
@@ -385,6 +444,14 @@ export function createUiComponents(React, store, assets, themeApi) {
       preload: 'auto',
       disablePictureInPicture: true,
       disableRemotePlayback: true,
+      onLoadedData: () => {
+        setReadySrc(props.src)
+        const v = videoRef.current
+        if (v && v.paused && !(typeof document !== 'undefined' && document.hidden)) {
+          const p = v.play()
+          if (p && typeof p.catch === 'function') p.catch(() => {})
+        }
+      },
       onPlaying: () => { setReadySrc(props.src) },
       onCanPlay: () => {
         const v = videoRef.current
@@ -494,6 +561,13 @@ export function createUiComponents(React, store, assets, themeApi) {
     const showAtmosphere = Boolean(settings.wallpaperEnabled && isHero && settings.showHeroAtmosphere)
     const atmosphereScene = showAtmosphere ? resolveAtmosphereScene(isDark, heroPreset.id) : ''
 
+    const twinPreset = (isDark ? HERO_LIGHT_PRESETS : HERO_DARK_PRESETS)
+      .find((x) => x.id === (isDark ? heroPreset.pairLight : heroPreset.pairDark))
+    const twinVideoSrc = isHero && twinPreset?.videoFile && (isDark ? settings.heroLightAnimated : settings.heroDarkAnimated)
+      ? assets.mediaUrl(twinPreset.videoFile)
+      : ''
+    const twinPosterSrc = isHero && twinPreset?.file ? assets.assetUrl(twinPreset.file) : ''
+
     return h(
       React.Fragment,
       null,
@@ -510,6 +584,8 @@ export function createUiComponents(React, store, assets, themeApi) {
             showHeroVideo
               ? h(FlandreHeroVideo, {
                   src: assets.mediaUrl(heroPreset.videoFile),
+                  preloadTwinSrc: twinVideoSrc,
+                  preloadTwinPoster: twinPosterSrc,
                   objectPosition: isHero ? (heroPreset.pos || 'right center') : 'center center',
                 })
               : null,
@@ -802,7 +878,7 @@ export function createUiComponents(React, store, assets, themeApi) {
             h(
               'div',
               { className: 'fl-native-banner-title' },
-              isDark ? '绯夜地下室 · 暗色双态（v0.4.1）' : '绯红羊皮纸 · 浅色双态（v0.4.1）',
+              isDark ? '绯夜地下室 · 暗色双态（v0.4.2）' : '绯红羊皮纸 · 浅色双态（v0.4.2）',
             ),
             h(
               'div',

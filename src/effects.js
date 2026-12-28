@@ -413,13 +413,14 @@ function isModalOpenFast() {
 export function installComposerCompanion(store, isAiRunning) {
   if (typeof document === 'undefined' || typeof window === 'undefined') return () => {}
 
-  const el = document.createElement('div')
+  // Use <span> (not <div>) so welding inside [data-composer-card] / [data-fl-hero-tray] never disturbs any > div selectors
+  const el = document.createElement('span')
   el.className = 'fl-companion'
   el.setAttribute('data-state', 'idle')
   el.setAttribute('data-dir', 'right')
   el.setAttribute('data-visible', '0')
   el.title = '芙兰朵露 · 点击互动'
-  const sprite = document.createElement('div')
+  const sprite = document.createElement('span')
   sprite.className = 'fl-companion-sprite'
   el.appendChild(sprite)
 
@@ -428,9 +429,7 @@ export function installComposerCompanion(store, isAiRunning) {
   let state = 'idle'
   let dir = 'right'
   let visible = false
-  let mounted = false
   let lastX = -9999
-  let lastY = -9999
   let lastHero = null
   let idleTimer = 0
   let hopTimer = 0
@@ -440,17 +439,19 @@ export function installComposerCompanion(store, isAiRunning) {
   let patrolLegTo = 0
   let patrolLegStart = 0
   let patrolLegMs = 0
-  let patrolLastY = -9999
+  let patrolLastWidth = 0
   let settleTimer = 0
 
-  let cardEl = null
-  let seatEl = null
+  let anchorEl = null
   let phaseEl = null
-  let convEl = null
-  let cachedRect = null
-  let rectSyncTs = 0
+  let phaseParentEl = null
+  let convParentEl = null
+  let cachedWidth = 0
   let ro = null
   let phaseMo = null
+  let phaseParentMo = null
+  let heroMo = null
+  let convParentMo = null
   let bodyMo = null
   let bootMo = null
 
@@ -458,16 +459,6 @@ export function installComposerCompanion(store, isAiRunning) {
     if (next === visible) return
     visible = next
     el.setAttribute('data-visible', next ? '1' : '0')
-  }
-
-  function mountCompanion() {
-    if (mounted) return
-    document.body.appendChild(el)
-    mounted = true
-    if (!bodyMo) {
-      bodyMo = new MutationObserver(scheduleSync)
-      bodyMo.observe(document.body, { childList: true, subtree: false })
-    }
   }
 
   function unmountCompanion() {
@@ -478,18 +469,19 @@ export function installComposerCompanion(store, isAiRunning) {
     setVisible(false)
     setState('idle')
     lastX = -9999
-    lastY = -9999
-    cachedRect = null
+    cachedWidth = 0
     if (ro) { ro.disconnect(); ro = null }
     if (phaseMo) { phaseMo.disconnect(); phaseMo = null }
+    if (phaseParentMo) { phaseParentMo.disconnect(); phaseParentMo = null }
+    if (heroMo) { heroMo.disconnect(); heroMo = null }
+    if (convParentMo) { convParentMo.disconnect(); convParentMo = null }
     if (bodyMo) { bodyMo.disconnect(); bodyMo = null }
     if (bootMo) { bootMo.disconnect(); bootMo = null }
-    cardEl = null
-    seatEl = null
+    anchorEl = null
     phaseEl = null
-    convEl = null
+    phaseParentEl = null
+    convParentEl = null
     if (el.isConnected) el.remove()
-    mounted = false
   }
 
   function setState(nextState, nextDir) {
@@ -503,15 +495,13 @@ export function installComposerCompanion(store, isAiRunning) {
     }
   }
 
-  function applyTransformFromRect(rect) {
+  function applyTransformForWidth(width) {
     const padX = 24
-    const travel = Math.max(0, rect.width - padX * 2 - 38)
-    const x = Math.round(rect.left + padX + travel * posFraction)
-    const y = Math.round(rect.top - 33)
-    if (x !== lastX || y !== lastY) {
+    const travel = Math.max(0, width - padX * 2 - 38)
+    const x = Math.round(padX + travel * posFraction)
+    if (x !== lastX) {
       lastX = x
-      lastY = y
-      el.style.transform = `translate3d(${x}px, ${y}px, 0)`
+      el.style.transform = `translate3d(${x}px, 0, 0)`
     }
   }
 
@@ -522,53 +512,98 @@ export function installComposerCompanion(store, isAiRunning) {
     return document.querySelector('[data-phase="hero"]') !== null
   }
 
-  function bindObservers() {
-    const nextCard = document.querySelector('[data-composer-seat] [data-composer-card]')
+  function resolveAnchor(cfg) {
+    const card = document.querySelector('[data-composer-seat] [data-composer-card]')
       || document.querySelector('[data-composer-card]')
-    const nextSeat = nextCard?.closest('[data-composer-seat]') || document.querySelector('[data-composer-seat]')
-    const nextPhase = document.querySelector('[data-phase="hero"], [data-phase="active"]')
-    const nextConv = document.querySelector('[data-conversation-content][data-conversation-variant="main"]')
-
-    let changed = false
-    if (nextCard !== cardEl) {
-      cardEl = nextCard
-      changed = true
-    }
-    if (nextSeat !== seatEl) {
-      seatEl = nextSeat
-      changed = true
-    }
-    if (nextConv !== convEl) {
-      convEl = nextConv
-      changed = true
-    }
-    if (changed && typeof ResizeObserver !== 'undefined') {
-      if (ro) { ro.disconnect(); ro = null }
-      if (cardEl || seatEl || convEl) {
-        ro = new ResizeObserver(scheduleSync)
-        if (cardEl) ro.observe(cardEl)
-        if (seatEl && seatEl !== cardEl) ro.observe(seatEl)
-        if (convEl) ro.observe(convEl)
+    if (!card) return { anchor: null, hero: false }
+    const seat = card.closest('[data-composer-seat]') || document.querySelector('[data-composer-seat]')
+    const hero = isHeroNow()
+    let anchor = card
+    if (hero && cfg.heroShowcase && seat) {
+      const trayRow = seat.querySelector('[data-fl-hero-tray="1"]')
+        || seat.querySelector('[data-slot="conversation.hero.agentPreset"]')?.parentElement
+      if (trayRow && trayRow.querySelector('button[aria-haspopup="menu"]')) {
+        anchor = trayRow
       }
+    }
+    return { anchor, hero }
+  }
+
+  function bindObservers(nextAnchor) {
+    if (!bodyMo) {
+      bodyMo = new MutationObserver(scheduleSync)
+      bodyMo.observe(document.body, { childList: true, subtree: false })
+    }
+
+    const nextConv = document.querySelector('[data-conversation-content][data-conversation-variant="main"]')
+    const nextConvParent = nextConv?.parentElement || null
+    if (nextConvParent && nextConvParent !== convParentEl) {
+      if (convParentMo) { convParentMo.disconnect(); convParentMo = null }
+      convParentEl = nextConvParent
+      convParentMo = new MutationObserver(() => {
+        scheduleSync()
+        if (settleTimer) window.clearTimeout(settleTimer)
+        settleTimer = window.setTimeout(() => { settleTimer = 0; scheduleSync() }, 200)
+      })
+      convParentMo.observe(convParentEl, { childList: true, subtree: false })
+    }
+
+    const nextPhase = document.querySelector('[data-phase="hero"], [data-phase="active"]')
+    const nextPhaseParent = nextPhase?.parentElement || null
+    if (nextPhaseParent && nextPhaseParent !== phaseParentEl) {
+      if (phaseParentMo) { phaseParentMo.disconnect(); phaseParentMo = null }
+      phaseParentEl = nextPhaseParent
+      phaseParentMo = new MutationObserver(() => {
+        scheduleSync()
+        if (settleTimer) window.clearTimeout(settleTimer)
+        settleTimer = window.setTimeout(() => { settleTimer = 0; scheduleSync() }, 180)
+      })
+      phaseParentMo.observe(phaseParentEl, { childList: true, subtree: false })
     }
 
     if (nextPhase !== phaseEl) {
       if (phaseMo) { phaseMo.disconnect(); phaseMo = null }
+      if (heroMo) { heroMo.disconnect(); heroMo = null }
       phaseEl = nextPhase
       if (phaseEl) {
         phaseMo = new MutationObserver(() => {
           scheduleSync()
-          // Follow phase switch / sidebar animation settle smoothly for one brief beat
           if (settleTimer) window.clearTimeout(settleTimer)
-          settleTimer = window.setTimeout(() => { settleTimer = 0; scheduleSync() }, 240)
+          settleTimer = window.setTimeout(() => { settleTimer = 0; scheduleSync() }, 200)
         })
-        phaseMo.observe(phaseEl, { attributes: true, attributeFilter: ['data-phase'] })
+        phaseMo.observe(phaseEl, { attributes: true, attributeFilter: ['data-phase'], childList: true, subtree: false })
       }
     }
 
-    if (cardEl && phaseEl && bootMo) {
+    // While on static Hero welcome view, observe subtree so late-mounted trayRow is welded immediately;
+    // disconnect immediately in Active Chat so scrolling & streaming incur ZERO mutation overhead!
+    const onHero = Boolean(phaseEl && phaseEl.isConnected && phaseEl.getAttribute('data-phase') === 'hero')
+    if (onHero && !heroMo && phaseEl) {
+      heroMo = new MutationObserver(scheduleSync)
+      heroMo.observe(phaseEl, { childList: true, subtree: true })
+    } else if (!onHero && heroMo) {
+      heroMo.disconnect()
+      heroMo = null
+    }
+
+    if (nextAnchor !== anchorEl) {
+      if (patrolAnim) stopPatrol()
+      anchorEl = nextAnchor
+      lastX = -9999
+      if (ro) { ro.disconnect(); ro = null }
+      if (anchorEl && typeof ResizeObserver !== 'undefined') {
+        ro = new ResizeObserver(scheduleSync)
+        ro.observe(anchorEl)
+      }
+    }
+
+    if (anchorEl && phaseEl && bootMo) {
       bootMo.disconnect()
       bootMo = null
+    } else if ((!anchorEl || !anchorEl.isConnected || !phaseEl || !phaseEl.isConnected) && !bootMo) {
+      const rootNode = document.getElementById('root') || document.body
+      bootMo = new MutationObserver(scheduleSync)
+      bootMo.observe(rootNode, { childList: true, subtree: true })
     }
   }
 
@@ -579,42 +614,36 @@ export function installComposerCompanion(store, isAiRunning) {
       unmountCompanion()
       return
     }
-    mountCompanion()
-    if (!cardEl || !cardEl.isConnected || !seatEl || !seatEl.isConnected || !phaseEl || !phaseEl.isConnected) {
-      bindObservers()
-      if ((!cardEl || !phaseEl) && !bootMo) {
-        const rootNode = document.getElementById('root') || document.body
-        bootMo = new MutationObserver(() => {
-          bindObservers()
-          if (cardEl) scheduleSync()
-        })
-        bootMo.observe(rootNode, { childList: true, subtree: true })
-      }
+    const { anchor, hero } = resolveAnchor(cfg)
+    bindObservers(anchor)
+
+    if (!anchor || !anchor.isConnected) {
+      setVisible(false)
+      stopPatrol()
+      if (el.isConnected) el.remove()
+      return
     }
-    const zenHidden = document.documentElement.getAttribute('data-flandre-hero-zen') === '1' && isHeroNow()
+
+    // Physically weld companion inside active composer/tray container so vertical & horizontal alignment NEVER drifts!
+    if (el.parentElement !== anchor) {
+      if (patrolAnim) stopPatrol()
+      anchor.appendChild(el)
+      lastX = -9999
+    }
+
+    const zenHidden = document.documentElement.getAttribute('data-flandre-hero-zen') === '1' && hero
     if (document.hidden || zenHidden || isModalOpenFast()) {
       setVisible(false)
       stopPatrol()
       return
     }
-    if (!cardEl || !cardEl.isConnected) {
+
+    const width = anchor.clientWidth || Math.round(anchor.getBoundingClientRect().width)
+    if (width < 160) {
       setVisible(false)
       return
     }
-    const hero = isHeroNow()
-    let anchorEl = cardEl
-    if (hero && cfg.heroShowcase && seatEl && seatEl.isConnected) {
-      const trayRow = seatEl.querySelector('[data-fl-hero-tray="1"]')
-        || seatEl.querySelector('div:has(> button[aria-haspopup="menu"]):has([data-slot="conversation.hero.agentPreset"])')
-      if (trayRow) anchorEl = trayRow
-    }
-    const rect = anchorEl.getBoundingClientRect()
-    if (rect.width < 160 || rect.height < 24 || rect.top < 36 || rect.top > window.innerHeight - 20) {
-      setVisible(false)
-      return
-    }
-    cachedRect = rect
-    rectSyncTs = typeof performance !== 'undefined' ? performance.now() : 0
+    cachedWidth = width
 
     const minPos = hero ? 0.50 : 0.05
     const maxPos = hero ? 0.94 : 0.92
@@ -623,14 +652,13 @@ export function installComposerCompanion(store, isAiRunning) {
       posFraction = Math.max(minPos, Math.min(maxPos, hero ? 0.88 : posFraction))
     }
 
-    const nextY = Math.round(rect.top - 33)
     if (patrolAnim) {
-      if (nextY !== patrolLastY) {
+      if (Math.abs(width - patrolLastWidth) >= 2) {
         posFraction = currentPatrolPos()
         startPatrolLeg()
       }
     } else {
-      applyTransformFromRect(rect)
+      applyTransformForWidth(width)
     }
     setVisible(true)
     updatePatrolLoop()
@@ -658,9 +686,9 @@ export function installComposerCompanion(store, isAiRunning) {
       patrolLegMs = 0
       anim.onfinish = null
       try { anim.cancel() } catch {}
-      if (cachedRect) {
+      if (cachedWidth >= 160) {
         lastX = -9999
-        applyTransformFromRect(cachedRect)
+        applyTransformForWidth(cachedWidth)
       }
     }
     if (!idleTimer && state === 'run') {
@@ -670,7 +698,7 @@ export function installComposerCompanion(store, isAiRunning) {
 
   function startPatrolLeg() {
     const cfg = store.getSettings()
-    if (!cfg.enabled || !cfg.showCompanion || document.hidden || prefersReducedMotion() || !isAiRunning() || !visible || !cachedRect) {
+    if (!cfg.enabled || !cfg.showCompanion || document.hidden || prefersReducedMotion() || !isAiRunning() || !visible || cachedWidth < 160 || !el.isConnected) {
       stopPatrol()
       return
     }
@@ -687,10 +715,9 @@ export function installComposerCompanion(store, isAiRunning) {
     }
 
     const padX = 24
-    const travel = Math.max(0, cachedRect.width - padX * 2 - 38)
-    const xFrom = Math.round(cachedRect.left + padX + travel * posFraction)
-    const xTo = Math.round(cachedRect.left + padX + travel * targetPos)
-    const y = Math.round(cachedRect.top - 33)
+    const travel = Math.max(0, cachedWidth - padX * 2 - 38)
+    const xFrom = Math.round(padX + travel * posFraction)
+    const xTo = Math.round(padX + travel * targetPos)
     const legMs = Math.max(360, Math.round((Math.abs(targetPos - posFraction) / 0.24) * 1000))
 
     if (patrolAnim) {
@@ -704,13 +731,13 @@ export function installComposerCompanion(store, isAiRunning) {
     patrolLegTo = targetPos
     patrolLegStart = typeof performance !== 'undefined' ? performance.now() : 0
     patrolLegMs = legMs
-    patrolLastY = y
+    patrolLastWidth = cachedWidth
 
-    // Pure GPU compositor WAAPI leg animation: 0 Hz JS rAF, 0 inline style mutations, 0 RecalcStyles during streaming!
+    // Pure GPU compositor WAAPI leg animation relative to welded anchor (y is ALWAYS locked by CSS top: -33px!)
     const anim = el.animate(
       [
-        { transform: `translate3d(${xFrom}px, ${y}px, 0)` },
-        { transform: `translate3d(${xTo}px, ${y}px, 0)` },
+        { transform: `translate3d(${xFrom}px, 0, 0)` },
+        { transform: `translate3d(${xTo}px, 0, 0)` },
       ],
       { duration: legMs, easing: 'linear', fill: 'forwards' },
     )
@@ -721,9 +748,9 @@ export function installComposerCompanion(store, isAiRunning) {
       patrolLegMs = 0
       posFraction = targetPos
       patrolDir = -patrolDir
-      if (cachedRect) {
+      if (cachedWidth >= 160) {
         lastX = -9999
-        applyTransformFromRect(cachedRect)
+        applyTransformForWidth(cachedWidth)
       }
       updatePatrolLoop()
     }
@@ -737,7 +764,8 @@ export function installComposerCompanion(store, isAiRunning) {
       && !document.hidden
       && !prefersReducedMotion()
       && visible
-      && cachedRect
+      && cachedWidth >= 160
+      && el.isConnected
       && isAiRunning(),
     )
     if (shouldPatrol && !patrolAnim) {
@@ -779,6 +807,10 @@ export function installComposerCompanion(store, isAiRunning) {
     }
   }
 
+  function stopCardMouseHijack(ev) {
+    ev.stopPropagation()
+  }
+
   function onCompanionClick(ev) {
     ev.stopPropagation()
     el.setAttribute('data-hop', '1')
@@ -811,11 +843,12 @@ export function installComposerCompanion(store, isAiRunning) {
     else scheduleSync()
   }
 
-  function onFrameTransitionEnd(ev) {
-    if (ev.propertyName === 'grid-template-columns') {
-      const cfg = store.getSettings()
-      if (!cfg.enabled || !cfg.showCompanion) return
+  function onSidebarClick(ev) {
+    const cfg = store.getSettings()
+    if (!cfg.enabled || !cfg.showCompanion) return
+    if (ev.target instanceof Element && ev.target.closest('[data-slot="sidebar"], [role="dialog"], [aria-modal="true"]')) {
       scheduleSync()
+      window.setTimeout(scheduleSync, 220)
     }
   }
 
@@ -826,9 +859,11 @@ export function installComposerCompanion(store, isAiRunning) {
   }
 
   el.addEventListener('click', onCompanionClick)
+  el.addEventListener('mousedown', stopCardMouseHijack)
+  el.addEventListener('pointerdown', stopCardMouseHijack)
   document.addEventListener('keydown', onKeyDown, true)
   document.addEventListener('visibilitychange', onVisibility)
-  document.addEventListener('transitionend', onFrameTransitionEnd, true)
+  document.addEventListener('click', onSidebarClick, { passive: true, capture: true })
   window.addEventListener('resize', onWindowResize, { passive: true })
 
   if (store.getSettings().enabled && store.getSettings().showCompanion) {
@@ -841,9 +876,11 @@ export function installComposerCompanion(store, isAiRunning) {
     unsubRun()
     unmountCompanion()
     el.removeEventListener('click', onCompanionClick)
+    el.removeEventListener('mousedown', stopCardMouseHijack)
+    el.removeEventListener('pointerdown', stopCardMouseHijack)
     document.removeEventListener('keydown', onKeyDown, true)
     document.removeEventListener('visibilitychange', onVisibility)
-    document.removeEventListener('transitionend', onFrameTransitionEnd, true)
+    document.removeEventListener('click', onSidebarClick, true)
     window.removeEventListener('resize', onWindowResize)
   }
 }
