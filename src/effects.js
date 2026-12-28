@@ -529,15 +529,20 @@ export function installComposerCompanion(store, isAiRunning) {
       setVisible(false)
       return
     }
-    const rect = cardEl.getBoundingClientRect()
-    if (rect.width < 160 || rect.height < 40 || rect.top < 36 || rect.top > window.innerHeight - 20) {
+    const hero = isHeroNow()
+    let anchorEl = cardEl
+    if (hero && cfg.heroShowcase && seatEl && seatEl.isConnected) {
+      const trayRow = seatEl.querySelector(':scope > div > div:has(> button[aria-haspopup="menu"])')
+      if (trayRow) anchorEl = trayRow
+    }
+    const rect = anchorEl.getBoundingClientRect()
+    if (rect.width < 160 || rect.height < 24 || rect.top < 36 || rect.top > window.innerHeight - 20) {
       setVisible(false)
       return
     }
     cachedRect = rect
     rectSyncTs = typeof performance !== 'undefined' ? performance.now() : 0
 
-    const hero = isHeroNow()
     const minPos = hero ? 0.50 : 0.05
     const maxPos = hero ? 0.94 : 0.92
     if (lastHero !== hero) {
