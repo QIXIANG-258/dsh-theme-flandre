@@ -65,7 +65,7 @@ function resolveAssetUrl(ctx, fileName) {
   return rel
 }
 
-const MEDIA_REV = '6'
+const MEDIA_REV = '7'
 
 function resolveMediaUrl(fileName) {
   const rel = `flandre-media/${fileName}?v=${MEDIA_REV}`
