@@ -7,10 +7,8 @@
  *  - patisserie   : 3D-tumbling golden autumn leaves + sunlit afternoon dust motes
  *  - crymachina   : Rising cerulean moonlight crystal sparks + left-candelabra warm embers
  *  - midnight-rain: Depth-layered soft night rain streaks + cobblestone puddle ripples + amber lamp mist bokeh
- *  - dark-classic : Moonlight mist sparks + crimson ruby glints
- *  - light-classic: Drifting white rose petals + lakeside mist shimmer
  *
- * Performance: all glow/leaf/petal sprites are pre-rendered once to tiny offscreen canvases
+ * Performance: all glow/leaf sprites are pre-rendered once to tiny offscreen canvases
  * (zero per-frame gradient or shadowBlur allocations), throttled to 30 fps (~0.25 ms/frame).
  */
 
@@ -477,13 +475,9 @@ function drawColonnadeSunbeams(ctx, w, h, t) {
 
 export function resolveAtmosphereScene(isDark, heroPresetId) {
   if (isDark) {
-    if (heroPresetId === 'crymachina') return 'crymachina'
-    if (heroPresetId === 'patisserie') return 'midnight-rain'
-    return 'dark-classic'
+    return heroPresetId === 'patisserie' ? 'midnight-rain' : 'crymachina'
   }
-  if (heroPresetId === 'colonnade') return 'colonnade'
-  if (heroPresetId === 'patisserie') return 'patisserie'
-  return 'light-classic'
+  return heroPresetId === 'patisserie' ? 'patisserie' : 'colonnade'
 }
 
 export function mountHeroAtmosphere(canvas, scene) {

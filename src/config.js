@@ -26,7 +26,6 @@ export const HERO_DARK_PRESETS = [
     videoFile: 'hero-dark-patisserie.mp4',
     pos: '46% 36%',
   },
-  { id: 'classic', label: '经典 · 露台夜湖', file: 'wallpaper-dark.webp', pos: 'right center', wide: true, sub: '经典 2K 静态插画' },
 ]
 
 export const HERO_LIGHT_PRESETS = [
@@ -44,7 +43,6 @@ export const HERO_LIGHT_PRESETS = [
     videoFile: 'hero-light-patisserie.mp4',
     pos: '46% 36%',
   },
-  { id: 'classic', label: '经典 · 雾湖白玫瑰', file: 'wallpaper-light.webp', pos: 'right center', wide: true, sub: '经典 2K 静态插画' },
 ]
 
 export const CHAT_DARK_PRESETS = [

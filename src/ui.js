@@ -871,7 +871,7 @@ export function createUiComponents(React, store, assets, themeApi) {
           { className: 'fl-native-card' },
           h(VisualGalleryPicker, {
             kind: 'wallpaper',
-            label: '暗色首页壁纸（新建空白会话展示人物）',
+            label: '暗色首页人物壁纸（CRYMACHINA 蓝夜圣殿 / 夜色甜点书屋）',
             items: HERO_DARK_PRESETS,
             value: settings.heroDarkWallpaper,
             animated: settings.heroDarkAnimated,
@@ -880,7 +880,7 @@ export function createUiComponents(React, store, assets, themeApi) {
           }),
           h(VisualGalleryPicker, {
             kind: 'wallpaper',
-            label: '浅色首页人物壁纸（晨光回廊 / 午后甜点书屋 / 雾湖白玫瑰）',
+            label: '浅色首页人物壁纸（晨光回廊 / 午后甜点书屋）',
             items: HERO_LIGHT_PRESETS,
             value: settings.heroLightWallpaper,
             animated: settings.heroLightAnimated,
