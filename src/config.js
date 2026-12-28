@@ -13,35 +13,39 @@ const CHAT_CONTENT_WIDTH_KEY = 'dsh.conversation.contentWidth'
 
 export const HERO_DARK_PRESETS = [
   {
+    id: 'patisserie',
+    pairLight: 'patisserie',
+    label: '夜色甜点书屋（默认）',
+    file: 'hero-dark-patisserie.webp',
+    videoFile: 'hero-dark-patisserie.mp4',
+    pos: '46% 36%',
+  },
+  {
     id: 'crymachina',
+    pairLight: 'colonnade',
     label: 'CRYMACHINA 蓝夜圣殿',
     file: 'hero-dark-crymachina.webp',
     videoFile: 'hero-dark-crymachina.mp4',
     pos: 'right center',
   },
-  {
-    id: 'patisserie',
-    label: '夜色甜点书屋',
-    file: 'hero-dark-patisserie.webp',
-    videoFile: 'hero-dark-patisserie.mp4',
-    pos: '46% 36%',
-  },
 ]
 
 export const HERO_LIGHT_PRESETS = [
   {
-    id: 'colonnade',
-    label: '晨光回廊（默认）',
-    file: 'hero-light-colonnade.webp',
-    videoFile: 'hero-light-colonnade.mp4',
-    pos: '76% 34%',
-  },
-  {
     id: 'patisserie',
-    label: '午后甜点书屋',
+    pairDark: 'patisserie',
+    label: '午后甜点书屋（默认）',
     file: 'hero-light-patisserie.webp',
     videoFile: 'hero-light-patisserie.mp4',
     pos: '46% 36%',
+  },
+  {
+    id: 'colonnade',
+    pairDark: 'crymachina',
+    label: '晨光回廊',
+    file: 'hero-light-colonnade.webp',
+    videoFile: 'hero-light-colonnade.mp4',
+    pos: '76% 34%',
   },
 ]
 
@@ -97,14 +101,14 @@ const VALID_CHIBI = new Set(CHIBI_STYLE_PRESETS.map((x) => x.id))
 const VALID_PARCHMENT_CHIBI = new Set(PARCHMENT_CHIBI_PRESETS.map((x) => x.id))
 
 export const DEFAULT_SETTINGS = Object.freeze({
-  prefsVersion: 13,
+  prefsVersion: 14,
   enabled: true,
   // Wallpaper galleries (Hero character spotlight vs Active Chat blood-moon lake)
   wallpaperEnabled: true,
   heroShowcase: true,
-  heroDarkWallpaper: 'crymachina',
+  heroDarkWallpaper: 'patisserie',
   heroDarkAnimated: true,
-  heroLightWallpaper: 'colonnade',
+  heroLightWallpaper: 'patisserie',
   heroLightAnimated: true,
   chatDarkWallpaper: 'bloodmoon-agy',
   chatLightWallpaper: 'hall-agy',
@@ -277,16 +281,13 @@ export function createThemeStore() {
           // Upgrade legacy 3px default column blur to 0px so long conversations scroll 2.4x faster without backdrop-filter lag
           parsed.columnBlur = 0
         }
-        if (ver < 8 && parsed.heroLightWallpaper === 'classic') {
-          // Upgrade legacy single-option light hero wallpaper to the new Patisserie & Bookshop cover
-          parsed.heroLightWallpaper = DEFAULT_SETTINGS.heroLightWallpaper
-        }
         if (ver < 11 && parsed.wallpaperWashLight === 30) {
           // Upgrade legacy 30% light chat wash to 76% high-key pastel wash (Scheme 3) so text stays crisp even at 0% paper
           parsed.wallpaperWashLight = DEFAULT_SETTINGS.wallpaperWashLight
         }
-        if (ver < 12 && (parsed.heroLightWallpaper === 'patisserie' || parsed.heroLightWallpaper === 'classic')) {
-          // Promote new Sunlit Colonnade (0.65x H.264 optical-flow live cover) as Light Hero default
+        if (ver < 14) {
+          // Promote paired Patisserie & Bookshop (Midnight Rain <-> Afternoon Sun) as aligned Day/Night default
+          parsed.heroDarkWallpaper = DEFAULT_SETTINGS.heroDarkWallpaper
           parsed.heroLightWallpaper = DEFAULT_SETTINGS.heroLightWallpaper
         }
         parsed.prefsVersion = DEFAULT_SETTINGS.prefsVersion

@@ -871,7 +871,7 @@ export function createUiComponents(React, store, assets, themeApi) {
           { className: 'fl-native-card' },
           h(VisualGalleryPicker, {
             kind: 'wallpaper',
-            label: '暗色首页人物壁纸（CRYMACHINA 蓝夜圣殿 / 夜色甜点书屋）',
+            label: '暗色首页人物壁纸（夜色甜点书屋 / CRYMACHINA 蓝夜圣殿）',
             items: HERO_DARK_PRESETS,
             value: settings.heroDarkWallpaper,
             animated: settings.heroDarkAnimated,
@@ -880,7 +880,7 @@ export function createUiComponents(React, store, assets, themeApi) {
           }),
           h(VisualGalleryPicker, {
             kind: 'wallpaper',
-            label: '浅色首页人物壁纸（晨光回廊 / 午后甜点书屋）',
+            label: '浅色首页人物壁纸（午后甜点书屋 / 晨光回廊）',
             items: HERO_LIGHT_PRESETS,
             value: settings.heroLightWallpaper,
             animated: settings.heroLightAnimated,
@@ -1509,16 +1509,26 @@ export function createUiComponents(React, store, assets, themeApi) {
           ),
           h(VisualGalleryPicker, {
             kind: 'wallpaper',
-            label: '首页人物壁纸',
+            label: '首页人物壁纸（深浅双子联动）',
             items: isDark ? HERO_DARK_PRESETS : HERO_LIGHT_PRESETS,
             value: isDark ? settings.heroDarkWallpaper : settings.heroLightWallpaper,
             animated: isDark ? settings.heroDarkAnimated : settings.heroLightAnimated,
             onChange: (id) => {
-              store.updateSettings(
-                isDark
-                  ? { heroDarkWallpaper: id, wallpaperEnabled: true }
-                  : { heroLightWallpaper: id, wallpaperEnabled: true },
-              )
+              if (isDark) {
+                const found = HERO_DARK_PRESETS.find((x) => x.id === id)
+                store.updateSettings({
+                  heroDarkWallpaper: id,
+                  ...(found?.pairLight ? { heroLightWallpaper: found.pairLight } : {}),
+                  wallpaperEnabled: true,
+                })
+              } else {
+                const found = HERO_LIGHT_PRESETS.find((x) => x.id === id)
+                store.updateSettings({
+                  heroLightWallpaper: id,
+                  ...(found?.pairDark ? { heroDarkWallpaper: found.pairDark } : {}),
+                  wallpaperEnabled: true,
+                })
+              }
             },
             onAnimatedChange: (next) => {
               store.updateSettings(
