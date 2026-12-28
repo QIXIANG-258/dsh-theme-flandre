@@ -9,23 +9,24 @@
 面向 `@deepseek-ai/dsh` 标准 `dsh.client` 架构打造，同时兼容 Web 与 Desktop 端。
 
 [![npm version](https://img.shields.io/npm/v/dsh-theme-flandre?color=B8293D&label=npm)](https://www.npmjs.com/package/dsh-theme-flandre)
+[![GitHub Release](https://img.shields.io/github/v/release/QIXIANG-258/dsh-theme-flandre?color=D8B680&label=release&labelColor=2A151B)](https://github.com/QIXIANG-258/dsh-theme-flandre/releases/latest)
 [![DSH Compatibility](https://img.shields.io/badge/DSH-0.3.x%20%7C%200.4.0--rc.1-D8B680?labelColor=2A151B)](https://github.com/QIXIANG-258/dsh-theme-flandre)
-[![Scroll Performance](https://img.shields.io/badge/Scroll-180--223%20FPS%20%7C%200%20LT-52B788?labelColor=1B1316)](#5-性能加固架构零空闲开销--零滚动长任务)
+[![Scroll Performance](https://img.shields.io/badge/Scroll-226--235%20FPS%20%7C%200%20LT-52B788?labelColor=1B1316)](#5-性能加固架构零空闲开销--零滚动长任务)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6FA9D8?labelColor=1B1316)](./LICENSE)
 
 [快速安装](#快速安装与接入) · [视觉特性](#核心特性) · [性能实测](#5-性能加固架构零空闲开销--零滚动长任务) · [更新日志](./CHANGELOG.md)
 
 </div>
 
-![暗色首页 · CRYMACHINA 蓝夜圣殿](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/hero-dark.jpg)
+![暗色首页 · 夜色甜点书屋（1080p 动态 + 雨夜水洼涟漪 + AGY 双壳琉璃底座）](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/hero-dark.jpg)
 
-| 暗色对话态 · 动态血月雾湖 × 绯红羊皮纸 | 浅色对话态 · 玫瑰窗大殿 × 暖金羊皮纸 |
+| 浅色首页 · 午后甜点书屋 × 暖阳秋叶 Canvas 氛围层 | 可视化微调抽屉 · 1080p 双生动态画廊（动态 / 2K 静态切换） |
+| :---: | :---: |
+| ![浅色首页](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/hero-light.jpg) | ![可视化微调画廊](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/tuner-dark.jpg) |
+
+| 暗色对话态 · 动态血月雾湖 × 绯红羊皮纸 × B+C 统计胶囊 | 浅色对话态 · 玫瑰窗大殿 × 90% 暖金羊皮纸 × Shiki 七彩高亮 |
 | :---: | :---: |
 | ![暗色对话态](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/chat-dark.jpg) | ![浅色对话态](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/chat-light.jpg) |
-
-| 可视化壁纸与 Q 版画廊微调抽屉（`16:10` 缩略图卡片 + 实时调节） |
-| :---: |
-| ![可视化微调画廊](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/tuner-dark.jpg) |
 
 ---
 
@@ -48,9 +49,9 @@
 
 ### 3. 双独立 Q 版伴读 × 专属红魔馆视觉符号
 - **古典衬线烫金 `Scarlet` 字标**：顶部品牌升级为 `Palatino / Baskerville / Garamond / Georgia` 古典衬线体金属渐变，暗色象牙烫金、浅色酒红压纹；
-- **三只透视错相扇翅红魔蝙蝠群**：以 6 帧纯 GPU `translate3d` 矢量精灵表替代原生运行态图标，前景大蝠 + 中景左蝠 + 远景高蝠错相扑翼，切后台自动休眠、减少动态效果下定格展翼帧；
+- **三只透视错相扇翅红魔蝙蝠群**：以 6 帧纯 GPU `translate3d` 矢量精灵表彻底替换原生运行态鲸鱼尾（同步隐藏动态 `<span>` 与静态 `<svg>`，零重叠），前景大蝠 + 中景左蝠 + 远景高蝠错相扑翼，切后台自动休眠、减少动态效果下定格展翼帧；
 - **芙兰空心黑桃恶魔尾手杖指针**：定制 `32×32` 矢量手杖指针（`-30°` 人体工学倾角与 `(5, 2)` 精确尖端热点），在输入框、文本选中与缩放拖拽手柄上完整保留原生语义光标；
-- **双独立 Q 版芙兰 + 异形大头贴**：对话羊皮纸默认端立低翼「抱书仰望」（AI 思考时自动切换七彩星芒施法态），左侧栏独立常驻「捧茶端坐」待机态；入口与底栏统一采用无外框透明底芙兰大头贴。
+- **双独立 Q 版芙兰 + 异形大头贴**：对话羊皮纸默认端立低翼「抱书仰望」（AI 思考时自动切换七彩星芒施法态），左侧栏独立常驻「捧茶端坐」待机态；左侧栏主题入口采用无外框透明底芙兰大头贴，底栏保持极简去重。
 
 ### 4. 哥特羊皮纸精修 × 原生 DSH 插槽与 SVG 全量配色融合
 - **对话体验精修**：
@@ -76,13 +77,13 @@
 - **0 Hz 纯合成器 WAAPI 伴宠巡逻**：流式输出期间由 Web Animations API 在 GPU 合成器线程驱动巡逻轨迹（`0` 次 JS `rAF` 改样式、`0` 次强制回流），静止与后台自动零开销休眠；
 - **停用零残留保证**：一键暂停主题时彻底卸载主题 `<style>`、移除全部浮层/动效 DOM 与 `data-fl-*` 锚点并关闭全部轮询，静止与流式期间均保持 `0` 属性与样式泄漏。
 
-| 实测指标（真实 GPU Chrome CDP · 40 工具调用长对话 / 流式压测） | 原生 / 停用基线 | `v0.4.0` 压测 | `v0.4.1` 实测 | 对比结论 |
+| 实测指标（独立终验 · 真实 GPU Chrome CDP · 40 工具调用长对话 / 干净配对流式压测） | 停用基线 | `v0.4.0` 压测 | `v0.4.1` 终验 | 对比结论 |
 |---|---:|---:|---:|---:|
-| 长对话连续滚动帧率（4 组模式 × 3 轮 = 12 轮） | 204–209 FPS | 存在掉帧 | **180–223 FPS** | **暗/浅全透与 90% 均超越基线** |
-| 长对话连续滚动 Long Tasks（>50 ms） | 0 | 2–5 次（50–95 ms） | **0 / 12 轮全零** | **彻底清零** |
-| 流式输出 `RecalcStyle` 倍率（相对停用基线） | 1.00× | 2.75× | **1.30×（0 LT）** | **开销削减 >52%** |
+| 长对话连续滚动帧率（4 组模式 × 3 轮 = 12 轮） | 229.2 FPS | 存在长任务掉帧 | **226.7–234.9 FPS** | **达基线 98.9%–102.5%** |
+| 长对话连续滚动 Long Tasks（>50 ms） | 0 | 2–9 次（50–95 ms） | **0 / 12 轮全零** | **彻底清零** |
+| 流式输出 `RecalcStyle` 倍率（相对停用基线） | 1.00× | 2.75× | **1.27×**（204.1 vs 209.8 FPS） | **开销削减 53.8%，Script -14.6%** |
 | 活跃 CSS `:has()` 规则数 | 0 | 113 | **4** | **-96.5%** |
-| 停用主题后静态 & 流式残留属性 / 动效 DOM | 0 | 有残留 | **全部为 0** | **严格零残留** |
+| 停用主题后静态 & 流式残留 / 纯享伴宠穿透 | 0 | 有残留 / 拦截点击 | **全部为 0** | **严格零残留 & 零误触** |
 
 ---
 
@@ -156,7 +157,7 @@ dsh-theme-flandre/
 │   └── media/              # 4 项 1080p 柔光无缝循环 H.264 MP4 首页动态封面（共约 11.83 MB）
 └── docs/
     ├── icon-256.png        # 插件市场 256×256 图标
-    └── screenshots/        # v0.4.0 实机预览图（4 张）
+    └── screenshots/        # v0.4.1 实机预览图（5 张：暗/浅动态首页、暗/浅对话态与微调抽屉）
 ```
 
 修改 `src/` 下任意源码后，运行零依赖构建命令重新生成 `lib/client.js`：
