@@ -397,8 +397,8 @@ export function createUiComponents(React, store, assets, themeApi) {
     })
   }
 
-  /* ── Native Hero Live Atmosphere Particle Canvas (god-rays / autumn leaves / moonlight sparks) ── */
-  function FlandreHeroAtmosphere(props) {
+  /* ── Native Hero Live Atmosphere Particle Canvas (graceful 0.54s dissolve on Hero <-> Active Chat, 0 Hz in active chat) ── */
+  function FlandreHeroAtmosphereCanvas(props) {
     const canvasRef = React.useRef(null)
     React.useEffect(() => {
       const el = canvasRef.current
@@ -408,8 +408,38 @@ export function createUiComponents(React, store, assets, themeApi) {
     return h('canvas', {
       ref: canvasRef,
       className: 'fl-wallpaper-atmosphere',
+      'data-visible': props.visible ? '1' : '0',
       'aria-hidden': 'true',
     })
+  }
+
+  function FlandreHeroAtmosphere(props) {
+    const [mounted, setMounted] = React.useState(Boolean(props.active))
+    const [visible, setVisible] = React.useState(Boolean(props.active))
+    const lastSceneRef = React.useRef(props.scene || '')
+    if (props.scene) lastSceneRef.current = props.scene
+
+    React.useEffect(() => {
+      if (props.active) {
+        setMounted(true)
+        if (typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') {
+          setVisible(true)
+          return undefined
+        }
+        const id = window.requestAnimationFrame(() => { setVisible(true) })
+        return () => { window.cancelAnimationFrame(id) }
+      }
+      setVisible(false)
+      if (typeof window === 'undefined') {
+        setMounted(false)
+        return undefined
+      }
+      const t = window.setTimeout(() => { setMounted(false) }, 580)
+      return () => { window.clearTimeout(t) }
+    }, [props.active])
+
+    if (!mounted || !lastSceneRef.current) return null
+    return h(FlandreHeroAtmosphereCanvas, { scene: lastSceneRef.current, visible })
   }
 
   /* ── 1. conversation.hero.frame (HOC slot: Hero quote pill, Zen View & live canvas) ── */
@@ -483,7 +513,7 @@ export function createUiComponents(React, store, assets, themeApi) {
                   objectPosition: isHero ? (heroPreset.pos || 'right center') : 'center center',
                 })
               : null,
-            showAtmosphere ? h(FlandreHeroAtmosphere, { scene: atmosphereScene }) : null,
+            h(FlandreHeroAtmosphere, { active: showAtmosphere, scene: atmosphereScene }),
             h('div', { className: 'fl-wallpaper-wash' }),
             h('div', { className: 'fl-wallpaper-vignette' }),
           )
