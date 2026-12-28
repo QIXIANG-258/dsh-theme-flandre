@@ -69,6 +69,11 @@ export function createUiComponents(React, store, assets, themeApi) {
     const items = props.items || []
     const cols = items.length === 1 ? '1' : (kind === 'chibi' && items.length === 3 ? '3' : '2')
     const compactCaption = cols === '3'
+    const selectedItem = items.find((x) => x.id === props.value) || null
+    const selectedSupportsMotion =
+      kind === 'wallpaper'
+      && Boolean(selectedItem && selectedItem.animatedFile)
+      && typeof props.onAnimatedChange === 'function'
 
     return h(
       'div',
@@ -90,10 +95,26 @@ export function createUiComponents(React, store, assets, themeApi) {
           const active = props.value === item.id
           const isFollow = kind === 'wallpaper' && !item.file
           const isWideFollow = isFollow && items.length > 1 && items.length % 2 === 1
+          const supportsMotion = kind === 'wallpaper' && Boolean(item.animatedFile)
           const isAnimated = kind === 'wallpaper' && /动态/.test(item.label || '')
           const isDefault = /默认/.test(item.label || '')
           const thumbFile = kind === 'chibi' ? item.idle : (item.file || props.fallbackFile)
           const thumbUrl = thumbFile ? assets.assetUrl(thumbFile) : ''
+
+          let badgeEl = null
+          if (supportsMotion) {
+            if (active) {
+              badgeEl = h(
+                'span',
+                { className: props.animated ? 'fl-vcard-badge' : 'fl-vcard-badge fl-vcard-badge-soft' },
+                props.animated ? '动态' : '静态',
+              )
+            } else {
+              badgeEl = h('span', { className: 'fl-vcard-badge fl-vcard-badge-soft' }, '动 / 静')
+            }
+          } else if (isAnimated) {
+            badgeEl = h('span', { className: 'fl-vcard-badge' }, '动态')
+          }
 
           return h(
             'button',
@@ -128,9 +149,7 @@ export function createUiComponents(React, store, assets, themeApi) {
                         h('span', { className: 'fl-vcard-follow-pill' }, '跟随首页'),
                       )
                     : null,
-                  isAnimated
-                    ? h('span', { className: 'fl-vcard-badge' }, '动态')
-                    : null,
+                  badgeEl,
                   active && !isWideFollow
                     ? h('span', { className: 'fl-vcard-check', 'aria-hidden': 'true' }, '✓')
                     : null,
@@ -168,6 +187,42 @@ export function createUiComponents(React, store, assets, themeApi) {
           )
         }),
       ),
+      selectedSupportsMotion
+        ? h(
+            'div',
+            { className: 'fl-vcard-motion-bar' },
+            h(
+              'span',
+              { className: 'fl-vcard-motion-label' },
+              h('span', { className: 'fl-vcard-motion-diamond', 'aria-hidden': 'true' }),
+              h('span', null, '当前封面形态'),
+            ),
+            h(
+              'div',
+              { className: 'fl-vcard-motion-seg', role: 'group', 'aria-label': '切换动态或静态封面' },
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'fl-vcard-motion-btn',
+                  'data-active': props.animated ? '1' : '0',
+                  onClick: () => { props.onAnimatedChange(true) },
+                },
+                '动态',
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'fl-vcard-motion-btn',
+                  'data-active': props.animated ? '0' : '1',
+                  onClick: () => { props.onAnimatedChange(false) },
+                },
+                '2K 静态',
+              ),
+            ),
+          )
+        : null,
     )
   }
 
@@ -602,14 +657,18 @@ export function createUiComponents(React, store, assets, themeApi) {
             label: '暗色首页壁纸（新建空白会话展示人物）',
             items: HERO_DARK_PRESETS,
             value: settings.heroDarkWallpaper,
+            animated: settings.heroDarkAnimated,
             onChange: (id) => { store.updateSettings({ heroDarkWallpaper: id, wallpaperEnabled: true }) },
+            onAnimatedChange: (next) => { store.updateSettings({ heroDarkAnimated: next, wallpaperEnabled: true }) },
           }),
           h(VisualGalleryPicker, {
             kind: 'wallpaper',
             label: '浅色首页人物壁纸（甜点书屋 / 雾湖白玫瑰）',
             items: HERO_LIGHT_PRESETS,
             value: settings.heroLightWallpaper,
+            animated: settings.heroLightAnimated,
             onChange: (id) => { store.updateSettings({ heroLightWallpaper: id, wallpaperEnabled: true }) },
+            onAnimatedChange: (next) => { store.updateSettings({ heroLightAnimated: next, wallpaperEnabled: true }) },
           }),
           h(VisualGalleryPicker, {
             kind: 'wallpaper',
@@ -1222,11 +1281,19 @@ export function createUiComponents(React, store, assets, themeApi) {
             label: '首页人物壁纸',
             items: isDark ? HERO_DARK_PRESETS : HERO_LIGHT_PRESETS,
             value: isDark ? settings.heroDarkWallpaper : settings.heroLightWallpaper,
+            animated: isDark ? settings.heroDarkAnimated : settings.heroLightAnimated,
             onChange: (id) => {
               store.updateSettings(
                 isDark
                   ? { heroDarkWallpaper: id, wallpaperEnabled: true }
                   : { heroLightWallpaper: id, wallpaperEnabled: true },
+              )
+            },
+            onAnimatedChange: (next) => {
+              store.updateSettings(
+                isDark
+                  ? { heroDarkAnimated: next, wallpaperEnabled: true }
+                  : { heroLightAnimated: next, wallpaperEnabled: true },
               )
             },
           }),

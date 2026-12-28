@@ -2717,6 +2717,79 @@ ${ORN} .fl-tuner-drawer::after {
   color: var(--dsw-alias-label-primary);
 }
 
+/* Contextual Animated / 2K Static toggle bar rendered directly under the selected Hero artwork */
+.fl-vcard-motion-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 2px;
+  padding: 6px 7px 6px 11px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--fl-accent-soft) 44%, color-mix(in srgb, var(--dsw-alias-bg-base) 56%, transparent));
+  border: 1px solid var(--fl-orn-primary-soft);
+  box-shadow: inset 0 1px 0 var(--fl-orn-inset);
+}
+
+.fl-vcard-motion-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--dsw-alias-label-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fl-vcard-motion-diamond {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  transform: rotate(45deg);
+  background: var(--fl-orn-diamond);
+}
+
+.fl-vcard-motion-seg {
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, auto));
+  gap: 3px;
+  padding: 2px;
+  flex: none;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--dsw-alias-bg-base) 68%, transparent);
+  border: 1px solid var(--dsw-alias-border-l2);
+}
+
+.fl-vcard-motion-btn {
+  padding: 3px 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.fl-vcard-motion-btn:hover {
+  color: var(--dsw-alias-label-primary);
+}
+
+.fl-vcard-motion-btn[data-active="1"] {
+  background: var(--fl-accent-soft);
+  border-color: var(--fl-orn-primary);
+  color: var(--dsw-alias-label-primary);
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 var(--fl-orn-inset);
+}
+
 .fl-mode-seg {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

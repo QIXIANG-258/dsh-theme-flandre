@@ -285,8 +285,10 @@ export function apply(ctx, React) {
     const chibi = assets.resolveChibi(cfg.chibiStyle)
     const parchmentChibi = assets.resolveParchmentChibi(cfg.parchmentChibiStyle)
 
-    const heroDarkUrl = assetUrl(heroDark.file)
-    const heroLightUrl = assetUrl(heroLight.file)
+    const heroDarkFile = (cfg.heroDarkAnimated && heroDark.animatedFile) ? heroDark.animatedFile : heroDark.file
+    const heroLightFile = (cfg.heroLightAnimated && heroLight.animatedFile) ? heroLight.animatedFile : heroLight.file
+    const heroDarkUrl = assetUrl(heroDarkFile)
+    const heroLightUrl = assetUrl(heroLightFile)
     const chatDarkUrl = chatDark.file ? assetUrl(chatDark.file) : heroDarkUrl
     const chatLightUrl = chatLight.file ? assetUrl(chatLight.file) : heroLightUrl
     const chatPixel = isDark ? Boolean(chatDark.pixel) : Boolean(chatLight.pixel)

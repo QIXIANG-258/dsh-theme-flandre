@@ -12,12 +12,24 @@ const LAYOUT_WIDTHS_KEY = 'dsh.layout.widths'
 const CHAT_CONTENT_WIDTH_KEY = 'dsh.conversation.contentWidth'
 
 export const HERO_DARK_PRESETS = [
-  { id: 'crymachina', label: 'CRYMACHINA 蓝夜圣殿', file: 'hero-dark-crymachina.webp' },
-  { id: 'classic', label: '经典 · 露台夜湖', file: 'wallpaper-dark.webp' },
+  {
+    id: 'crymachina',
+    label: 'CRYMACHINA 蓝夜圣殿',
+    file: 'hero-dark-crymachina.webp',
+    animatedFile: 'hero-dark-crymachina-live.webp',
+    pos: 'right center',
+  },
+  { id: 'classic', label: '经典 · 露台夜湖', file: 'wallpaper-dark.webp', pos: 'right center' },
 ]
 
 export const HERO_LIGHT_PRESETS = [
-  { id: 'patisserie', label: '午后甜点书屋（默认）', file: 'hero-light-patisserie.webp', pos: '46% 36%' },
+  {
+    id: 'patisserie',
+    label: '午后甜点书屋（默认）',
+    file: 'hero-light-patisserie.webp',
+    animatedFile: 'hero-light-patisserie-live.webp',
+    pos: '46% 36%',
+  },
   { id: 'classic', label: '经典 · 雾湖白玫瑰', file: 'wallpaper-light.webp', pos: 'right center' },
 ]
 
@@ -73,12 +85,14 @@ const VALID_CHIBI = new Set(CHIBI_STYLE_PRESETS.map((x) => x.id))
 const VALID_PARCHMENT_CHIBI = new Set(PARCHMENT_CHIBI_PRESETS.map((x) => x.id))
 
 export const DEFAULT_SETTINGS = Object.freeze({
-  prefsVersion: 8,
+  prefsVersion: 9,
   enabled: true,
   // Wallpaper galleries (Hero character spotlight vs Active Chat blood-moon lake)
   wallpaperEnabled: true,
   heroDarkWallpaper: 'crymachina',
+  heroDarkAnimated: true,
   heroLightWallpaper: 'patisserie',
+  heroLightAnimated: true,
   chatDarkWallpaper: 'bloodmoon-agy',
   chatLightWallpaper: 'hall-agy',
   floatingSidebar: true,
@@ -145,7 +159,9 @@ export function sanitizeSettings(raw) {
     enabled: typeof src.enabled === 'boolean' ? src.enabled : d.enabled,
     wallpaperEnabled: typeof src.wallpaperEnabled === 'boolean' ? src.wallpaperEnabled : d.wallpaperEnabled,
     heroDarkWallpaper: VALID_HERO_DARK.has(src.heroDarkWallpaper) ? src.heroDarkWallpaper : d.heroDarkWallpaper,
+    heroDarkAnimated: typeof src.heroDarkAnimated === 'boolean' ? src.heroDarkAnimated : d.heroDarkAnimated,
     heroLightWallpaper: VALID_HERO_LIGHT.has(src.heroLightWallpaper) ? src.heroLightWallpaper : d.heroLightWallpaper,
+    heroLightAnimated: typeof src.heroLightAnimated === 'boolean' ? src.heroLightAnimated : d.heroLightAnimated,
     chatDarkWallpaper: VALID_CHAT_DARK.has(src.chatDarkWallpaper) ? src.chatDarkWallpaper : d.chatDarkWallpaper,
     chatLightWallpaper: VALID_CHAT_LIGHT.has(src.chatLightWallpaper) ? src.chatLightWallpaper : d.chatLightWallpaper,
     floatingSidebar: typeof src.floatingSidebar === 'boolean' ? src.floatingSidebar : d.floatingSidebar,
