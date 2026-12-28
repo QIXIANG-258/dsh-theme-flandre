@@ -519,7 +519,8 @@ export function installComposerCompanion(store, isAiRunning) {
       bindObservers()
     }
     const cfg = store.getSettings()
-    if (!cfg.enabled || !cfg.showCompanion || document.hidden || isModalOpenFast()) {
+    const zenHidden = document.documentElement.getAttribute('data-flandre-hero-zen') === '1' && isHeroNow()
+    if (!cfg.enabled || !cfg.showCompanion || document.hidden || zenHidden || isModalOpenFast()) {
       setVisible(false)
       stopPatrol()
       return

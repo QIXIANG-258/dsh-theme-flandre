@@ -190,6 +190,8 @@ export function apply(ctx, React) {
     'data-flandre-scheme',
     'data-flandre-page-hidden',
     'data-flandre-wallpaper',
+    'data-flandre-hero-showcase',
+    'data-flandre-hero-zen',
     'data-flandre-wp-blur',
     'data-flandre-col-blur',
     'data-flandre-chat-pixel',
@@ -309,6 +311,7 @@ export function apply(ctx, React) {
     setRootAttr(root, 'data-flandre-theme', '1')
     setRootAttr(root, 'data-flandre-scheme', isDark ? 'dark' : 'light')
     setRootAttr(root, 'data-flandre-wallpaper', cfg.wallpaperEnabled ? '1' : '0')
+    setRootAttr(root, 'data-flandre-hero-showcase', cfg.heroShowcase ? '1' : '0')
     setRootAttr(root, 'data-flandre-wp-blur', cfg.wallpaperBlur > 0 ? '1' : '0')
     setRootAttr(root, 'data-flandre-col-blur', cfg.columnBlur > 0 ? '1' : '0')
     setRootAttr(root, 'data-flandre-chat-pixel', chatPixel ? '1' : '0')

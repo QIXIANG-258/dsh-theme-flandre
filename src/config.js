@@ -92,10 +92,11 @@ const VALID_CHIBI = new Set(CHIBI_STYLE_PRESETS.map((x) => x.id))
 const VALID_PARCHMENT_CHIBI = new Set(PARCHMENT_CHIBI_PRESETS.map((x) => x.id))
 
 export const DEFAULT_SETTINGS = Object.freeze({
-  prefsVersion: 12,
+  prefsVersion: 13,
   enabled: true,
   // Wallpaper galleries (Hero character spotlight vs Active Chat blood-moon lake)
   wallpaperEnabled: true,
+  heroShowcase: true,
   heroDarkWallpaper: 'crymachina',
   heroDarkAnimated: true,
   heroLightWallpaper: 'colonnade',
@@ -167,6 +168,7 @@ export function sanitizeSettings(raw) {
     prefsVersion: d.prefsVersion,
     enabled: typeof src.enabled === 'boolean' ? src.enabled : d.enabled,
     wallpaperEnabled: typeof src.wallpaperEnabled === 'boolean' ? src.wallpaperEnabled : d.wallpaperEnabled,
+    heroShowcase: typeof src.heroShowcase === 'boolean' ? src.heroShowcase : d.heroShowcase,
     heroDarkWallpaper: VALID_HERO_DARK.has(src.heroDarkWallpaper) ? src.heroDarkWallpaper : d.heroDarkWallpaper,
     heroDarkAnimated: typeof src.heroDarkAnimated === 'boolean' ? src.heroDarkAnimated : d.heroDarkAnimated,
     heroLightWallpaper: VALID_HERO_LIGHT.has(src.heroLightWallpaper) ? src.heroLightWallpaper : d.heroLightWallpaper,

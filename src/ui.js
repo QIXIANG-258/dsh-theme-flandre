@@ -412,11 +412,36 @@ export function createUiComponents(React, store, assets, themeApi) {
     })
   }
 
-  /* ── 1. conversation.hero.frame (HOC slot: Hero quote pill & optional Hero sticker) ── */
+  /* ── 1. conversation.hero.frame (HOC slot: Hero quote pill, Zen View & live canvas) ── */
   function FlandreHeroFrame(props) {
     const settings = useThemeSettings()
     const scheme = useColorScheme()
     const isHero = Boolean(props.hero)
+    const [zenView, setZenView] = React.useState(false)
+
+    React.useEffect(() => {
+      if (!isHero && zenView) setZenView(false)
+    }, [isHero, zenView])
+
+    React.useEffect(() => {
+      if (typeof document === 'undefined') return undefined
+      const active = Boolean(settings.enabled && isHero && zenView)
+      if (active) document.documentElement.setAttribute('data-flandre-hero-zen', '1')
+      else document.documentElement.removeAttribute('data-flandre-hero-zen')
+      if (typeof window !== 'undefined') window.dispatchEvent(new Event('resize'))
+      return () => {
+        document.documentElement.removeAttribute('data-flandre-hero-zen')
+      }
+    }, [settings.enabled, isHero, zenView])
+
+    React.useEffect(() => {
+      if (!zenView || !isHero || typeof document === 'undefined') return undefined
+      const onKey = (ev) => {
+        if (ev.key === 'Escape') setZenView(false)
+      }
+      document.addEventListener('keydown', onKey)
+      return () => { document.removeEventListener('keydown', onKey) }
+    }, [zenView, isHero])
 
     if (!settings.enabled) {
       return h(React.Fragment, null, props.children)
@@ -461,6 +486,47 @@ export function createUiComponents(React, store, assets, themeApi) {
             showAtmosphere ? h(FlandreHeroAtmosphere, { scene: atmosphereScene }) : null,
             h('div', { className: 'fl-wallpaper-wash' }),
             h('div', { className: 'fl-wallpaper-vignette' }),
+          )
+        : null,
+      isHero && settings.wallpaperEnabled
+        ? h(
+            'button',
+            {
+              type: 'button',
+              className: 'fl-hero-zen-btn',
+              'data-active': zenView ? '1' : '0',
+              title: zenView ? '退出纯享观景（Esc）' : '纯享观景模式 · 隐藏输入框欣赏动态封面',
+              onClick: () => { setZenView((v) => !v) },
+            },
+            h(
+              'svg',
+              {
+                width: 14,
+                height: 14,
+                viewBox: '0 0 24 24',
+                fill: 'none',
+                stroke: 'currentColor',
+                strokeWidth: 1.9,
+                strokeLinecap: 'round',
+                strokeLinejoin: 'round',
+                'aria-hidden': 'true',
+              },
+              zenView
+                ? h(
+                    React.Fragment,
+                    null,
+                    h('path', { d: 'M17.94 17.94A10.07 10.07 0 0 1 12 20c-6.2 0-10-8-10-8a18.45 18.45 0 0 1 5.06-5.94' }),
+                    h('path', { d: 'M9.9 4.24A9.12 9.12 0 0 1 12 4c6.2 0 10 8 10 8a18.5 18.5 0 0 1-2.16 3.19' }),
+                    h('line', { x1: 2, y1: 2, x2: 22, y2: 22 }),
+                  )
+                : h(
+                    React.Fragment,
+                    null,
+                    h('path', { d: 'M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z' }),
+                    h('circle', { cx: 12, cy: 12, r: 2.8 }),
+                  ),
+            ),
+            h('span', null, zenView ? '退出观景' : '纯享观景'),
           )
         : null,
       isHero && settings.showHeroQuote && settings.heroQuote
@@ -892,6 +958,12 @@ export function createUiComponents(React, store, assets, themeApi) {
             label: '全窗口通体芙兰双态壁纸',
             checked: settings.wallpaperEnabled,
             onChange: (v) => { store.updateSettings({ wallpaperEnabled: v }) },
+          }),
+          h(ToggleControl, {
+            label: '首页人物橱窗布局（底置琉璃输入框）',
+            hint: '将首页输入框柔和下沉到底部并开启琉璃轻雾态，完整解放中央人物主舞台；关闭恢复居中',
+            checked: settings.heroShowcase,
+            onChange: (v) => { store.updateSettings({ heroShowcase: v }) },
           }),
           h(ToggleControl, {
             label: '首页实时氛围粒子层（体积晨光 / 飘叶 / 魔法星尘）',
@@ -1427,6 +1499,12 @@ export function createUiComponents(React, store, assets, themeApi) {
             },
           }),
           h('div', { className: 'fl-tuner-divider', 'aria-hidden': 'true' }),
+          h(ToggleControl, {
+            label: '首页人物橱窗布局',
+            hint: '底部下沉 + 琉璃轻雾输入框，完整露出主角与羽翼',
+            checked: settings.heroShowcase,
+            onChange: (v) => { store.updateSettings({ heroShowcase: v }) },
+          }),
           h(ToggleControl, {
             label: '首页实时氛围粒子层',
             hint: '晨光体积光尘 / 书屋飘落秋叶 / 蓝夜魔力星尘（对话零占用）',

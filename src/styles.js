@@ -630,6 +630,28 @@ ${R}[data-flandre-wp-blur="1"] .fl-wallpaper-video {
   );
 }
 
+/* Soft bottom atmospheric runway scrim for Option A Hero Showcase (keeps docked plaque & glass box crisp) */
+${R}[data-flandre-hero-showcase="1"] .fl-canvas-wallpaper[data-mode="hero"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 220px;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(var(--fl-bottom-scrim-rgb, 239, 228, 215), 0.66) 0%,
+    rgba(var(--fl-bottom-scrim-rgb, 239, 228, 215), 0.28) 48%,
+    transparent 100%
+  );
+  transition: opacity 0.28s ease;
+}
+
+${R}[data-flandre-hero-zen="1"] .fl-canvas-wallpaper[data-mode="hero"]::after {
+  opacity: 0;
+}
+
 /* ── 3. Optional Custom Sidebar Width Override ── */
 ${R}[data-flandre-sidebar-width="custom"] [data-slot="root"] > div:not([data-sidebar-collapsed]):not([data-sidebar-drawer]) {
   grid-template-columns: var(--fl-sidebar-width-px, 280px) minmax(400px, 1fr) minmax(0px, auto) !important;
@@ -1219,6 +1241,140 @@ ${R}[data-flandre-hide-hero-badge="1"] [data-phase="hero"] span:has([data-slot="
   box-shadow: 0 0 0 1px var(--fl-orn-primary-soft);
   opacity: 0.88;
   flex: none;
+}
+
+/* ── Option A: Hero Character Showcase (Bottom-Docked Stage + Liquid Glass Composer + Slim Plaque + Zen View) ── */
+${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-conversation-scroll] {
+  justify-content: flex-end !important;
+  padding-bottom: clamp(18px, 3vh, 30px) !important;
+}
+
+${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] > div {
+  padding-bottom: 4px !important;
+  gap: 5px !important;
+}
+
+${R}[data-flandre-hero-showcase="1"] .fl-hero-quote-wrap {
+  top: clamp(12px, 2vh, 22px);
+  max-width: min(560px, calc(100% - 220px));
+  transition: opacity 0.26s ease, transform 0.26s ease;
+}
+
+${R}[data-flandre-hero-showcase="1"] .fl-hero-quote-pill {
+  padding: 5px 15px;
+  font-size: 12px;
+  background: color-mix(in srgb, var(--fl-paper-base) 58%, transparent);
+  backdrop-filter: blur(12px) saturate(1.14);
+}
+
+${R}[data-flandre-hero-showcase="1"][data-flandre-custom-headline="1"] [data-phase="hero"] span:has([data-slot="conversation.hero.brand.mark"]) {
+  transform: scale(0.78);
+  transform-origin: right center;
+}
+
+${R}[data-flandre-hero-showcase="1"][data-flandre-custom-headline="1"] [data-phase="hero"] span:has([data-slot="conversation.hero.brand.mark"]) + span > span:first-child::after {
+  font-size: 20px;
+  line-height: 26px;
+  letter-spacing: 0.025em;
+}
+
+${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] button[aria-haspopup="menu"],
+${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] [data-slot="conversation.hero.agentPreset"] button {
+  text-shadow: 0 1px 8px color-mix(in srgb, var(--fl-paper-base) 92%, transparent);
+}
+
+/* Hero-only Liquid Crystal Glass Composer (0 impact on Active Chat scrolling FPS!) */
+${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] [data-composer-card] {
+  background: rgba(250, 244, 238, 0.54) !important;
+  backdrop-filter: blur(14px) saturate(1.18);
+  -webkit-backdrop-filter: blur(14px) saturate(1.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    inset 0 0 0 1px var(--fl-orn-inset),
+    0 0 0 1px rgba(158, 116, 56, 0.40),
+    0 12px 34px rgba(38, 26, 29, 0.14) !important;
+  transition: background-color 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+}
+
+${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] [data-composer-card]:hover,
+${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] [data-composer-card]:focus-within {
+  background: rgba(250, 244, 238, 0.88) !important;
+}
+
+${DARK}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] [data-composer-card] {
+  background: rgba(27, 19, 22, 0.52) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 238, 224, 0.14),
+    inset 0 0 0 1px var(--fl-orn-inset),
+    0 0 0 1px rgba(216, 182, 128, 0.34),
+    0 14px 36px rgba(4, 1, 3, 0.44) !important;
+}
+
+${DARK}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] [data-composer-card]:hover,
+${DARK}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] [data-composer-card]:focus-within {
+  background: rgba(27, 19, 22, 0.88) !important;
+}
+
+/* One-click Zen View toggle button (top-right of Hero canvas, zero collision with bottom-right widgets) */
+.fl-hero-zen-btn {
+  position: absolute;
+  top: clamp(12px, 2vh, 22px);
+  right: 16px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--fl-orn-primary-soft);
+  background: color-mix(in srgb, var(--fl-paper-base) 58%, transparent);
+  backdrop-filter: blur(12px) saturate(1.14);
+  -webkit-backdrop-filter: blur(12px) saturate(1.14);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.72;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 16px var(--fl-card-shadow);
+  transition: opacity 0.2s ease, color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.16s ease;
+}
+
+.fl-hero-zen-btn:hover {
+  opacity: 1;
+  color: var(--dsw-alias-label-primary);
+  border-color: var(--fl-orn-primary);
+  background: color-mix(in srgb, var(--fl-paper-base) 82%, transparent);
+  transform: translateY(-1px);
+}
+
+.fl-hero-zen-btn[data-active="1"] {
+  opacity: 0.42;
+  color: var(--dsw-alias-label-primary);
+  border-color: var(--fl-accent);
+  background: color-mix(in srgb, var(--fl-accent-soft) 68%, var(--fl-paper-base));
+}
+
+.fl-hero-zen-btn[data-active="1"]:hover {
+  opacity: 1;
+}
+
+/* Smooth Zen View fade-out for Hero chrome (keeps wallpaper + live atmosphere 100% unobstructed) */
+${R} [data-phase="hero"] [data-composer-seat] {
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+${R}[data-flandre-hero-zen="1"] [data-phase="hero"] [data-composer-seat],
+${R}[data-flandre-hero-zen="1"] .fl-hero-quote-wrap,
+${R}[data-flandre-hero-zen="1"] .fl-hero-sticker {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateY(10px) !important;
+}
+
+${R}[data-flandre-hero-zen="1"] .fl-hero-quote-wrap {
+  transform: translateX(-50%) translateY(-8px) !important;
 }
 
 .fl-hero-sticker {
