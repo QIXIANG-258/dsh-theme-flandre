@@ -16,9 +16,16 @@ const MODULES = [
   'config.js',
   'styles.js',
   'effects.js',
+  'atmosphere.js',
   'ui.js',
   'client.entry.js',
 ]
+
+const onDiskSrc = fs.readdirSync(SRC).filter((f) => f.endsWith('.js'))
+const unbundledSrc = onDiskSrc.filter((f) => !MODULES.includes(f))
+if (unbundledSrc.length) {
+  throw new Error(`Unbundled src/*.js files missing from MODULES: ${unbundledSrc.join(', ')}`)
+}
 
 function stripImportsAndExports(code, fileName) {
   let out = code

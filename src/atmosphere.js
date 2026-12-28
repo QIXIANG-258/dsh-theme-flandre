@@ -13,7 +13,7 @@
  * (zero per-frame gradient or shadowBlur allocations), throttled to 30 fps (~0.25 ms/frame).
  */
 
-function prefersReducedMotion() {
+function atmPrefersReducedMotion() {
   return typeof window !== 'undefined'
     && typeof window.matchMedia === 'function'
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -358,7 +358,7 @@ export function resolveAtmosphereScene(isDark, heroPresetId) {
 }
 
 export function mountHeroAtmosphere(canvas, scene) {
-  if (!canvas || typeof window === 'undefined' || prefersReducedMotion()) return () => {}
+  if (!canvas || typeof window === 'undefined' || atmPrefersReducedMotion()) return () => {}
   const ctx = canvas.getContext('2d', { alpha: true })
   if (!ctx) return () => {}
 
