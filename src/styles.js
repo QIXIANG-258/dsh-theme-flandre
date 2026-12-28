@@ -1363,84 +1363,39 @@ ${DARK}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat]
     0 -2px 18px rgba(0, 0, 0, 0.24);
 }
 
-/* Workspace folder chip (Warm Champagne Gold accent) & Agent mode chip (Amethyst Crystal Violet accent) */
-${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] div:has(> button[aria-haspopup="menu"]):has([data-slot="conversation.hero.agentPreset"]) > button[aria-haspopup="menu"] {
+/* Clean AGY-style transparent chips inside the top tray — ONLY the leading SVG icon carries jewel color! */
+${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] div:has(> button[aria-haspopup="menu"]):has([data-slot="conversation.hero.agentPreset"]) button {
   height: 24px;
-  padding: 0 9px 0 7px !important;
-  border-radius: 999px !important;
-  border: 1px solid rgba(166, 116, 38, 0.28) !important;
-  background: rgba(166, 116, 38, 0.10) !important;
-  color: #6B4510 !important;
-  font-weight: 600;
+  padding: 0 7px !important;
+  border-radius: 7px !important;
+  border: none !important;
+  background: transparent !important;
+  color: var(--dsw-alias-label-primary) !important;
+  font-weight: 500;
   font-size: 12.5px;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition: background-color 0.16s ease, color 0.16s ease;
 }
 
-${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] div:has(> button[aria-haspopup="menu"]):has([data-slot="conversation.hero.agentPreset"]) > button[aria-haspopup="menu"] svg:first-of-type {
+${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] div:has(> button[aria-haspopup="menu"]):has([data-slot="conversation.hero.agentPreset"]) button:hover {
+  background: color-mix(in srgb, var(--fl-orn-primary-soft) 48%, transparent) !important;
+}
+
+/* Workspace folder SVG: Warm Champagne Gold (icon only, chevron stays neutral) */
+${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] div:has(> button[aria-haspopup="menu"]):has([data-slot="conversation.hero.agentPreset"]) > button[aria-haspopup="menu"] > svg:first-of-type {
   color: #A67426 !important;
 }
-
-${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] div:has(> button[aria-haspopup="menu"]):has([data-slot="conversation.hero.agentPreset"]) > button[aria-haspopup="menu"]:hover {
-  background: rgba(166, 116, 38, 0.18) !important;
-  border-color: rgba(166, 116, 38, 0.44) !important;
-}
-
-${DARK}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] div:has(> button[aria-haspopup="menu"]):has([data-slot="conversation.hero.agentPreset"]) > button[aria-haspopup="menu"] {
-  border-color: rgba(230, 192, 123, 0.28) !important;
-  background: rgba(230, 192, 123, 0.12) !important;
-  color: #F4DBAA !important;
-}
-
-${DARK}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] div:has(> button[aria-haspopup="menu"]):has([data-slot="conversation.hero.agentPreset"]) > button[aria-haspopup="menu"] svg:first-of-type {
+${DARK}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] div:has(> button[aria-haspopup="menu"]):has([data-slot="conversation.hero.agentPreset"]) > button[aria-haspopup="menu"] > svg:first-of-type {
   color: #E6C07B !important;
 }
 
-${DARK}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] div:has(> button[aria-haspopup="menu"]):has([data-slot="conversation.hero.agentPreset"]) > button[aria-haspopup="menu"]:hover {
-  background: rgba(230, 192, 123, 0.22) !important;
-  border-color: rgba(230, 192, 123, 0.46) !important;
-}
-
-/* Agent Mode chip (Amethyst Violet Crystal — works on Hero top tray & Active composer slot) */
-${R} [data-slot="conversation.hero.agentPreset"] button,
-${R} [data-composer-seat] [data-slot="conversation.input.left"] button {
-  height: 24px;
-  padding: 0 9px 0 7px !important;
-  border-radius: 999px !important;
-  border: 1px solid rgba(124, 58, 237, 0.24) !important;
-  background: rgba(124, 58, 237, 0.085) !important;
-  color: #5B21B6 !important;
-  font-weight: 600;
-  font-size: 12.5px;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
-}
-
-${R} [data-slot="conversation.hero.agentPreset"] button svg:first-of-type,
-${R} [data-composer-seat] [data-slot="conversation.input.left"] button svg:first-of-type {
+/* Agent Mode SVG: Amethyst Violet Crystal (icon only, chevron stays neutral) */
+${R} [data-slot="conversation.hero.agentPreset"] button > svg:first-of-type,
+${R} [data-composer-seat] [data-slot="conversation.input.left"] button > svg:first-of-type {
   color: #7C3AED !important;
 }
-
-${R} [data-slot="conversation.hero.agentPreset"] button:hover,
-${R} [data-composer-seat] [data-slot="conversation.input.left"] button:hover {
-  background: rgba(124, 58, 237, 0.15) !important;
-  border-color: rgba(124, 58, 237, 0.42) !important;
-}
-
-${DARK} [data-slot="conversation.hero.agentPreset"] button,
-${DARK} [data-composer-seat] [data-slot="conversation.input.left"] button {
-  border-color: rgba(192, 132, 252, 0.28) !important;
-  background: rgba(192, 132, 252, 0.13) !important;
-  color: #E2C6FF !important;
-}
-
-${DARK} [data-slot="conversation.hero.agentPreset"] button svg:first-of-type,
-${DARK} [data-composer-seat] [data-slot="conversation.input.left"] button svg:first-of-type {
+${DARK} [data-slot="conversation.hero.agentPreset"] button > svg:first-of-type,
+${DARK} [data-composer-seat] [data-slot="conversation.input.left"] button > svg:first-of-type {
   color: #C084FC !important;
-}
-
-${DARK} [data-slot="conversation.hero.agentPreset"] button:hover,
-${DARK} [data-composer-seat] [data-slot="conversation.input.left"] button:hover {
-  background: rgba(192, 132, 252, 0.22) !important;
-  border-color: rgba(192, 132, 252, 0.46) !important;
 }
 
 /* AGY Double-Shelled Outer Cradle — Lower Bezel Shell hugging [data-composer-card] with 5px concentric inset */
@@ -2158,106 +2113,43 @@ ${R} [data-phase="active"] [data-composer-seat] [data-composer-card] > div:last-
   padding: 2px 6px 4px !important;
 }
 
-/* 9.1b 4-Tier Semantic Permission Severity Colors (Emerald Read-Only -> Sapphire Workspace-Write -> Amber Auto-Review -> Crimson Full-Access)
-   Matches official PermissionIcon SVG paths across ALL locales on both composer trigger & dropdown menu items! */
-${R} [data-slot="conversation.input.permission"] button {
-  height: 26px;
-  padding: 0 9px 0 7px !important;
-  border-radius: 999px !important;
-  border: 1px solid transparent;
-  font-weight: 600;
-  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+/* 9.1b 4-Tier Semantic Permission Severity Colors — Shield SVG Icon Only (Clean AGY Restrained Style; chevron stays neutral!)
+   Emerald Read-Only -> Sapphire Workspace-Write -> Amber Auto-Review -> Crimson Full-Access */
+${R} [data-slot="conversation.input.permission"] svg:has(path[d^="M5.08545 8.13775"]),
+${R} [role="menuitem"] svg:has(path[d^="M5.08545 8.13775"]) {
+  color: #15804E !important;
+}
+${DARK} [data-slot="conversation.input.permission"] svg:has(path[d^="M5.08545 8.13775"]),
+${DARK} [role="menuitem"] svg:has(path[d^="M5.08545 8.13775"]) {
+  color: #52D196 !important;
 }
 
-/* Tier 1 — Read-Only (Safe Emerald Jewel) */
-${R} [data-slot="conversation.input.permission"] button:has(path[d^="M5.08545 8.13775"]) {
-  color: #157A4B !important;
-  background: rgba(21, 122, 75, 0.10) !important;
-  border-color: rgba(21, 122, 75, 0.28) !important;
+${R} [data-slot="conversation.input.permission"] svg:has(path[d^="M14 6.68994V4"]),
+${R} [role="menuitem"] svg:has(path[d^="M14 6.68994V4"]) {
+  color: #1D6FA8 !important;
 }
-${R} [data-slot="conversation.input.permission"] button:has(path[d^="M5.08545 8.13775"]):hover {
-  background: rgba(21, 122, 75, 0.17) !important;
-  border-color: rgba(21, 122, 75, 0.44) !important;
-}
-${DARK} [data-slot="conversation.input.permission"] button:has(path[d^="M5.08545 8.13775"]) {
-  color: #6EE7B7 !important;
-  background: rgba(82, 183, 136, 0.15) !important;
-  border-color: rgba(82, 183, 136, 0.34) !important;
-}
-${DARK} [data-slot="conversation.input.permission"] button:has(path[d^="M5.08545 8.13775"]):hover {
-  background: rgba(82, 183, 136, 0.24) !important;
-  border-color: rgba(82, 183, 136, 0.52) !important;
+${DARK} [data-slot="conversation.input.permission"] svg:has(path[d^="M14 6.68994V4"]),
+${DARK} [role="menuitem"] svg:has(path[d^="M14 6.68994V4"]) {
+  color: #56BDF5 !important;
 }
 
-/* Tier 2 — Workspace-Write (Balanced Sapphire Crystal) */
-${R} [data-slot="conversation.input.permission"] button:has(path[d^="M14 6.68994V4"]) {
-  color: #1B5E91 !important;
-  background: rgba(27, 94, 145, 0.10) !important;
-  border-color: rgba(27, 94, 145, 0.28) !important;
+${R} [data-slot="conversation.input.permission"] svg:has(path[d^="M5.75 10.15L8 4.95"]),
+${R} [role="menuitem"] svg:has(path[d^="M5.75 10.15L8 4.95"]) {
+  color: #C86B0A !important;
 }
-${R} [data-slot="conversation.input.permission"] button:has(path[d^="M14 6.68994V4"]):hover {
-  background: rgba(27, 94, 145, 0.17) !important;
-  border-color: rgba(27, 94, 145, 0.44) !important;
-}
-${DARK} [data-slot="conversation.input.permission"] button:has(path[d^="M14 6.68994V4"]) {
-  color: #7DD3FC !important;
-  background: rgba(56, 189, 248, 0.14) !important;
-  border-color: rgba(56, 189, 248, 0.34) !important;
-}
-${DARK} [data-slot="conversation.input.permission"] button:has(path[d^="M14 6.68994V4"]):hover {
-  background: rgba(56, 189, 248, 0.23) !important;
-  border-color: rgba(56, 189, 248, 0.52) !important;
+${DARK} [data-slot="conversation.input.permission"] svg:has(path[d^="M5.75 10.15L8 4.95"]),
+${DARK} [role="menuitem"] svg:has(path[d^="M5.75 10.15L8 4.95"]) {
+  color: #F59E0B !important;
 }
 
-/* Tier 3 — Auto-Review (Experimental Topaz Amber) */
-${R} [data-slot="conversation.input.permission"] button:has(path[d^="M5.75 10.15L8 4.95"]) {
-  color: #B45309 !important;
-  background: rgba(217, 119, 6, 0.11) !important;
-  border-color: rgba(217, 119, 6, 0.32) !important;
+${R} [data-slot="conversation.input.permission"] svg:has(path[d="M8 4.5V10"]),
+${R} [role="menuitem"] svg:has(path[d="M8 4.5V10"]) {
+  color: #C8233E !important;
 }
-${R} [data-slot="conversation.input.permission"] button:has(path[d^="M5.75 10.15L8 4.95"]):hover {
-  background: rgba(217, 119, 6, 0.19) !important;
-  border-color: rgba(217, 119, 6, 0.48) !important;
+${DARK} [data-slot="conversation.input.permission"] svg:has(path[d="M8 4.5V10"]),
+${DARK} [role="menuitem"] svg:has(path[d="M8 4.5V10"]) {
+  color: #FF4D6D !important;
 }
-${DARK} [data-slot="conversation.input.permission"] button:has(path[d^="M5.75 10.15L8 4.95"]) {
-  color: #FBBF24 !important;
-  background: rgba(245, 158, 11, 0.16) !important;
-  border-color: rgba(245, 158, 11, 0.38) !important;
-}
-${DARK} [data-slot="conversation.input.permission"] button:has(path[d^="M5.75 10.15L8 4.95"]):hover {
-  background: rgba(245, 158, 11, 0.25) !important;
-  border-color: rgba(245, 158, 11, 0.56) !important;
-}
-
-/* Tier 4 — Danger Full-Access (High-Risk Scarlet Crimson Ruby) */
-${R} [data-slot="conversation.input.permission"] button:has(path[d="M8 4.5V10"]) {
-  color: #B82038 !important;
-  background: rgba(217, 38, 66, 0.12) !important;
-  border-color: rgba(217, 38, 66, 0.36) !important;
-}
-${R} [data-slot="conversation.input.permission"] button:has(path[d="M8 4.5V10"]):hover {
-  background: rgba(217, 38, 66, 0.20) !important;
-  border-color: rgba(217, 38, 66, 0.54) !important;
-}
-${DARK} [data-slot="conversation.input.permission"] button:has(path[d="M8 4.5V10"]) {
-  color: #FF758F !important;
-  background: rgba(232, 74, 95, 0.20) !important;
-  border-color: rgba(232, 74, 95, 0.46) !important;
-}
-${DARK} [data-slot="conversation.input.permission"] button:has(path[d="M8 4.5V10"]):hover {
-  background: rgba(232, 74, 95, 0.30) !important;
-  border-color: rgba(232, 74, 95, 0.66) !important;
-}
-
-/* Matching 4-tier icon accents inside the permission dropdown menu */
-${R} [role="menuitem"]:has(path[d^="M5.08545 8.13775"]) svg:first-of-type { color: #157A4B !important; }
-${DARK} [role="menuitem"]:has(path[d^="M5.08545 8.13775"]) svg:first-of-type { color: #6EE7B7 !important; }
-${R} [role="menuitem"]:has(path[d^="M14 6.68994V4"]) svg:first-of-type { color: #1B5E91 !important; }
-${DARK} [role="menuitem"]:has(path[d^="M14 6.68994V4"]) svg:first-of-type { color: #7DD3FC !important; }
-${R} [role="menuitem"]:has(path[d^="M5.75 10.15L8 4.95"]) svg:first-of-type { color: #B45309 !important; }
-${DARK} [role="menuitem"]:has(path[d^="M5.75 10.15L8 4.95"]) svg:first-of-type { color: #FBBF24 !important; }
-${R} [role="menuitem"]:has(path[d="M8 4.5V10"]) svg:first-of-type { color: #B82038 !important; }
-${DARK} [role="menuitem"]:has(path[d="M8 4.5V10"]) svg:first-of-type { color: #FF758F !important; }
 
 ${ORN}[data-flandre-composer-ornaments="1"] [data-composer-seat] [data-composer-card]::after {
   content: "";
