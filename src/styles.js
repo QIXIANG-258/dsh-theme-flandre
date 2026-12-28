@@ -520,8 +520,7 @@ ${R}[data-flandre-chat-pixel="1"] .fl-wallpaper-chat {
 
 /* Smooth gentle bottom softening on Hero without harsh mid-canvas band break */
 .fl-canvas-wallpaper[data-mode="hero"] .fl-wallpaper-hero,
-.fl-canvas-wallpaper[data-mode="hero"] .fl-wallpaper-video,
-.fl-canvas-wallpaper[data-mode="hero"] .fl-wallpaper-atmosphere {
+.fl-canvas-wallpaper[data-mode="hero"] .fl-wallpaper-video {
   -webkit-mask-image: linear-gradient(
     to bottom,
     rgba(0, 0, 0, 1) 0%,
@@ -549,6 +548,20 @@ ${R}[data-flandre-chat-pixel="1"] .fl-wallpaper-chat {
   contain: strict;
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 1) 86%,
+    rgba(0, 0, 0, 0.42) 96%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 1) 86%,
+    rgba(0, 0, 0, 0.42) 96%,
+    rgba(0, 0, 0, 0) 100%
+  );
 }
 
 /* Hardware-decoded H.264 MP4 live Hero wallpaper layer (zero VP8 color banding & zero CPU decode load) */
