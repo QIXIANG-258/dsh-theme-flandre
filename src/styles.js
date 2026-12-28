@@ -568,6 +568,7 @@ ${R}[data-flandre-chat-pixel="1"] .fl-wallpaper-chat {
   right: 0;
   bottom: 0;
   height: 140px;
+  z-index: 2;
   pointer-events: none;
   background: linear-gradient(
     to top,
@@ -575,6 +576,38 @@ ${R}[data-flandre-chat-pixel="1"] .fl-wallpaper-chat {
     rgba(var(--fl-bottom-scrim-rgb, 14, 8, 10), 0.88) 38px,
     rgba(var(--fl-bottom-scrim-rgb, 14, 8, 10), 0.48) 76px,
     transparent 136px
+  );
+}
+
+/* Light mode low/0% parchment readability: frameless centered morning-mist feather veil (Scheme 1).
+   Tracks the exact conversation text column width (--dsh-chat-content-width) with zero hard borders,
+   keeping outer wallpaper artwork vivid while lifting the central reading corridor cleanly at 0 GPU scroll cost. */
+${LIGHT}[data-flandre-col-clear="1"] .fl-canvas-wallpaper[data-mode="active"] .fl-wallpaper-wash {
+  opacity: calc(var(--fl-wash-opacity, 0.30) * 0.72);
+}
+
+${LIGHT}[data-flandre-low-col="1"] .fl-canvas-wallpaper[data-mode="active"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: min(calc(var(--dsh-chat-content-width, var(--fl-col-max-width, 780px)) + 260px), 100%);
+  transform: translateX(-50%);
+  z-index: 1;
+  pointer-events: none;
+  opacity: clamp(0, calc((28 - var(--fl-col-opacity, 0)) / 28), 1);
+  transition: opacity 0.22s ease, width 0.16s ease;
+  background: linear-gradient(
+    90deg,
+    rgba(250, 244, 238, 0.00) 0%,
+    rgba(250, 244, 238, 0.14) 7%,
+    rgba(250, 244, 238, 0.78) 16%,
+    rgba(250, 244, 238, 0.90) 26%,
+    rgba(250, 244, 238, 0.90) 74%,
+    rgba(250, 244, 238, 0.78) 84%,
+    rgba(250, 244, 238, 0.14) 93%,
+    rgba(250, 244, 238, 0.00) 100%
   );
 }
 
@@ -1358,7 +1391,7 @@ ${R}[data-flandre-brand="1"] [data-flandre-running-prism="1"]::after {
 /* ── 7.5 Low/0% Opacity Technical Block Readability Floor (Code, Tables, Thinking, Tool Calls) ── */
 /* Paint-only translucent tint (ZERO per-item backdrop-filter & ZERO padding/border layout shift!)
    Prevents GPU DirectComposition render-pass overflow & scroll height jumps in long multi-tool sessions. */
-${R}[data-flandre-col-clear="1"] [data-phase="active"] [data-chat-group-part="response"] {
+${DARK}[data-flandre-col-clear="1"] [data-phase="active"] [data-chat-group-part="response"] {
   text-shadow: 0 1px 6px color-mix(in srgb, var(--fl-wash-base) 70%, transparent);
 }
 
