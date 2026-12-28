@@ -532,7 +532,7 @@ export function installComposerCompanion(store, isAiRunning) {
     const hero = isHeroNow()
     let anchorEl = cardEl
     if (hero && cfg.heroShowcase && seatEl && seatEl.isConnected) {
-      const trayRow = seatEl.querySelector(':scope > div > div:has(> button[aria-haspopup="menu"])')
+      const trayRow = seatEl.querySelector('div:has(> button[aria-haspopup="menu"]):has([data-slot="conversation.hero.agentPreset"])')
       if (trayRow) anchorEl = trayRow
     }
     const rect = anchorEl.getBoundingClientRect()

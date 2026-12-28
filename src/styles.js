@@ -1293,12 +1293,13 @@ ${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-conversation-scro
   padding-bottom: clamp(18px, 3vh, 30px) !important;
 }
 
-${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] > div {
+/* composerHero (depth-agnostic across DSH display:contents slot wrappers; strictly non-nested :has!) */
+${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] div:has(> div > button[aria-haspopup="menu"]):has([data-composer-card]) {
   padding-bottom: 4px !important;
   gap: 0 !important;
 }
 
-${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] > div > div:has([data-slot="conversation.hero.brand.mark"]) {
+${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] div:has(> div > button[aria-haspopup="menu"]):has([data-composer-card]) > div:has([data-slot="conversation.hero.brand.mark"]) {
   margin-bottom: 10px;
 }
 
@@ -1333,8 +1334,9 @@ ${R}[data-flandre-hero-showcase="1"][data-flandre-custom-headline="1"] [data-pha
 
 /* AGY Double-Shelled Outer Cradle — Top Context Strip (Workspace folder + Agent mode) fused cleanly over the inner card.
    Concentric geometry: Outer radius 22px - 6px bezel padding = Inner composer card radius 16px! */
-${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] > div > div:has(> button[aria-haspopup="menu"]) {
+${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] div:has(> button[aria-haspopup="menu"]):has([data-slot="conversation.hero.agentPreset"]) {
   box-sizing: border-box;
+  width: auto !important;
   margin: 0 calc(var(--dsh-composer-side-clearance, 16px) - 6px) 0 !important;
   padding: 7px 14px 6px 14px !important;
   min-height: 36px;
@@ -1353,7 +1355,7 @@ ${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] > 
   transition: background-color 0.22s ease, border-color 0.22s ease;
 }
 
-${DARK}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] > div > div:has(> button[aria-haspopup="menu"]) {
+${DARK}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] div:has(> button[aria-haspopup="menu"]):has([data-slot="conversation.hero.agentPreset"]) {
   border-color: rgba(216, 182, 128, 0.28);
   background: rgba(18, 11, 15, 0.78);
   box-shadow:
@@ -1362,20 +1364,21 @@ ${DARK}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat]
 }
 
 /* Crisp high-contrast workspace & mode selector buttons inside the AGY top tray */
-${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] > div > div:has(> button[aria-haspopup="menu"]) button {
+${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] div:has(> button[aria-haspopup="menu"]):has([data-slot="conversation.hero.agentPreset"]) button {
   color: var(--dsw-alias-label-primary) !important;
   font-weight: 500;
   border-radius: 8px;
   transition: background-color 0.16s ease, color 0.16s ease;
 }
 
-${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] > div > div:has(> button[aria-haspopup="menu"]) button:hover {
+${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] div:has(> button[aria-haspopup="menu"]):has([data-slot="conversation.hero.agentPreset"]) button:hover {
   background: color-mix(in srgb, var(--fl-accent-soft) 72%, var(--fl-paper-base)) !important;
 }
 
 /* AGY Double-Shelled Outer Cradle — Lower Bezel Shell hugging [data-composer-card] with 6px concentric inset */
-${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] > div > div:has(> [data-composer-card]) {
+${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] div:has(> [data-composer-card]) {
   box-sizing: border-box;
+  width: auto !important;
   margin: 0 calc(var(--dsh-composer-side-clearance, 16px) - 6px) !important;
   padding: 0 6px 6px 6px !important;
   border-radius: 0 0 22px 22px !important;
@@ -1390,26 +1393,26 @@ ${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] > 
   transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
-${DARK}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] > div > div:has(> [data-composer-card]) {
+${DARK}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] div:has(> [data-composer-card]) {
   border-color: rgba(216, 182, 128, 0.28);
   background: rgba(18, 11, 15, 0.78);
   box-shadow: 0 16px 40px rgba(4, 1, 3, 0.50);
 }
 
 /* Cohesive hover/focus lift across BOTH halves of the AGY outer cradle */
-${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] > div:has([data-composer-card]:hover) > div:has(> button[aria-haspopup="menu"]),
-${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] > div:has([data-composer-card]:focus-within) > div:has(> button[aria-haspopup="menu"]),
-${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] > div:has([data-composer-card]:hover) > div:has(> [data-composer-card]),
-${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] > div:has([data-composer-card]:focus-within) > div:has(> [data-composer-card]) {
-  background: rgba(242, 231, 218, 0.88);
+${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat]:has([data-composer-card]:hover) div:has(> button[aria-haspopup="menu"]):has([data-slot="conversation.hero.agentPreset"]),
+${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat]:has([data-composer-card]:focus-within) div:has(> button[aria-haspopup="menu"]):has([data-slot="conversation.hero.agentPreset"]),
+${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat]:has([data-composer-card]:hover) div:has(> [data-composer-card]),
+${R}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat]:has([data-composer-card]:focus-within) div:has(> [data-composer-card]) {
+  background: rgba(240, 229, 215, 0.90);
   border-color: rgba(158, 116, 56, 0.48);
 }
 
-${DARK}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] > div:has([data-composer-card]:hover) > div:has(> button[aria-haspopup="menu"]),
-${DARK}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] > div:has([data-composer-card]:focus-within) > div:has(> button[aria-haspopup="menu"]),
-${DARK}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] > div:has([data-composer-card]:hover) > div:has(> [data-composer-card]),
-${DARK}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat] > div:has([data-composer-card]:focus-within) > div:has(> [data-composer-card]) {
-  background: rgba(23, 14, 19, 0.88);
+${DARK}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat]:has([data-composer-card]:hover) div:has(> button[aria-haspopup="menu"]):has([data-slot="conversation.hero.agentPreset"]),
+${DARK}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat]:has([data-composer-card]:focus-within) div:has(> button[aria-haspopup="menu"]):has([data-slot="conversation.hero.agentPreset"]),
+${DARK}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat]:has([data-composer-card]:hover) div:has(> [data-composer-card]),
+${DARK}[data-flandre-hero-showcase="1"] [data-phase="hero"] [data-composer-seat]:has([data-composer-card]:focus-within) div:has(> [data-composer-card]) {
+  background: rgba(22, 13, 18, 0.90);
   border-color: rgba(216, 182, 128, 0.42);
 }
 
