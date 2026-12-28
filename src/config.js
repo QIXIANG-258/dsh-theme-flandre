@@ -16,7 +16,7 @@ export const HERO_DARK_PRESETS = [
     id: 'crymachina',
     label: 'CRYMACHINA 蓝夜圣殿',
     file: 'hero-dark-crymachina.webp',
-    animatedFile: 'hero-dark-crymachina-live.webp',
+    videoFile: 'hero-dark-crymachina.mp4',
     pos: 'right center',
   },
   { id: 'classic', label: '经典 · 露台夜湖', file: 'wallpaper-dark.webp', pos: 'right center' },
@@ -24,13 +24,20 @@ export const HERO_DARK_PRESETS = [
 
 export const HERO_LIGHT_PRESETS = [
   {
+    id: 'colonnade',
+    label: '晨光回廊（默认）',
+    file: 'hero-light-colonnade.webp',
+    videoFile: 'hero-light-colonnade.mp4',
+    pos: '76% 34%',
+  },
+  {
     id: 'patisserie',
-    label: '午后甜点书屋（默认）',
+    label: '午后甜点书屋',
     file: 'hero-light-patisserie.webp',
-    animatedFile: 'hero-light-patisserie-live.webp',
+    videoFile: 'hero-light-patisserie.mp4',
     pos: '46% 36%',
   },
-  { id: 'classic', label: '经典 · 雾湖白玫瑰', file: 'wallpaper-light.webp', pos: 'right center' },
+  { id: 'classic', label: '经典 · 雾湖白玫瑰', file: 'wallpaper-light.webp', pos: 'right center', wide: true, sub: '经典 2K 静态插画' },
 ]
 
 export const CHAT_DARK_PRESETS = [
@@ -85,13 +92,13 @@ const VALID_CHIBI = new Set(CHIBI_STYLE_PRESETS.map((x) => x.id))
 const VALID_PARCHMENT_CHIBI = new Set(PARCHMENT_CHIBI_PRESETS.map((x) => x.id))
 
 export const DEFAULT_SETTINGS = Object.freeze({
-  prefsVersion: 11,
+  prefsVersion: 12,
   enabled: true,
   // Wallpaper galleries (Hero character spotlight vs Active Chat blood-moon lake)
   wallpaperEnabled: true,
   heroDarkWallpaper: 'crymachina',
   heroDarkAnimated: true,
-  heroLightWallpaper: 'patisserie',
+  heroLightWallpaper: 'colonnade',
   heroLightAnimated: true,
   chatDarkWallpaper: 'bloodmoon-agy',
   chatLightWallpaper: 'hall-agy',
@@ -268,6 +275,10 @@ export function createThemeStore() {
         if (ver < 11 && parsed.wallpaperWashLight === 30) {
           // Upgrade legacy 30% light chat wash to 76% high-key pastel wash (Scheme 3) so text stays crisp even at 0% paper
           parsed.wallpaperWashLight = DEFAULT_SETTINGS.wallpaperWashLight
+        }
+        if (ver < 12 && (parsed.heroLightWallpaper === 'patisserie' || parsed.heroLightWallpaper === 'classic')) {
+          // Promote new Sunlit Colonnade (0.65x H.264 optical-flow live cover) as Light Hero default
+          parsed.heroLightWallpaper = DEFAULT_SETTINGS.heroLightWallpaper
         }
         parsed.prefsVersion = DEFAULT_SETTINGS.prefsVersion
       }

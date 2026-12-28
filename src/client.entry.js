@@ -65,6 +65,18 @@ function resolveAssetUrl(ctx, fileName) {
   return rel
 }
 
+function resolveMediaUrl(fileName) {
+  const rel = `flandre-media/${fileName}`
+  try {
+    if (typeof document !== 'undefined' && document.baseURI) {
+      return new URL(rel, document.baseURI).href
+    }
+  } catch {
+    // fallback below
+  }
+  return `/${rel}`
+}
+
 function isAnySessionRunning(ctx) {
   try {
     const sessions = ctx.get?.('sessions')
@@ -130,6 +142,7 @@ export function apply(ctx, React) {
 
   const assets = {
     assetUrl,
+    mediaUrl: resolveMediaUrl,
     avatarIcon: assetUrl('flandre-avatar.webp'),
     grainTile: assetUrl('grain.webp'),
     caretIdle: assetUrl('caret-idle.webp'),
@@ -285,10 +298,8 @@ export function apply(ctx, React) {
     const chibi = assets.resolveChibi(cfg.chibiStyle)
     const parchmentChibi = assets.resolveParchmentChibi(cfg.parchmentChibiStyle)
 
-    const heroDarkFile = (cfg.heroDarkAnimated && heroDark.animatedFile) ? heroDark.animatedFile : heroDark.file
-    const heroLightFile = (cfg.heroLightAnimated && heroLight.animatedFile) ? heroLight.animatedFile : heroLight.file
-    const heroDarkUrl = assetUrl(heroDarkFile)
-    const heroLightUrl = assetUrl(heroLightFile)
+    const heroDarkUrl = assetUrl(heroDark.file)
+    const heroLightUrl = assetUrl(heroLight.file)
     const chatDarkUrl = chatDark.file ? assetUrl(chatDark.file) : heroDarkUrl
     const chatLightUrl = chatLight.file ? assetUrl(chatLight.file) : heroLightUrl
     const chatPixel = isDark ? Boolean(chatDark.pixel) : Boolean(chatLight.pixel)
@@ -435,6 +446,10 @@ export function apply(ctx, React) {
 
   const ui = createUiComponents(React, store, assets, {
     setTheme: (id) => { ctx.theme.setTheme(id) },
+    getScheme: () => (ctx.theme.getTheme()?.active?.colorScheme === 'dark' ? 'dark' : 'light'),
+    subscribeScheme: (fn) => ctx.on('theme/change', () => {
+      fn(ctx.theme.getTheme()?.active?.colorScheme === 'dark' ? 'dark' : 'light')
+    }),
   })
 
   ctx.slots.inject('conversation.hero.frame', () =>

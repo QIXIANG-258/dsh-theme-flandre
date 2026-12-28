@@ -519,7 +519,8 @@ ${R}[data-flandre-chat-pixel="1"] .fl-wallpaper-chat {
 }
 
 /* Smooth gentle bottom softening on Hero without harsh mid-canvas band break */
-.fl-canvas-wallpaper[data-mode="hero"] .fl-wallpaper-hero {
+.fl-canvas-wallpaper[data-mode="hero"] .fl-wallpaper-hero,
+.fl-canvas-wallpaper[data-mode="hero"] .fl-wallpaper-video {
   -webkit-mask-image: linear-gradient(
     to bottom,
     rgba(0, 0, 0, 1) 0%,
@@ -534,6 +535,30 @@ ${R}[data-flandre-chat-pixel="1"] .fl-wallpaper-chat {
     rgba(0, 0, 0, 0.68) 82%,
     rgba(0, 0, 0, 0.24) 100%
   );
+}
+
+/* Hardware-decoded H.264 MP4 live Hero wallpaper layer (zero VP8 color banding & zero CPU decode load) */
+.fl-wallpaper-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  transition: opacity 0.34s ease;
+}
+
+.fl-wallpaper-video[data-ready="1"] {
+  opacity: 1;
+}
+
+${R}[data-flandre-wp-blur="1"] .fl-wallpaper-video {
+  filter: blur(var(--fl-wallpaper-blur, 0px));
+  transform: translate3d(0, 0, 0) scale(var(--fl-wallpaper-scale, 1));
 }
 
 .fl-wallpaper-wash {

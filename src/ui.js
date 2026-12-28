@@ -48,6 +48,15 @@ export function createUiComponents(React, store, assets, themeApi) {
     return running
   }
 
+  function useColorScheme() {
+    const [scheme, setScheme] = React.useState(() => (themeApi && typeof themeApi.getScheme === 'function' ? themeApi.getScheme() : 'dark'))
+    React.useEffect(() => {
+      if (!themeApi || typeof themeApi.subscribeScheme !== 'function') return undefined
+      return themeApi.subscribeScheme(setScheme)
+    }, [])
+    return scheme
+  }
+
   function shortLabel(label, compact) {
     let out = String(label || '')
       .replace(/（默认）/g, '')
@@ -72,7 +81,7 @@ export function createUiComponents(React, store, assets, themeApi) {
     const selectedItem = items.find((x) => x.id === props.value) || null
     const selectedSupportsMotion =
       kind === 'wallpaper'
-      && Boolean(selectedItem && selectedItem.animatedFile)
+      && Boolean(selectedItem && (selectedItem.videoFile || selectedItem.animatedFile))
       && typeof props.onAnimatedChange === 'function'
 
     return h(
@@ -94,8 +103,8 @@ export function createUiComponents(React, store, assets, themeApi) {
         items.map((item) => {
           const active = props.value === item.id
           const isFollow = kind === 'wallpaper' && !item.file
-          const isWideFollow = isFollow && items.length > 1 && items.length % 2 === 1
-          const supportsMotion = kind === 'wallpaper' && Boolean(item.animatedFile)
+          const isWideCard = (isFollow || Boolean(item.wide)) && items.length > 1 && items.length % 2 === 1
+          const supportsMotion = kind === 'wallpaper' && Boolean(item.videoFile || item.animatedFile)
           const isAnimated = kind === 'wallpaper' && /动态/.test(item.label || '')
           const isDefault = /默认/.test(item.label || '')
           const thumbFile = kind === 'chibi' ? item.idle : (item.file || props.fallbackFile)
@@ -125,7 +134,7 @@ export function createUiComponents(React, store, assets, themeApi) {
               'data-kind': kind,
               'data-active': active ? '1' : '0',
               'data-follow': isFollow ? '1' : '0',
-              'data-wide': isWideFollow ? '1' : '0',
+              'data-wide': isWideCard ? '1' : '0',
               title: item.label,
               onClick: () => { props.onChange(item.id) },
             },
@@ -150,7 +159,7 @@ export function createUiComponents(React, store, assets, themeApi) {
                       )
                     : null,
                   badgeEl,
-                  active && !isWideFollow
+                  active && !isWideCard
                     ? h('span', { className: 'fl-vcard-check', 'aria-hidden': 'true' }, '✓')
                     : null,
                 )
@@ -173,15 +182,15 @@ export function createUiComponents(React, store, assets, themeApi) {
                     ? h('span', { className: 'fl-vcard-check', 'aria-hidden': 'true' }, '✓')
                     : null,
                 ),
-            isWideFollow
+            isWideCard
               ? h(
                   'span',
                   { className: 'fl-vcard-wide-meta' },
                   h('span', { className: 'fl-vcard-caption' }, shortLabel(item.label, false)),
-                  h('span', { className: 'fl-vcard-sub' }, '与当前首页所选壁纸自动同步'),
+                  h('span', { className: 'fl-vcard-sub' }, item.sub || '与当前首页所选壁纸自动同步'),
                 )
               : h('span', { className: 'fl-vcard-caption' }, shortLabel(item.label, compactCaption)),
-            isWideFollow && active
+            isWideCard && active
               ? h('span', { className: 'fl-vcard-check fl-vcard-check-inline', 'aria-hidden': 'true' }, '✓')
               : null,
           )
@@ -318,14 +327,99 @@ export function createUiComponents(React, store, assets, themeApi) {
     return h(React.Fragment, null, props.children)
   }
 
+  /* ── Hardware-decoded H.264 MP4 Live Wallpaper Layer (zero banding, auto-pauses when hidden or reduced-motion) ── */
+  function FlandreHeroVideo(props) {
+    const videoRef = React.useRef(null)
+    const [readySrc, setReadySrc] = React.useState('')
+    const ready = readySrc === props.src
+    const [reducedMotion, setReducedMotion] = React.useState(() => {
+      try {
+        return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      } catch {
+        return false
+      }
+    })
+
+    React.useEffect(() => {
+      if (typeof window === 'undefined' || !window.matchMedia) return undefined
+      const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+      const onChange = () => { setReducedMotion(mq.matches) }
+      mq.addEventListener?.('change', onChange)
+      return () => { mq.removeEventListener?.('change', onChange) }
+    }, [])
+
+    React.useEffect(() => {
+      const v = videoRef.current
+      if (!v || reducedMotion) return undefined
+      const syncPlay = () => {
+        if (typeof document !== 'undefined' && document.hidden) {
+          try { v.pause() } catch {}
+        } else {
+          const p = v.play()
+          if (p && typeof p.catch === 'function') p.catch(() => {})
+        }
+      }
+      syncPlay()
+      if (typeof document === 'undefined') return undefined
+      document.addEventListener('visibilitychange', syncPlay)
+      return () => {
+        document.removeEventListener('visibilitychange', syncPlay)
+        try { v.pause() } catch {}
+      }
+    }, [props.src, reducedMotion])
+
+    if (reducedMotion || !props.src) return null
+
+    return h('video', {
+      ref: videoRef,
+      key: props.src,
+      className: 'fl-wallpaper-video',
+      'data-ready': ready ? '1' : '0',
+      style: props.objectPosition ? { objectPosition: props.objectPosition } : undefined,
+      src: props.src,
+      autoPlay: true,
+      loop: true,
+      muted: true,
+      playsInline: true,
+      preload: 'auto',
+      disablePictureInPicture: true,
+      disableRemotePlayback: true,
+      onPlaying: () => { setReadySrc(props.src) },
+      onCanPlay: () => {
+        const v = videoRef.current
+        if (v && v.paused && !(typeof document !== 'undefined' && document.hidden)) {
+          const p = v.play()
+          if (p && typeof p.catch === 'function') p.catch(() => {})
+        }
+      },
+      onError: () => { setReadySrc('') },
+    })
+  }
+
   /* ── 1. conversation.hero.frame (HOC slot: Hero quote pill & optional Hero sticker) ── */
   function FlandreHeroFrame(props) {
     const settings = useThemeSettings()
+    const scheme = useColorScheme()
     const isHero = Boolean(props.hero)
 
     if (!settings.enabled) {
       return h(React.Fragment, null, props.children)
     }
+
+    const isDark = scheme === 'dark'
+    const heroPreset = (isDark ? HERO_DARK_PRESETS : HERO_LIGHT_PRESETS)
+      .find((x) => x.id === (isDark ? settings.heroDarkWallpaper : settings.heroLightWallpaper))
+      || (isDark ? HERO_DARK_PRESETS[0] : HERO_LIGHT_PRESETS[0])
+    const chatPreset = (isDark ? CHAT_DARK_PRESETS : CHAT_LIGHT_PRESETS)
+      .find((x) => x.id === (isDark ? settings.chatDarkWallpaper : settings.chatLightWallpaper))
+      || (isDark ? CHAT_DARK_PRESETS[0] : CHAT_LIGHT_PRESETS[0])
+    const wantsHeroAnimated = isDark ? settings.heroDarkAnimated : settings.heroLightAnimated
+    const showHeroVideo = Boolean(
+      settings.wallpaperEnabled
+      && wantsHeroAnimated
+      && heroPreset.videoFile
+      && (isHero || !chatPreset.file),
+    )
 
     return h(
       React.Fragment,
@@ -340,6 +434,12 @@ export function createUiComponents(React, store, assets, themeApi) {
             },
             h('div', { className: 'fl-wallpaper-img fl-wallpaper-hero' }),
             h('div', { className: 'fl-wallpaper-img fl-wallpaper-chat' }),
+            showHeroVideo
+              ? h(FlandreHeroVideo, {
+                  src: assets.mediaUrl(heroPreset.videoFile),
+                  objectPosition: isHero ? (heroPreset.pos || 'right center') : 'center center',
+                })
+              : null,
             h('div', { className: 'fl-wallpaper-wash' }),
             h('div', { className: 'fl-wallpaper-vignette' }),
           )
@@ -665,7 +765,7 @@ export function createUiComponents(React, store, assets, themeApi) {
           }),
           h(VisualGalleryPicker, {
             kind: 'wallpaper',
-            label: '浅色首页人物壁纸（甜点书屋 / 雾湖白玫瑰）',
+            label: '浅色首页人物壁纸（晨光回廊 / 午后甜点书屋 / 雾湖白玫瑰）',
             items: HERO_LIGHT_PRESETS,
             value: settings.heroLightWallpaper,
             animated: settings.heroLightAnimated,

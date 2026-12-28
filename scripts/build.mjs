@@ -58,22 +58,36 @@ ${chunks.join('\n\n')}
 fs.mkdirSync(path.dirname(OUT), { recursive: true })
 fs.writeFileSync(OUT, bundle, 'utf8')
 
-// Verify 1:1 asset integrity between src/ references and lib/assets/
+// Verify 1:1 asset integrity between src/ references and lib/assets/ + lib/media/
 const assetsDir = path.join(ROOT, 'lib', 'assets')
-const onDisk = new Set(fs.readdirSync(assetsDir))
-const referenced = new Set()
+const mediaDir = path.join(ROOT, 'lib', 'media')
+const onDiskAssets = new Set(fs.readdirSync(assetsDir))
+const onDiskMedia = new Set(fs.existsSync(mediaDir) ? fs.readdirSync(mediaDir) : [])
+const refAssets = new Set()
+const refMedia = new Set()
 for (const file of ['config.js', 'client.entry.js']) {
   const srcText = fs.readFileSync(path.join(SRC, file), 'utf8')
   for (const m of srcText.matchAll(/['"]([a-z0-9-]+\.(?:webp|png))['"]/gi)) {
-    referenced.add(m[1])
+    refAssets.add(m[1])
+  }
+  for (const m of srcText.matchAll(/['"]([a-z0-9-]+\.mp4)['"]/gi)) {
+    refMedia.add(m[1])
   }
 }
-const missing = [...referenced].filter((f) => !onDisk.has(f))
-const unused = [...onDisk].filter((f) => !referenced.has(f))
-if (missing.length) {
-  throw new Error(`Missing assets in lib/assets: ${missing.join(', ')}`)
+const missingAssets = [...refAssets].filter((f) => !onDiskAssets.has(f))
+const unusedAssets = [...onDiskAssets].filter((f) => !refAssets.has(f))
+const missingMedia = [...refMedia].filter((f) => !onDiskMedia.has(f))
+const unusedMedia = [...onDiskMedia].filter((f) => !refMedia.has(f))
+if (missingAssets.length) {
+  throw new Error(`Missing assets in lib/assets: ${missingAssets.join(', ')}`)
 }
-if (unused.length) {
-  console.warn(`Warning: unreferenced files in lib/assets: ${unused.join(', ')}`)
+if (missingMedia.length) {
+  throw new Error(`Missing media in lib/media: ${missingMedia.join(', ')}`)
 }
-console.log(`Built ${OUT} (${Buffer.byteLength(bundle, 'utf8')} bytes, ${onDisk.size} assets verified)`)
+if (unusedAssets.length) {
+  console.warn(`Warning: unreferenced files in lib/assets: ${unusedAssets.join(', ')}`)
+}
+if (unusedMedia.length) {
+  console.warn(`Warning: unreferenced files in lib/media: ${unusedMedia.join(', ')}`)
+}
+console.log(`Built ${OUT} (${Buffer.byteLength(bundle, 'utf8')} bytes, ${onDiskAssets.size} assets + ${onDiskMedia.size} MP4 videos verified)`)
