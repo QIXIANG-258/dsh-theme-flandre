@@ -19,7 +19,14 @@ export const HERO_DARK_PRESETS = [
     videoFile: 'hero-dark-crymachina.mp4',
     pos: 'right center',
   },
-  { id: 'classic', label: '经典 · 露台夜湖', file: 'wallpaper-dark.webp', pos: 'right center' },
+  {
+    id: 'patisserie',
+    label: '夜色甜点书屋',
+    file: 'hero-dark-patisserie.webp',
+    videoFile: 'hero-dark-patisserie.mp4',
+    pos: '46% 36%',
+  },
+  { id: 'classic', label: '经典 · 露台夜湖', file: 'wallpaper-dark.webp', pos: 'right center', wide: true, sub: '经典 2K 静态插画' },
 ]
 
 export const HERO_LIGHT_PRESETS = [

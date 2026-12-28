@@ -996,8 +996,8 @@ export function createUiComponents(React, store, assets, themeApi) {
             onChange: (v) => { store.updateSettings({ heroShowcase: v }) },
           }),
           h(ToggleControl, {
-            label: '首页实时氛围粒子层（体积晨光 / 飘叶 / 魔法星尘）',
-            hint: '按当前首页封面自动匹配实时粒子，仅在首页生效，进入对话自动零占用休眠',
+            label: '首页实时氛围粒子层（晨光 / 飘叶 / 夜雨 / 星尘）',
+            hint: '按当前首页封面自动匹配实时氛围（含夜色甜点书屋细雨与水洼涟漪），仅在首页生效，进入对话自动休眠',
             checked: settings.showHeroAtmosphere,
             onChange: (v) => { store.updateSettings({ showHeroAtmosphere: v }) },
           }),
@@ -1537,7 +1537,7 @@ export function createUiComponents(React, store, assets, themeApi) {
           }),
           h(ToggleControl, {
             label: '首页实时氛围粒子层',
-            hint: '晨光体积光尘 / 书屋飘落秋叶 / 蓝夜魔力星尘（对话零占用）',
+            hint: '晨光体积光尘 / 书屋飘落秋叶 / 夜雨涟漪 / 蓝夜星尘（对话零占用）',
             checked: settings.showHeroAtmosphere,
             onChange: (v) => { store.updateSettings({ showHeroAtmosphere: v }) },
           }),
