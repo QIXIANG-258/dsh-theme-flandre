@@ -504,6 +504,10 @@ export function apply(ctx, React) {
     subscribeScheme: (fn) => ctx.on('theme/change', () => {
       fn(ctx.theme.getTheme()?.active?.colorScheme === 'dark' ? 'dark' : 'light')
     }),
+    getPreference: () => (ctx.theme.getTheme()?.preference || 'system'),
+    subscribePreference: (fn) => ctx.on('theme/change', () => {
+      fn(ctx.theme.getTheme()?.preference || 'system')
+    }),
   })
 
   ctx.slots.inject('conversation.hero.frame', () =>

@@ -10,7 +10,7 @@
 
 [![npm version](https://img.shields.io/npm/v/dsh-theme-flandre?color=B8293D&label=npm)](https://www.npmjs.com/package/dsh-theme-flandre)
 [![GitHub Release](https://img.shields.io/github/v/release/QIXIANG-258/dsh-theme-flandre?color=D8B680&label=release&labelColor=2A151B)](https://github.com/QIXIANG-258/dsh-theme-flandre/releases/latest)
-[![DSH Compatibility](https://img.shields.io/badge/DSH-0.3.x%20%7C%200.4.0--rc.1-D8B680?labelColor=2A151B)](https://github.com/QIXIANG-258/dsh-theme-flandre)
+[![DSH Compatibility](https://img.shields.io/badge/DSH-0.2.2--rc.5%2B%20%7C%200.3.x%20%7C%200.4.0--rc.1-D8B680?labelColor=2A151B)](https://github.com/QIXIANG-258/dsh-theme-flandre)
 [![Scroll Performance](https://img.shields.io/badge/Scroll-226--235%20FPS%20%7C%200%20LT-52B788?labelColor=1B1316)](#5-性能加固架构零空闲开销--零滚动长任务)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6FA9D8?labelColor=1B1316)](./LICENSE)
 
@@ -73,7 +73,7 @@
   - **B+C 液态晶面统计胶囊与精简底栏**：底部速度/缓存统计整合为单一液态晶面胶囊配纯金菱钻分隔，移除底栏重复标识与头像，运行态旋转圈同步改为绯红；
   - **图文消息彻底分离**：边框精准收敛到文本气泡 `[data-message-bubble]`，用户上传的图片附件独立右对齐悬浮并自带 `14px` 暗金画框与投影；
   - **紧凑液态晶面完成栏**：运行完成后的「已完成，用时 XX ∨」改为自适应宽度的纯金菱钻 `◆` 液态晶面胶囊 + 右侧渐隐暗金细线；低透 / `0%` 全透模式下自动为思考链、工具行、代码块和表格提供带留白的可读托底；
-  - **左上角水晶翼淡水印**：羊皮纸七彩水晶翼淡水印置于左上角（与右对齐首条消息及右下角 Q 版形成自然对角平衡，永不重叠）；
+  - **顶居中信头水晶翼淡水印**：羊皮纸七彩水晶翼淡水印居于顶部暗金细线正下方（`center top 14px`、`68×32px` 信头徽章对称构图，自带顶部留白，彻底避开左上角「载入历史…」与右对齐首条消息，切换 0% 全透零高度抖动）；
   - **底部统计栏通栏羽化深底渐变**：与右侧滚动条槽无缝衔接，确保全透壁纸下统计文字始终清晰；
 - **原生 DSH SVG 深度配色协调**：全量适配定时任务空态插画、拖拽上传浮层、文件类型图标、插件市场徽标、`ContextMeter` 占用圆环与工作区香槟金文件夹；
 - **Markdown 正文精修**：H1 渐变底线、H2 金菱形、紫红→绯红→金引用竖条、镂空菱形 `<hr>`、代码块暗金画框与 Shiki 七彩水晶语法高亮；
@@ -107,10 +107,13 @@
 
 | 项目 | 兼容状态 | 说明 |
 |---|---|---|
+| `@deepseek-ai/dsh` `0.2.2-rc.5` / `0.2.3-alpha.2+` | ✅ 实测兼容 | 内置 `ctx.theme` 兜底订阅，兼容无标准 `props.useTheme` 的早期 `0.2.2-rc.5` / `0.2.3-alpha.2` 与 `0.2.3-alpha.3+`（`<=0.2.1` 缺少宿主静态资产服务与 `WebResourceRoute`，不支持） |
 | `@deepseek-ai/dsh` `0.3.x` | ✅ 完全支持 | 实机 Web & Desktop 验证通过 |
 | `@deepseek-ai/dsh` `0.4.0-rc.1` | ✅ 完全支持 | `engines.dsh` 已声明并通过全量兼容测试 |
 | `dsh-better-sidebar` | ✅ 自动避让 | 右侧推拉/浮动面板动态让位，支持边缘拖拽改宽 |
 | `dsh-whale-widget`（桌宠插件） | ✅ 层级共存 | 悬浮微调抽屉自动压过桌宠捕获层，无点击穿透/误触 |
+
+> **本地媒体路由说明**：宿主入口 [lib/index.js](./lib/index.js) 在本地 `@deepseek-ai/dsh-host-webserver` 注册只读路由 `/flandre-media/<file>.mp4`（`auth: 'anonymous'`，仅按白名单提供插件内置的 4 路 MP4 封面，不访问其他路径）。
 
 ---
 
@@ -121,7 +124,7 @@
 无需手动编辑配置，DSH 会自动下载插件并写入 `dsh.profile.bundles`：
 
 ```bash
-# Web 端一键安装（或更新至最新 v0.4.2）
+# Web 端一键安装（或更新至最新 v0.4.3）
 dsh plugin --profile web add dsh-theme-flandre
 
 # Desktop 端一键安装（请先完全退出桌面端再执行）

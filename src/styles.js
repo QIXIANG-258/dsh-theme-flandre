@@ -1707,10 +1707,14 @@ ${ORN}:not([data-flandre-col-clear="1"]) [data-phase="active"] [data-chat-flow]:
     linear-gradient(90deg, transparent, var(--fl-orn-primary), transparent);
 }
 
-/* Subtle Scarlet Devil Mansion 7-crystal wing parchment watermark at top-left (always clear of right-aligned first user bubble & top-right Chibi!) */
+/* Subtle Scarlet Devil Mansion 7-crystal wing letterhead crest watermark at top-center beneath the gilded hairline */
+${ORN}[data-flandre-parchment-watermark="1"]:not([data-flandre-parchment-chibi="top"]) [data-phase="active"] [data-chat-flow]:not([data-step-process-content]) {
+  padding-top: 44px;
+}
+
 ${ORN}[data-flandre-parchment-watermark="1"]:not([data-flandre-col-clear="1"]) [data-phase="active"] [data-chat-flow]:not([data-step-process-content]) {
-  background-position: left 6px top 6px, right 6px top 6px, left 6px bottom 6px, right 6px bottom 6px, center top 6px, center bottom 6px, left 28px top 22px;
-  background-size: 28px 28px, 28px 28px, 28px 28px, 28px 28px, 46% 1px, 46% 1px, 92px 43px;
+  background-position: left 6px top 6px, right 6px top 6px, left 6px bottom 6px, right 6px bottom 6px, center top 6px, center bottom 6px, center top 14px;
+  background-size: 28px 28px, 28px 28px, 28px 28px, 28px 28px, 46% 1px, 46% 1px, 68px 32px;
   background-image:
     var(--fl-corner-tl),
     var(--fl-corner-tr),

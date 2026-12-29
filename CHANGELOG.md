@@ -2,6 +2,18 @@
 
 All notable changes to `dsh-theme-flandre` are documented in this file.
 
+## [0.4.3] - 2026-12-29
+
+### Fixed
+- **Top-Center Letterhead Crystal Wing Watermark (Zero Overlap with `载入历史…`)**: Relocated the subtle 7-crystal wing parchment watermark from top-left (`left 28px top 22px`, `92×43px`) to a symmetrical letterhead crest at `center top 14px` (`68×32px`) beneath the top gilded hairline, with a modest `+18px` top breathing inset (`padding-top: 44px`, preserved in `0%` clear mode so `64% ↔ 0%` and `90% ↔ 0%` maintain exact `|ΔH| === 0px`, and preserving `120px` in top-Chibi mode). Eliminates overlap with left-aligned `载入历史…` / status notices and right-aligned first user bubbles.
+
+### Compatibility
+- **Backward Compatibility Down to `@deepseek-ai/dsh@0.2.2-rc.5`**:
+  - Added `getPreference` / `subscribePreference` to the plugin `themeApi` and introduced `useResolvedTheme(props.useTheme)` in `FlandreBottomBar`, `FlandreSettingsSection`, and `FlandreFloatingTuner`, preserving the native `props.useTheme` hook with zero extra subscriptions on `>=0.2.3-alpha.3` while seamlessly falling back to `ctx.theme.getTheme()` + `ctx.on('theme/change')` on `0.2.2-rc.5` and `0.2.3-alpha.2`.
+  - Expanded `engines.dsh` using prerelease-aware semver ranges (`>=0.2.2-rc.5 <0.2.3-0 || >=0.2.3-alpha.2 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0 || >=0.4.0-rc.1 <0.5.0`).
+
+---
+
 ## [0.4.2] - 2026-12-28
 
 ### Fixed

@@ -1,5 +1,5 @@
 /**
- * dsh-theme-flandre — React UI components (v0.4.2, zero JSX compiler required).
+ * dsh-theme-flandre — React UI components (v0.4.3, zero JSX compiler required).
  *
  * 1. FlandreHeroFrame (`conversation.hero.frame` HOC slot):
  *    - Centered winged frosted Flandre quote pill on Hero
@@ -56,6 +56,37 @@ export function createUiComponents(React, store, assets, themeApi) {
       return themeApi.subscribeScheme(setScheme)
     }, [])
     return scheme
+  }
+
+  function useResolvedTheme(useThemeProp) {
+    const hasHook = typeof useThemeProp === 'function'
+    const snap = hasHook ? useThemeProp((s) => s) : null
+    const [fallback, setFallback] = React.useState(() => ({
+      scheme: themeApi && typeof themeApi.getScheme === 'function' ? themeApi.getScheme() : 'dark',
+      pref: themeApi && typeof themeApi.getPreference === 'function' ? themeApi.getPreference() : 'system',
+    }))
+    React.useEffect(() => {
+      if (hasHook || !themeApi) return undefined
+      const read = () => ({
+        scheme: typeof themeApi.getScheme === 'function' ? themeApi.getScheme() : 'dark',
+        pref: typeof themeApi.getPreference === 'function' ? themeApi.getPreference() : 'system',
+      })
+      const sync = () => {
+        const next = read()
+        setFallback((prev) => (prev.scheme === next.scheme && prev.pref === next.pref ? prev : next))
+      }
+      sync()
+      if (typeof themeApi.subscribeScheme === 'function') {
+        return themeApi.subscribeScheme(sync)
+      }
+      if (typeof themeApi.subscribePreference === 'function') {
+        return themeApi.subscribePreference(sync)
+      }
+      return undefined
+    }, [hasHook])
+    const scheme = snap?.active?.colorScheme || fallback.scheme
+    const pref = snap?.preference || fallback.pref
+    return { isDark: scheme === 'dark', pref }
   }
 
   function shortLabel(label, compact) {
@@ -667,9 +698,7 @@ export function createUiComponents(React, store, assets, themeApi) {
   function FlandreBottomBar(props) {
     const settings = useThemeSettings()
     const drawerOpen = useDrawerOpen()
-    const useTheme = props.useTheme
-    const snap = typeof useTheme === 'function' ? useTheme((s) => s) : null
-    const isDark = snap?.active?.colorScheme === 'dark'
+    const { isDark } = useResolvedTheme(props.useTheme)
 
     const strengthLabel = !settings.showOrnaments
       ? '花纹·关'
@@ -821,10 +850,7 @@ export function createUiComponents(React, store, assets, themeApi) {
 
   function FlandreSettingsSection(props) {
     const settings = useThemeSettings()
-    const useTheme = props.useTheme
-    const snap = typeof useTheme === 'function' ? useTheme((s) => s) : null
-    const pref = snap?.preference || 'system'
-    const isDark = snap?.active?.colorScheme === 'dark'
+    const { isDark, pref } = useResolvedTheme(props.useTheme)
     const washKey = isDark ? 'wallpaperWashDark' : 'wallpaperWashLight'
     const washValue = isDark ? settings.wallpaperWashDark : settings.wallpaperWashLight
 
@@ -878,7 +904,7 @@ export function createUiComponents(React, store, assets, themeApi) {
             h(
               'div',
               { className: 'fl-native-banner-title' },
-              isDark ? '绯夜地下室 · 暗色双态（v0.4.2）' : '绯红羊皮纸 · 浅色双态（v0.4.2）',
+              isDark ? '绯夜地下室 · 暗色双态（v0.4.3）' : '绯红羊皮纸 · 浅色双态（v0.4.3）',
             ),
             h(
               'div',
@@ -1045,7 +1071,7 @@ export function createUiComponents(React, store, assets, themeApi) {
               })
             : null,
           h(ToggleControl, {
-            label: '对话羊皮纸左上角极淡七彩水晶翼信纸水印',
+            label: '对话羊皮纸顶居中极淡七彩水晶翼信纸水印',
             checked: settings.parchmentWatermark,
             onChange: (v) => { store.updateSettings({ parchmentWatermark: v }) },
           }),
@@ -1482,10 +1508,7 @@ export function createUiComponents(React, store, assets, themeApi) {
   function FlandreFloatingTuner(props) {
     const settings = useThemeSettings()
     const open = useDrawerOpen()
-    const useTheme = props.useTheme
-    const snap = typeof useTheme === 'function' ? useTheme((s) => s) : null
-    const pref = snap?.preference || 'system'
-    const isDark = snap?.active?.colorScheme === 'dark'
+    const { isDark, pref } = useResolvedTheme(props.useTheme)
 
     React.useEffect(() => {
       if (!open) return undefined
@@ -1721,7 +1744,7 @@ export function createUiComponents(React, store, assets, themeApi) {
               })
             : null,
           h(ToggleControl, {
-            label: '羊皮纸左上角水晶翼淡水印',
+            label: '羊皮纸顶居中水晶翼淡水印',
             checked: settings.parchmentWatermark,
             onChange: (v) => { store.updateSettings({ parchmentWatermark: v }) },
           }),
