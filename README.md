@@ -14,29 +14,29 @@
 [![Scroll Performance](https://img.shields.io/badge/Scroll-226--235%20FPS%20%7C%200%20LT-52B788?labelColor=1B1316)](#5-性能加固架构零空闲开销--零滚动长任务)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6FA9D8?labelColor=1B1316)](./LICENSE)
 
-[快速安装](#快速安装与接入) · [立绘画廊](#四套首页封面立绘明暗双生联动) · [视觉特性](#核心特性) · [性能实测](#5-性能加固架构零空闲开销--零滚动长任务) · [更新日志](./CHANGELOG.md)
+[快速安装](#快速安装与接入) · [立绘与线稿画廊](#封面立绘与启动线稿画廊明暗双生联动) · [视觉特性](#核心特性) · [性能实测](#5-性能加固架构零空闲开销--零滚动长任务) · [更新日志](./CHANGELOG.md)
 
 </div>
 
-![暗色首页 · 夜色甜点书屋（1080p 动态 + 雨夜水洼涟漪 + AGY 双壳琉璃底座）](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/hero-dark.jpg)
+![暗色首页 · 夜色甜点书屋（v0.4.5 · 1080p 动态 + 雨夜水洼涟漪 + 古典衬线铭牌与 AGY 琉璃底座）](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/hero-dark.jpg)
 
-| 浅色首页 · 午后甜点书屋 × 暖阳秋叶 Canvas 氛围层 | 可视化微调抽屉 · 1080p 双生动态画廊（动态 / 2K 静态切换） |
+| 浅色首页 · 午后甜点书屋 × 百年祭铭牌 × 暖阳秋叶 Canvas | 实时微调抽屉（`v0.4.5` · M3 弹簧动效与 1080p 双生画廊） |
 | :---: | :---: |
-| ![浅色首页](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/hero-light.jpg) | ![可视化微调画廊](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/tuner-dark.jpg) |
+| ![浅色首页](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/hero-light.jpg) | ![实时微调抽屉](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/tuner-dark.jpg) |
 
 | 暗色启动屏 · 香槟烫金线稿 × 旋转红魔馆时计（`v0.4.5`） | 浅色启动屏 · 温润宣纸绯褐墨线 × 实时进度同步（`v0.4.5`） |
 | :---: | :---: |
 | ![暗色启动加载屏](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/boot-dark.jpg) | ![浅色启动加载屏](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/boot-light.jpg) |
 
-| 暗色对话态 · 动态血月雾湖 × 绯红羊皮纸 × B+C 统计胶囊 | 浅色对话态 · 玫瑰窗大殿 × 90% 暖金羊皮纸 × Shiki 七彩高亮 |
+| 暗色对话态 · 无框淡雾行内代码 × 离线 Google Fonts × 动态血月雾湖 | 浅色对话态 · 90% 暖金羊皮纸 × Shiki 七彩高亮 × B+C 统计胶囊 |
 | :---: | :---: |
 | ![暗色对话态](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/chat-dark.jpg) | ![浅色对话态](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/chat-light.jpg) |
 
 ---
 
-## 四套首页封面立绘（明暗双生联动）
+## 封面立绘与启动线稿画廊（明暗双生联动）
 
-四套封面均内置 **1080p 柔光 RIFE 30fps 无缝循环动态版 + 2K 原画静态版**（卡片内一键切换），并与专属实时 Canvas 氛围层联动；切明暗主题自动切换同机位双生景致：
+四套首页封面均内置 **1080p 柔光 RIFE 30fps 无缝循环动态版 + 2K 原画静态版**（卡片内一键切换），并与专属实时 Canvas 氛围层联动；切明暗主题自动切换同机位双生景致：
 
 | 暗色默认 · 夜色甜点书屋（雨夜打伞 + `midnight-rain` 雨丝涟漪） | 浅色默认 · 午后甜点书屋（暖阳街景 + 秋日枫叶飘落） |
 | :---: | :---: |
@@ -45,6 +45,10 @@
 | 暗色圣殿 · CRYMACHINA 蓝夜圣殿（绯夜玫瑰 + 棱镜浮尘） | 浅色回廊 · 晨光回廊（白玫瑰露台 + 柔和体积晨光） |
 | :---: | :---: |
 | ![CRYMACHINA 蓝夜圣殿](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/lib/assets/hero-dark-crymachina.webp) | ![晨光回廊](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/lib/assets/hero-light-colonnade.webp) |
+
+| 启动加载屏原画线稿 · 16:9 荷兰角芙兰朵露（`M4` 洁净浅笑 · 4K 精修） | 原生设置页 · 启动屏开关与 3 秒双态实时预览（`v0.4.5`） |
+| :---: | :---: |
+| ![芙兰朵露 M4 启动线稿](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/boot-lineart-m4.jpg) | ![原生设置页启动加载屏开关](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/settings-dark.jpg) |
 
 ---
 
@@ -191,7 +195,7 @@ dsh-theme-flandre/
 │   └── media/              # 4 项 1080p 动态 MP4 封面 + 2 项启动线稿/预散焦 WebP（共约 12.14 MB）
 └── docs/
     ├── icon-256.png        # 插件市场 256×256 图标
-    └── screenshots/        # 7 张实机预览图（暗/浅动态首页、暗/浅启动加载屏、暗/浅对话态与微调抽屉）
+    └── screenshots/        # 9 张 v0.4.5 实机预览与线稿原画（暗/浅首页、暗/浅启动屏、暗/浅对话、抽屉、设置页与 M4 线稿）
 ```
 
 修改 `src/` 下任意源码后，运行零依赖构建命令重新生成 `lib/client.js`：
@@ -201,6 +205,16 @@ npm run build
 # 或
 node scripts/build.mjs
 ```
+
+---
+
+## 致谢与协作（Contributors & AI Co-creation）
+
+本项目由人类主导创意、审美方向与最终决策，并与多位 AI 工程伙伴深度协作完成：
+
+- **作者与创意/审美主导**：[@QIXIANG-258](https://github.com/QIXIANG-258)（qx_t1me）
+- **AI 工程与视觉实现**：[Antigravity](https://github.com/google-antigravity)（架构设计、样式/动效重构、4K 线稿后处理与纯 GPU 散焦启动屏实现）
+- **AI 独立 QA 验收**：[DeepSeek Harness](https://github.com/deepseek-ai)（多轮真实 GPU Chrome CDP 性能、无障碍与多视口回归测试）
 
 ---
 
