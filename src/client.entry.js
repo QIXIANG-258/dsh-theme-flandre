@@ -25,9 +25,16 @@ import {
   PARCHMENT_CHIBI_PRESETS,
   createThemeStore,
 } from './config.js'
+import {
+  BOOT_BOKEH_FILE,
+  BOOT_LINEART_FILE,
+  BOOT_MEDIA_REV,
+  BOOT_SCHEME_HINT_KEY,
+} from './boot-shared.js'
 import { FLANDRE_TOKEN_OVERRIDES } from './tokens.js'
 import { buildStaticThemeCss, buildStaticUiCss } from './styles.js'
 import {
+  disposeBootSplashPreview,
   installClickSplash,
   installComposerCompanion,
   installPrismBar,
@@ -68,8 +75,8 @@ function resolveAssetUrl(ctx, fileName) {
 
 const MEDIA_REV = '8'
 
-function resolveMediaUrl(fileName) {
-  const rel = `flandre-media/${fileName}?v=${MEDIA_REV}`
+function resolveMediaUrl(fileName, rev = MEDIA_REV) {
+  const rel = `flandre-media/${fileName}?v=${rev}`
   try {
     if (typeof document !== 'undefined' && document.baseURI) {
       return new URL(rel, document.baseURI).href
@@ -147,6 +154,8 @@ export function apply(ctx, React) {
   const assets = {
     assetUrl,
     mediaUrl: resolveMediaUrl,
+    bootLineart: resolveMediaUrl(BOOT_LINEART_FILE, BOOT_MEDIA_REV),
+    bootBokeh: resolveMediaUrl(BOOT_BOKEH_FILE, BOOT_MEDIA_REV),
     avatarIcon: assetUrl('flandre-avatar.webp'),
     grainTile: assetUrl('grain.webp'),
     caretIdle: assetUrl('caret-idle.webp'),
@@ -502,8 +511,14 @@ export function apply(ctx, React) {
   syncStyleLayer(initial.enabled)
   syncTokenLayer(initial.enabled)
   syncDocumentState(initial)
+  if (typeof window !== 'undefined' && typeof window.__flandreBootReady === 'function') {
+    try { window.__flandreBootReady() } catch {}
+  }
 
   const unsubStore = store.subscribe((cfg) => {
+    if (!cfg.enabled || !cfg.showBootSplash) {
+      try { if (typeof localStorage !== 'undefined') localStorage.removeItem(BOOT_SCHEME_HINT_KEY) } catch {}
+    }
     syncStyleLayer(cfg.enabled)
     syncTokenLayer(cfg.enabled)
     syncDocumentState(cfg)
@@ -515,6 +530,20 @@ export function apply(ctx, React) {
     }
   })
   const unsubTheme = ctx.on('theme/change', () => {
+    try {
+      const snap = ctx.theme.getTheme()
+      const cfg = store.getSettings()
+      if (typeof localStorage !== 'undefined') {
+        if (!cfg.enabled || !cfg.showBootSplash || snap?.preference === 'system') {
+          localStorage.removeItem(BOOT_SCHEME_HINT_KEY)
+        } else {
+          const nextScheme = snap?.active?.colorScheme
+          if (nextScheme === 'dark' || nextScheme === 'light') {
+            localStorage.setItem(BOOT_SCHEME_HINT_KEY, JSON.stringify({ scheme: nextScheme, at: Date.now() }))
+          }
+        }
+      }
+    } catch {}
     syncDocumentState(store.getSettings())
   })
 
@@ -724,6 +753,8 @@ export function apply(ctx, React) {
     staticPosterPending.clear()
     disposeSplash()
     disposeCompanion()
+    disposeBootSplashPreview()
+    try { if (typeof localStorage !== 'undefined') localStorage.removeItem(BOOT_SCHEME_HINT_KEY) } catch {}
     if (disposeTokens) {
       disposeTokens()
       disposeTokens = null

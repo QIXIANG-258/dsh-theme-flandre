@@ -24,6 +24,10 @@
 | :---: | :---: |
 | ![浅色首页](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/hero-light.jpg) | ![可视化微调画廊](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/tuner-dark.jpg) |
 
+| 暗色启动屏 · 香槟烫金线稿 × 旋转红魔馆时计（`v0.4.5`） | 浅色启动屏 · 温润宣纸绯褐墨线 × 实时进度同步（`v0.4.5`） |
+| :---: | :---: |
+| ![暗色启动加载屏](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/boot-dark.jpg) | ![浅色启动加载屏](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/boot-light.jpg) |
+
 | 暗色对话态 · 动态血月雾湖 × 绯红羊皮纸 × B+C 统计胶囊 | 浅色对话态 · 玫瑰窗大殿 × 90% 暖金羊皮纸 × Shiki 七彩高亮 |
 | :---: | :---: |
 | ![暗色对话态](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/chat-dark.jpg) | ![浅色对话态](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/chat-light.jpg) |
@@ -67,7 +71,11 @@
 - **芙兰空心黑桃恶魔尾手杖指针**：定制 `32×32` 矢量手杖指针（`-30°` 人体工学倾角与 `(5, 2)` 精确尖端热点），在输入框、文本选中与缩放拖拽手柄上完整保留原生语义光标；
 - **双独立 Q 版芙兰 + 异形大头贴**：对话羊皮纸默认端立低翼「抱书仰望」（AI 思考时自动切换七彩星芒施法态），左侧栏独立常驻「捧茶端坐」待机态；左侧栏主题入口采用无外框透明底芙兰大头贴，底栏保持极简去重。
 
-### 4. 哥特羊皮纸精修 × 原生 DSH 插槽与 SVG 全量配色融合
+### 4. 芙兰线稿启动加载屏 × 哥特羊皮纸精修 × 原生 DSH 插槽全覆盖
+- **16:9 荷兰角线稿启动加载屏（`v0.4.5` · `webserver/index-inject`）**：
+  - 替换 DSH 网页端默认启动转圈，右侧铺展无损透明通道 `2560×1440` 芙兰线稿（暗色黑曜丝绒×香槟烫金蚀刻，浅色温润羊皮宣纸×绯褐钢笔墨线），中左空域配 **红魔馆十二时计 × 绯红菱晶旋转 SVG** 与同步追踪原生 `--dsh-boot-arc` 的 `0%→100%` 真实进度条；
+  - 采用离线 `640×360` 预散焦柔光层（`36 KB`）与锐利层 **纯 GPU `transform + opacity` 光学交叉溶解**（零全屏实时 `filter: blur()` 开销），呈现前后景反向放大缩小合焦/散焦动效，冷启动保持 `77.7 fps`（与停用基线同为 `3` 个长任务），热重载 `107.3 fps`；
+  - 自动适配 `16:9 / 16:10 / 21:9 / 4:3 / ≤720px` 全视口与 `prefers-reduced-motion`，原生插件报错时自动秒退让位，设置页内置独立开关与 **3 秒暗/浅双态实时预览**；停用主题或关闭启动屏时零 DOM、零网络请求；
 - **对话体验精修**：
   - **AGY 纤细输入底座与纯 SVG 宝石语义色**：工作区文件夹（香槟金）、对话模式（绯红宝石）与四阶权限盾牌（翠绿仅查看 / 蔚蓝工作区修改 / 琥珀请求审查 / 绯红完全权限）仅对矢量图标克制着色，不破坏红金氛围；
   - **B+C 液态晶面统计胶囊与精简底栏**：底部速度/缓存统计整合为单一液态晶面胶囊配纯金菱钻分隔，移除底栏重复标识与头像，运行态旋转圈同步改为绯红；
@@ -104,6 +112,7 @@
 | 活跃 CSS `:has()` 规则数 | 0 | 113 | **4** | **-96.5%** |
 | 停用主题后静态 & 流式残留 / 纯享伴宠穿透 | 0 | 有残留 / 拦截点击 | **全部为 0** | **严格零残留 & 零误触** |
 | 首页暗→浅动态视频切换起播（`v0.4.2` 内存缓冲 + 空闲预热） | — | ~2,117 ms（网络 1,482 ms） | **~405 ms（缓存 2.6 ms）** | **起播提速 5.2×** |
+| 启动线稿加载屏冷启 / 热重载帧率（`v0.4.5` 纯 GPU 预散焦溶解） | 119.2 FPS / 3 LT | 5.2 FPS / 7 LT（实时全屏 blur） | **77.7 FPS / 3 LT（热启 107.3 FPS）** | **冷启 14.9× 提速，0 新增 LongTasks** |
 
 ---
 
@@ -117,7 +126,7 @@
 | `dsh-better-sidebar` | ✅ 自动避让 | 右侧推拉/浮动面板动态让位，支持边缘拖拽改宽 |
 | `dsh-whale-widget`（桌宠插件） | ✅ 层级共存 | 悬浮微调抽屉自动压过桌宠捕获层，无点击穿透/误触 |
 
-> **本地媒体路由说明**：宿主入口 [lib/index.js](./lib/index.js) 在本地 `@deepseek-ai/dsh-host-webserver` 注册只读路由 `/flandre-media/<file>.mp4`（`auth: 'anonymous'`，仅按白名单提供插件内置的 4 路 MP4 封面，不访问其他路径）。
+> **本地媒体路由说明**：宿主入口 [lib/index.js](./lib/index.js) 在本地 `@deepseek-ai/dsh-host-webserver` 注册只读路由 `/flandre-media/<file>.{mp4,webp}`（`auth: 'anonymous'`，仅按严格白名单提供插件内置的 4 路 MP4 封面与 2 张启动线稿/散景 WebP，不访问其他路径），并通过 `webserver/index-inject` 注入启动加载屏。
 
 ---
 
@@ -128,7 +137,7 @@
 无需手动编辑配置，DSH 会自动下载插件并写入 `dsh.profile.bundles`：
 
 ```bash
-# Web 端一键安装（或更新至最新 v0.4.4）
+# Web 端一键安装（或更新至最新 v0.4.5）
 dsh plugin --profile web add dsh-theme-flandre
 
 # Desktop 端一键安装（请先完全退出桌面端再执行）
@@ -166,21 +175,23 @@ dsh-theme-flandre/
 ├── scripts/
 │   └── build.mjs           # 零依赖打包器（src/* -> lib/client.js + 资源完整性校验）
 ├── src/
+│   ├── boot-shared.js      # 启动加载屏与设置页预览单一数据源（双态遮罩、纯 GPU 散焦溶解、全视口响应）
 │   ├── tokens.js           # 暗/浅双态 --dsw-* 语义配色与点击水花色板
 │   ├── config.js           # 预设画廊定义、默认参数与版本迁移持久化
 │   ├── styles.js           # AGY 布局、液态晶面、哥特花纹、三蝠群与低开销 O(1) 锚点样式
-│   ├── effects.js          # 0Hz WAAPI 伴宠、O(1) 锚点标记器、右侧栏避让、点击水花与棱镜流光
+│   ├── effects.js          # 0Hz WAAPI 伴宠、O(1) 锚点标记器、右侧栏避让、点击水花、棱镜流光与启动预览
 │   ├── atmosphere.js       # 首页实时 Canvas 氛围层（雨夜涟漪 / 秋日落叶 / 棱镜浮尘 / 晨光束）
 │   ├── ui.js               # 无 JSX React 插槽组件、可视化画廊抽屉与设置页
 │   └── client.entry.js     # 客户端入口、手杖指针、根属性差异同步与零残留全量插槽注册
 ├── lib/
-│   ├── index.js            # Node 宿主锚点
+│   ├── index.js            # Node 宿主锚点、/flandre-media 缓存路由与 webserver/index-inject 挂接
+│   ├── boot-splash.js      # 宿主侧启动加载屏注入脚本与原生进度同步
 │   ├── client.js           # 构建产物（DSH __ModuleLoader__ 模块）
 │   ├── assets/             # 21 项精简优化 WebP/PNG 素材与 4 份离线轻量 .woff2 字体（共约 2.96 MB）
-│   └── media/              # 4 项 1080p 柔光无缝循环 H.264 MP4 首页动态封面（共约 11.83 MB）
+│   └── media/              # 4 项 1080p 动态 MP4 封面 + 2 项启动线稿/预散焦 WebP（共约 12.14 MB）
 └── docs/
     ├── icon-256.png        # 插件市场 256×256 图标
-    └── screenshots/        # v0.4.1 实机预览图（5 张：暗/浅动态首页、暗/浅对话态与微调抽屉）
+    └── screenshots/        # 7 张实机预览图（暗/浅动态首页、暗/浅启动加载屏、暗/浅对话态与微调抽屉）
 ```
 
 修改 `src/` 下任意源码后，运行零依赖构建命令重新生成 `lib/client.js`：

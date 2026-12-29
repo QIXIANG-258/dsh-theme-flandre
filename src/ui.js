@@ -1,5 +1,5 @@
 /**
- * dsh-theme-flandre — React UI components (v0.4.4, zero JSX compiler required).
+ * dsh-theme-flandre — React UI components (v0.4.5, zero JSX compiler required).
  *
  * 1. FlandreHeroFrame (`conversation.hero.frame` HOC slot):
  *    - Centered winged frosted Flandre quote pill on Hero
@@ -31,10 +31,11 @@ import {
   PLACEHOLDER_LIGHT_PRESETS,
 } from './config.js'
 import { mountHeroAtmosphere, resolveAtmosphereScene } from './atmosphere.js'
+import { previewBootSplash } from './effects.js'
 
 export function createUiComponents(React, store, assets, themeApi) {
   const h = React.createElement
-  const PLUGIN_VERSION = typeof FLANDRE_VERSION === 'string' && FLANDRE_VERSION ? FLANDRE_VERSION : '0.4.4'
+  const PLUGIN_VERSION = typeof FLANDRE_VERSION === 'string' && FLANDRE_VERSION ? FLANDRE_VERSION : '0.4.5'
 
   function useThemeSettings() {
     const [settings, setSettings] = React.useState(() => store.getSettings())
@@ -1262,10 +1263,40 @@ export function createUiComponents(React, store, assets, themeApi) {
       h(
         'section',
         { className: 'fl-native-group' },
-        h('h3', null, '原生插槽定制与首页文案'),
+        h('h3', null, '启动加载屏、原生插槽与首页文案'),
         h(
           'div',
           { className: 'fl-native-card' },
+          h(ToggleControl, {
+            label: '芙兰朵露启动线稿加载页',
+            hint: '替换网页端启动加载动画 · 右侧线稿 + 红魔馆时计七晶旋转 + 真实 0%→100% 进度条',
+            checked: settings.showBootSplash,
+            onChange: (v) => { store.updateSettings({ showBootSplash: v }) },
+          }),
+          settings.showBootSplash
+            ? h(
+                'div',
+                { className: 'fl-chip-row' },
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'fl-chip-btn',
+                    onClick: () => { previewBootSplash(isDark, assets.bootLineart, assets.bootBokeh) },
+                  },
+                  `预览${schemeTag}启动动画`,
+                ),
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'fl-chip-btn',
+                    onClick: () => { previewBootSplash(!isDark, assets.bootLineart, assets.bootBokeh) },
+                  },
+                  `预览${isDark ? '浅色' : '暗色'}态`,
+                ),
+              )
+            : null,
           h(ToggleControl, {
             label: '红魔馆 24px 纤细底栏（shell.bottom）',
             hint: '三色宝石状态栏与快捷切换 · 自动礼让调试器',

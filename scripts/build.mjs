@@ -14,6 +14,7 @@ const PKG = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
 const FLANDRE_VERSION = String(PKG.version || '0.4.x')
 
 const MODULES = [
+  'boot-shared.js',
   'tokens.js',
   'config.js',
   'styles.js',
@@ -78,9 +79,20 @@ const refMedia = new Set()
 for (const file of ['config.js', 'client.entry.js']) {
   const srcText = fs.readFileSync(path.join(SRC, file), 'utf8')
   for (const m of srcText.matchAll(/['"]([a-z0-9-]+\.(?:webp|png|woff2))['"]/gi)) {
-    refAssets.add(m[1])
+    if (!m[1].startsWith('boot-')) refAssets.add(m[1])
   }
   for (const m of srcText.matchAll(/['"]([a-z0-9-]+\.mp4)['"]/gi)) {
+    refMedia.add(m[1])
+  }
+}
+const BOOT_MEDIA_SOURCES = [
+  path.join(SRC, 'boot-shared.js'),
+  path.join(ROOT, 'lib', 'boot-splash.js'),
+]
+for (const bootSrc of BOOT_MEDIA_SOURCES) {
+  if (!fs.existsSync(bootSrc)) continue
+  const bootText = fs.readFileSync(bootSrc, 'utf8')
+  for (const m of bootText.matchAll(/['"]([a-z0-9-]+\.(?:webp|png|mp4|woff2))['"]/gi)) {
     refMedia.add(m[1])
   }
 }
@@ -100,4 +112,4 @@ if (unusedAssets.length) {
 if (unusedMedia.length) {
   console.warn(`Warning: unreferenced files in lib/media: ${unusedMedia.join(', ')}`)
 }
-console.log(`Built ${OUT} (${Buffer.byteLength(bundle, 'utf8')} bytes, ${onDiskAssets.size} assets + ${onDiskMedia.size} MP4 videos verified)`)
+console.log(`Built ${OUT} (${Buffer.byteLength(bundle, 'utf8')} bytes, ${onDiskAssets.size} assets + ${onDiskMedia.size} media files verified)`)

@@ -11,6 +11,7 @@
  */
 
 import { FLANDRE_SPLASH_PALETTES } from './tokens.js'
+import { buildBootCss, buildBootMarkup } from './boot-shared.js'
 
 function prefersReducedMotion() {
   return typeof window !== 'undefined'
@@ -1421,4 +1422,128 @@ export function installStyleAnchors(store) {
       teardownActive()
     },
   }
+}
+
+/* ── 6. Interactive 3-second Boot Loading Screen Preview (Single Source of Truth from boot-shared.js) ── */
+let activeBootPreviewDispose = null
+
+export function disposeBootSplashPreview() {
+  if (activeBootPreviewDispose) {
+    activeBootPreviewDispose()
+    activeBootPreviewDispose = null
+  }
+}
+
+export function previewBootSplash(isDark, lineartUrl, bokehUrl) {
+  if (typeof document === 'undefined' || !document.body) return
+  disposeBootSplashPreview()
+
+  const styleNode = document.createElement('style')
+  styleNode.setAttribute('data-fl-boot-preview-style', '1')
+  styleNode.textContent = buildBootCss('fl-boot-preview', true)
+  document.head.appendChild(styleNode)
+
+  const el = document.createElement('div')
+  el.id = 'fl-boot-preview'
+  el.setAttribute('data-theme', isDark ? 'dark' : 'light')
+  el.innerHTML = buildBootMarkup('flBp', '<div class="fl-boot-tip">预览模式 · 点击任意处或按 Esc 立即关闭</div>')
+  document.body.appendChild(el)
+
+  // Single-request decoded mask binding (crossOrigin='anonymous' matches CSS mask-image MemoryCache key)
+  function loadMaskOnce(url, cssVar, attrName) {
+    if (!url) return
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    let applied = false
+    const applyMask = () => {
+      if (applied || !el.isConnected) return
+      applied = true
+      el.style.setProperty(cssVar, `url(${JSON.stringify(url)})`)
+      el.setAttribute(attrName, '1')
+    }
+    img.onload = () => {
+      if (typeof img.decode === 'function') img.decode().then(applyMask, applyMask)
+      else applyMask()
+    }
+    img.onerror = applyMask
+    img.src = url
+    if (img.complete && img.naturalWidth > 0) applyMask()
+  }
+  loadMaskOnce(bokehUrl, '--fl-boot-bokeh-mask', 'data-bokeh-ready')
+  loadMaskOnce(lineartUrl, '--fl-boot-mask', 'data-art-ready')
+
+  const fillEl = el.querySelector('.fl-boot-fill')
+  const pctEl = el.querySelector('.fl-boot-pct')
+  const hintEl = el.querySelector('.fl-boot-hint')
+  const arcEl = el.querySelector('.fl-boot-arc-prog')
+  const ARC_CIRC = 219.91
+
+  let rafId = 0
+  let exitTimer = 0
+  let holdTimer = 0
+  let closed = false
+
+  const closeImmediate = () => {
+    if (closed) return
+    closed = true
+    if (rafId) window.cancelAnimationFrame(rafId)
+    if (holdTimer) window.clearTimeout(holdTimer)
+    if (exitTimer) window.clearTimeout(exitTimer)
+    document.removeEventListener('keydown', onKey, true)
+    el.removeEventListener('click', beginClose)
+    el.remove()
+    styleNode.remove()
+    if (activeBootPreviewDispose === closeImmediate) activeBootPreviewDispose = null
+  }
+
+  const beginClose = () => {
+    if (closed) return
+    if (rafId) { window.cancelAnimationFrame(rafId); rafId = 0 }
+    if (holdTimer) { window.clearTimeout(holdTimer); holdTimer = 0 }
+    el.setAttribute('data-exiting', '1')
+    exitTimer = window.setTimeout(closeImmediate, 480)
+  }
+
+  const onKey = (ev) => {
+    if (ev.key === 'Escape') {
+      ev.preventDefault()
+      ev.stopPropagation()
+      beginClose()
+    }
+  }
+
+  activeBootPreviewDispose = closeImmediate
+  document.addEventListener('keydown', onKey, true)
+  el.addEventListener('click', beginClose)
+
+  const startTs = performance.now()
+  const DURATION = 2400
+  const tick = (now) => {
+    if (closed) return
+    const t = Math.max(0, Math.min(1, (now - startTs) / DURATION))
+    const eased = 1 - Math.pow(1 - t, 2.2)
+    const pct = Math.min(100, Math.round(eased * 100))
+    if (fillEl) fillEl.style.setProperty('--fl-p', eased.toFixed(4))
+    if (arcEl) arcEl.style.strokeDashoffset = (ARC_CIRC * (1 - eased)).toFixed(2)
+    if (pctEl) pctEl.textContent = `${pct}%`
+    if (hintEl) {
+      const nextHint = pct < 16 ? '唤醒红魔馆…' : pct < 96 ? '载入插件中…' : '红魔馆已就绪'
+      if (hintEl.textContent !== nextHint) hintEl.textContent = nextHint
+    }
+    if (t < 1) {
+      rafId = window.requestAnimationFrame(tick)
+    } else {
+      el.setAttribute('data-done', '1')
+      holdTimer = window.setTimeout(beginClose, 380)
+    }
+  }
+
+  window.requestAnimationFrame(() => {
+    window.requestAnimationFrame(() => {
+      if (!closed) {
+        el.setAttribute('data-entered', '1')
+        rafId = window.requestAnimationFrame(tick)
+      }
+    })
+  })
 }

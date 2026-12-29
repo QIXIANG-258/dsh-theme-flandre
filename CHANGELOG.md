@@ -2,6 +2,25 @@
 
 All notable changes to `dsh-theme-flandre` are documented in this file.
 
+## [0.4.5] - 2026-12-29
+
+### Added
+- **Flandre Scarlet Widescreen Lineart Boot Loading Screen (`webserver/index-inject`)**:
+  - Replaces DSH's default web startup spinner with a bespoke 16:9 right-anchored Dutch-angle Flandre Scarlet lineart (`boot-flandre-lineart.webp`, `2560×1440` lossless transparent alpha WebP, `271 KiB`) rendered via CSS alpha mask as **antique champagne-gold etching on obsidian velvet** (Dark) and **deep garnet-sepia ink on warm ivory parchment** (Light).
+  - Features a center-left **rotating Scarlet Mansion 12-hour clock × faceted ruby crystal SVG emblem** (28s clockwise outer dial, 16s counter-clockwise astral filigree, breathing ruby core, and live SVG arc) paired with a 2px crimson-to-gold progress rail with diamond finials synced directly to DSH's real `--dsh-boot-arc` (`72deg → 288deg`) plugin activation progress.
+  - Added an independent **`芙兰朵露启动线稿加载页`** toggle (`showBootSplash`, default `true`) plus **Dark & Light 3-second interactive preview buttons** inside Settings → `芙兰朵露主题` (dismissible via click or `Esc` with zero residual DOM/styles).
+  - Shared single source of truth ([src/boot-shared.js](./src/boot-shared.js)) consumed by both the Node host injector ([lib/boot-splash.js](./lib/boot-splash.js)) and the Settings preview ([src/effects.js](./src/effects.js)).
+
+### Performance & Motion
+- **Pure-GPU Optical Bokeh Rack-Focus Choreography (`77.67 fps` Cold / `107.28 fps` Warm, Zero Full-Screen `filter: blur()`)**:
+  - Replaced full-screen real-time Gaussian blur shaders with an offline **`640×360` pre-blurred optical bokeh layer** (`boot-flandre-bokeh.webp`, `36.2 KiB`) cross-faded against the sharp 2.5K lineart via 100% pure GPU-compositor `transform` (`scale` + `translate3d`) & `opacity` — recovering cold-start rAF from `5.22 fps / p95 762.6 ms / 7 LongTasks` to **`77.67 fps / p95 16.7 ms / 3 LongTasks`** (matching the disabled baseline's `3` LongTasks) while delivering contrapuntal rack-focus enter, `100%` expanding ruby pulse ring, and bokeh zoom-through exit.
+  - Restricted boot DOM observation strictly to `#root` direct children (`subtree: false`) and single-fetch `crossOrigin = 'anonymous'` decoded mask loading (eliminating duplicate cold-start image fetches).
+  - Extended host `/flandre-media` route ([lib/index.js](./lib/index.js)) to serve `.webp` alongside `.mp4` with the same lazy in-memory `Buffer` cache, `ETag`/`304`, `HEAD`, `206` Range, `nosniff`, and `?v=` `immutable` caching.
+
+### Safety & Responsive Polish
+- **Multi-Viewport Arch-Anchored Layout (`16:9 / 16:10 / 21:9 / 4:3 / ≤720px`)**: Anchored widescreen HUD via `calc(100vw - 120vh)` so it centers cleanly inside Flandre's crystal wing arch across `1440×900`, `1600×900`, and `2560×1080` ultrawide without touching the hanging crystals; cleanly dims artwork (`0.44` on `4:3`, `0.18` on `≤720px`) with specificity-matched `#<id>[data-theme]` rules, bottom-left repositioning on `1024×768`, and a soft radial scrim on narrow screens.
+- **Native Error Fallback, Zero-Residual Bypass & Rapid Theme-Switch Sync**: Immediately self-disposes to reveal DSH's native `[data-dsh-boot]` error diagnostics if plugin loading fails (`[data-dsh-boot-spinner]` removed), respects `prefers-reduced-motion: reduce`, performs zero DOM/network work (`0` WebP requests) when `enabled: false` or `showBootSplash: false`, and cleans up the short-lived `bootScheme` rapid-reload hint on disable, reset, or switch to `system`.
+
 ## [0.4.4] - 2026-12-29
 
 ### Added

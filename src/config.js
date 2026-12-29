@@ -169,7 +169,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
   useCustomPlaceholder: true,
   customPlaceholder: PLACEHOLDER_DARK_PRESETS[0],
   customPlaceholderLight: PLACEHOLDER_LIGHT_PRESETS[0],
-  // Native DSH slots (B1 + B2)
+  // Native DSH slots (B1 + B2) & Boot loading screen
+  showBootSplash: true,
   showBottomBar: true,
   useFlandreBrand: true,
   // Parchment Chibi & Left Sidebar Chibi Styles (independent poses, idle <-> AI thinking magic)
@@ -265,6 +266,7 @@ export function sanitizeSettings(raw) {
     customPlaceholderLight: typeof src.customPlaceholderLight === 'string' && src.customPlaceholderLight.trim() !== ''
       ? src.customPlaceholderLight.slice(0, 80)
       : d.customPlaceholderLight,
+    showBootSplash: typeof src.showBootSplash === 'boolean' ? src.showBootSplash : d.showBootSplash,
     showBottomBar: typeof src.showBottomBar === 'boolean' ? src.showBottomBar : d.showBottomBar,
     useFlandreBrand: typeof src.useFlandreBrand === 'boolean' ? src.useFlandreBrand : d.useFlandreBrand,
     chibiStyle: VALID_CHIBI.has(src.chibiStyle) ? src.chibiStyle : d.chibiStyle,
@@ -489,6 +491,7 @@ export function createThemeStore() {
       state = { ...DEFAULT_SETTINGS }
       lastNonZeroColOpacityDark = DEFAULT_SETTINGS.columnOpacity
       lastNonZeroColOpacityLight = DEFAULT_SETTINGS.columnOpacityLight
+      try { if (typeof localStorage !== 'undefined') localStorage.removeItem('dsh.theme.flandre.bootScheme') } catch {}
       persist()
       emit()
       return state
