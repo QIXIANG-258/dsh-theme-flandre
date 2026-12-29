@@ -43,6 +43,7 @@ export function installPrismBar(store) {
     } else {
       el.setAttribute('data-visible', '0')
       el.removeAttribute('data-streaming')
+      el.removeAttribute('data-sweeping')
       if (prismSweepAnim) {
         try { prismSweepAnim.cancel() } catch {}
         prismSweepAnim = null
@@ -60,6 +61,7 @@ export function installPrismBar(store) {
       try { prismSweepAnim.cancel() } catch {}
       prismSweepAnim = null
     }
+    el.removeAttribute('data-sweeping')
     el.remove()
     if (prismBarEl === el) prismBarEl = null
   }
@@ -68,13 +70,19 @@ export function installPrismBar(store) {
 export function triggerPrismSweep() {
   if (typeof document === 'undefined' || prefersReducedMotion() || document.hidden) return
   if (!prismBarEl || !prismBarEl.isConnected || prismBarEl.getAttribute('data-visible') !== '1') return
-  // Pure compositor WAAPI sweep on isolated 2px layer — ZERO <html> attr churn, ZERO forced offsetWidth reflow!
+  // Pure compositor WAAPI sweep on temporary 200% layer — ZERO <html> attr churn, ZERO streaming 240Hz overhead!
   if (prismSweepAnim) {
     try { prismSweepAnim.cancel() } catch {}
     prismSweepAnim = null
   }
   if (typeof prismBarEl.animate === 'function') {
-    prismSweepAnim = prismBarEl.animate(
+    const bar = prismBarEl
+    bar.setAttribute('data-sweeping', '1')
+    const cleanupSweep = () => {
+      prismSweepAnim = null
+      bar.removeAttribute('data-sweeping')
+    }
+    prismSweepAnim = bar.animate(
       [
         { transform: 'translate3d(0%, 0, 0)', opacity: 0.92 },
         { transform: 'translate3d(-25%, 0, 0)', opacity: 1, offset: 0.45 },
@@ -82,8 +90,8 @@ export function triggerPrismSweep() {
       ],
       { duration: 1050, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
     )
-    prismSweepAnim.onfinish = () => { prismSweepAnim = null }
-    prismSweepAnim.oncancel = () => { prismSweepAnim = null }
+    prismSweepAnim.onfinish = cleanupSweep
+    prismSweepAnim.oncancel = cleanupSweep
   }
 }
 
@@ -96,8 +104,16 @@ export function setPrismStreaming(streaming) {
     && prismBarEl.getAttribute('data-visible') === '1',
   )
   const has = prismBarEl.getAttribute('data-streaming') === '1'
-  if (want && !has) prismBarEl.setAttribute('data-streaming', '1')
-  else if (!want && has) prismBarEl.removeAttribute('data-streaming')
+  if (want) {
+    if (prismSweepAnim) {
+      try { prismSweepAnim.cancel() } catch {}
+      prismSweepAnim = null
+      prismBarEl.removeAttribute('data-sweeping')
+    }
+    if (!has) prismBarEl.setAttribute('data-streaming', '1')
+  } else if (has) {
+    prismBarEl.removeAttribute('data-streaming')
+  }
 }
 
 /* ── 1. Wallpaper lifecycle (mounted inside inset conversation canvas via FlandreHeroFrame) ── */
@@ -752,6 +768,7 @@ export function installComposerCompanion(store, isAiRunning) {
         lastX = -9999
         applyTransformForWidth(cachedWidth)
       }
+      try { anim.cancel() } catch {}
       updatePatrolLoop()
     }
   }
@@ -964,6 +981,7 @@ export function installStyleAnchors(store) {
   let headerMo = null
   let dockEl = null
   let dockMo = null
+  let dockRaf = 0
   let settingsEl = null
   let settingsMo = null
   let bodyMo = null
@@ -1134,14 +1152,34 @@ export function installStyleAnchors(store) {
     }
   }
 
+  function scheduleDockInner() {
+    if (dockRaf || !store.getSettings().enabled) return
+    dockRaf = window.requestAnimationFrame(() => {
+      dockRaf = 0
+      syncDockInner()
+    })
+  }
+
   function syncDock() {
     if (!store.getSettings().enabled) return
     const nextDock = document.querySelector('[data-phase="active"] [data-composer-dock]')
     if (nextDock !== dockEl) {
       if (dockMo) { dockMo.disconnect(); dockMo = null }
+      if (dockRaf) { window.cancelAnimationFrame(dockRaf); dockRaf = 0 }
       dockEl = nextDock
       if (dockEl) {
-        dockMo = new MutationObserver(syncDockInner)
+        dockMo = new MutationObserver((mutations) => {
+          for (let i = 0; i < mutations.length; i++) {
+            const m = mutations[i]
+            if (m.type === 'attributes') { scheduleDockInner(); return }
+            for (let j = 0; j < m.addedNodes.length; j++) {
+              if (m.addedNodes[j].nodeType === 1) { scheduleDockInner(); return }
+            }
+            for (let j = 0; j < m.removedNodes.length; j++) {
+              if (m.removedNodes[j].nodeType === 1) { scheduleDockInner(); return }
+            }
+          }
+        })
         dockMo.observe(dockEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-expanded'] })
       }
     }
@@ -1326,6 +1364,7 @@ export function installStyleAnchors(store) {
 
   function teardownActive() {
     if (syncRaf) { window.cancelAnimationFrame(syncRaf); syncRaf = 0 }
+    if (dockRaf) { window.cancelAnimationFrame(dockRaf); dockRaf = 0 }
     detachCardHover()
     if (navMo) { navMo.disconnect(); navMo = null }
     if (phaseMo) { phaseMo.disconnect(); phaseMo = null }

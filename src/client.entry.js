@@ -153,6 +153,12 @@ export function apply(ctx, React) {
     caretRun: assetUrl('caret-run.webp'),
     cursor: assetUrl('cursor.png'),
     sticker: assetUrl('chibi-idle-kazu.webp'),
+    fonts: {
+      jakarta: assetUrl('font-jakarta.woff2'),
+      cormorant: assetUrl('font-cormorant.woff2'),
+      cormorantItalic: assetUrl('font-cormorant-italic.woff2'),
+      mono: assetUrl('font-jetbrains-mono.woff2'),
+    },
     resolveChibi(styleId) {
       const found = CHIBI_STYLE_PRESETS.find((x) => x.id === styleId) || CHIBI_STYLE_PRESETS[0]
       return {
@@ -179,7 +185,7 @@ export function apply(ctx, React) {
 
     styleEl = document.createElement('style')
     styleEl.setAttribute('data-dsh-theme-flandre', '1')
-    styleEl.textContent = buildStaticThemeCss()
+    styleEl.textContent = buildStaticThemeCss(assets.fonts)
   }
 
   function syncStyleLayer(enabled) {
@@ -217,6 +223,7 @@ export function apply(ctx, React) {
     'data-flandre-composer-ornaments',
     'data-flandre-parchment-chibi',
     'data-flandre-parchment-watermark',
+    'data-flandre-font',
     'data-flandre-ai-running',
     'data-flandre-tuner-open',
     'data-flandre-brand',
@@ -239,6 +246,7 @@ export function apply(ctx, React) {
     '--fl-hero-pos-dark',
     '--fl-hero-pos-light',
     '--fl-chat-wp-dark',
+    '--fl-chat-wp-dark-still',
     '--fl-chat-wp-light',
     '--fl-chibi-idle',
     '--fl-chibi-think',
@@ -268,6 +276,10 @@ export function apply(ctx, React) {
   const prevAttrs = Object.create(null)
   const prevProps = Object.create(null)
   const warmedImages = new Map()
+  const staticPosterCache = new Map()
+  const staticPosterPending = new Set()
+  let activeChatDarkUrl = ''
+  let disposed = false
 
   function warmImage(url) {
     if (typeof Image === 'undefined' || !url || warmedImages.has(url)) return
@@ -275,6 +287,54 @@ export function apply(ctx, React) {
     img.decoding = 'async'
     img.src = url
     warmedImages.set(url, img)
+  }
+
+  function ensureStaticPoster(url, onReady) {
+    if (!url || typeof Image === 'undefined' || typeof document === 'undefined') return
+    const cached = staticPosterCache.get(url)
+    if (cached) {
+      onReady(cached)
+      return
+    }
+    if (staticPosterPending.has(url)) return
+    staticPosterPending.add(url)
+    const img = new Image()
+    img.decoding = 'async'
+    img.onload = () => {
+      staticPosterPending.delete(url)
+      if (disposed) return
+      try {
+        const w = img.naturalWidth || 0
+        const h = img.naturalHeight || 0
+        if (w < 16 || h < 16) return
+        const canvas = document.createElement('canvas')
+        canvas.width = w
+        canvas.height = h
+        const g = canvas.getContext('2d')
+        if (!g) return
+        g.drawImage(img, 0, 0, w, h)
+        const finish = (posterUrl) => {
+          if (!posterUrl) return
+          if (disposed) {
+            if (posterUrl.startsWith('blob:')) try { URL.revokeObjectURL(posterUrl) } catch {}
+            return
+          }
+          staticPosterCache.set(url, posterUrl)
+          onReady(posterUrl)
+        }
+        if (typeof canvas.toBlob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+          canvas.toBlob((blob) => {
+            if (blob) finish(URL.createObjectURL(blob))
+          }, 'image/webp', 0.9)
+        } else {
+          finish(canvas.toDataURL('image/webp', 0.9))
+        }
+      } catch {
+        // fallback cleanly to live animated URL
+      }
+    }
+    img.onerror = () => { staticPosterPending.delete(url) }
+    img.src = url
   }
 
   function setRootAttr(root, key, val) {
@@ -350,10 +410,12 @@ export function apply(ctx, React) {
     setRootAttr(root, 'data-flandre-chat-pixel', chatPixel ? '1' : '0')
     setRootAttr(root, 'data-flandre-floating-sidebar', cfg.floatingSidebar ? '1' : '0')
     setRootAttr(root, 'data-flandre-ornaments', cfg.showOrnaments ? '1' : '0')
-    setRootAttr(root, 'data-flandre-ornament-strength', cfg.ornamentStrength || 'medium')
+    const activeOrnamentStrength = isDark ? cfg.ornamentStrength : cfg.ornamentStrengthLight
+    setRootAttr(root, 'data-flandre-ornament-strength', activeOrnamentStrength || 'medium')
     setRootAttr(root, 'data-flandre-composer-ornaments', cfg.showComposerOrnaments ? '1' : '0')
     setRootAttr(root, 'data-flandre-parchment-chibi', cfg.parchmentChibiMode || 'bottom')
     setRootAttr(root, 'data-flandre-parchment-watermark', cfg.parchmentWatermark ? '1' : '0')
+    setRootAttr(root, 'data-flandre-font', cfg.fontPreset || 'editorial')
     setRootAttr(root, 'data-flandre-brand', cfg.useFlandreBrand ? '1' : '0')
     setRootAttr(root, 'data-flandre-prism', cfg.showPrismBar ? '1' : '0')
     setRootAttr(root, 'data-flandre-cursor', cfg.useCustomCursor ? '1' : '0')
@@ -364,7 +426,9 @@ export function apply(ctx, React) {
     setRootAttr(root, 'data-flandre-col-width', cfg.columnMaxWidth > 0 ? 'custom' : 'auto')
     setRootAttr(root, 'data-flandre-hide-whale', cfg.hideHomeWhale ? '1' : '0')
     setRootAttr(root, 'data-flandre-custom-headline', cfg.useCustomHeroHeadline ? '1' : '0')
-    const badgeTrimmed = (cfg.heroBadge || '').trim()
+    const activeHeroHeadline = isDark ? cfg.heroHeadline : cfg.heroHeadlineLight
+    const activeHeroBadge = isDark ? cfg.heroBadge : cfg.heroBadgeLight
+    const badgeTrimmed = (activeHeroBadge || '').trim()
     setRootAttr(root, 'data-flandre-hide-hero-badge', cfg.useCustomHeroHeadline && !badgeTrimmed ? '1' : '0')
 
     const baseWash = isDark ? cfg.wallpaperWashDark : cfg.wallpaperWashLight
@@ -375,6 +439,22 @@ export function apply(ctx, React) {
     setRootProp(root, '--fl-hero-pos-dark', heroDark.pos || 'right center')
     setRootProp(root, '--fl-hero-pos-light', heroLight.pos || 'right center')
     setRootProp(root, '--fl-chat-wp-dark', `url("${chatDarkUrl}")`)
+    activeChatDarkUrl = chatDarkUrl
+    if (chatDark.id === 'bloodmoon-agy' || chatDark.id === 'hall-agy') {
+      const existingPoster = staticPosterCache.get(chatDarkUrl)
+      if (existingPoster) {
+        setRootProp(root, '--fl-chat-wp-dark-still', `url("${existingPoster}")`)
+      } else {
+        setRootProp(root, '--fl-chat-wp-dark-still', `url("${chatDarkUrl}")`)
+        ensureStaticPoster(chatDarkUrl, (stillUrl) => {
+          if (!disposed && store.getSettings().enabled && activeChatDarkUrl === chatDarkUrl) {
+            setRootProp(document.documentElement, '--fl-chat-wp-dark-still', `url("${stillUrl}")`)
+          }
+        })
+      }
+    } else {
+      setRootProp(root, '--fl-chat-wp-dark-still', `url("${chatDarkUrl}")`)
+    }
     setRootProp(root, '--fl-chat-wp-light', `url("${chatLightUrl}")`)
     setRootProp(root, '--fl-chibi-idle', `url("${chibi.idle}")`)
     setRootProp(root, '--fl-chibi-think', `url("${chibi.think}")`)
@@ -383,7 +463,10 @@ export function apply(ctx, React) {
     // Keep both parchment Chibi poses decoded in memory so idle <-> think swap never flashes blank after long tasks
     warmImage(parchmentChibi.idle)
     warmImage(parchmentChibi.think)
-    setRootProp(root, '--fl-parchment-chibi-opacity', String(cfg.parchmentChibiOpacity))
+    const activeParchmentChibiOpacity = isDark ? cfg.parchmentChibiOpacity : cfg.parchmentChibiOpacityLight
+    const activeSidebarOpacity = isDark ? cfg.sidebarOpacity : cfg.sidebarOpacityLight
+    const activeComposerOpacity = isDark ? cfg.composerOpacity : cfg.composerOpacityLight
+    setRootProp(root, '--fl-parchment-chibi-opacity', String(activeParchmentChibiOpacity))
     setRootProp(root, '--fl-avatar-icon', `url("${assets.avatarIcon}")`)
     setRootProp(root, '--fl-grain-tile', `url("${assets.grainTile}")`)
     setRootProp(root, '--fl-caret-idle', `url("${assets.caretIdle}")`)
@@ -396,11 +479,11 @@ export function apply(ctx, React) {
     setRootProp(root, '--fl-col-opacity', String(activeColOpacity))
     setRootProp(root, '--fl-col-blur', `${cfg.columnBlur}px`)
     setRootProp(root, '--fl-col-max-width', `${cfg.columnMaxWidth}px`)
-    setRootProp(root, '--fl-sidebar-opacity', String(cfg.sidebarOpacity))
+    setRootProp(root, '--fl-sidebar-opacity', String(activeSidebarOpacity))
     setRootProp(root, '--fl-sidebar-width-px', `${cfg.sidebarWidth || 280}px`)
-    setRootProp(root, '--fl-composer-opacity', String(cfg.composerOpacity))
+    setRootProp(root, '--fl-composer-opacity', String(activeComposerOpacity))
     setRootProp(root, '--fl-bottom-bar-h', cfg.showBottomBar ? '24px' : '0px')
-    setRootProp(root, '--fl-hero-headline', JSON.stringify(cfg.heroHeadline || ''))
+    setRootProp(root, '--fl-hero-headline', JSON.stringify(activeHeroHeadline || ''))
     setRootProp(root, '--fl-hero-badge', JSON.stringify(badgeTrimmed))
   }
 
@@ -489,7 +572,7 @@ export function apply(ctx, React) {
         if (now && cfg.useFlandreBrand) {
           tagRunningWhale()
         }
-      }, 450)
+      }, 300)
     : 0
 
   const disposeWallpaper = installViewportWallpaper(store)
@@ -573,8 +656,10 @@ export function apply(ctx, React) {
           priority: 10,
           select: ({ sessionId }) => {
             const cfg = store.getSettings()
-            if (!cfg.enabled || !cfg.useCustomPlaceholder || !cfg.customPlaceholder) return null
-            return isBlankSession(ctx, sessionId) ? { text: cfg.customPlaceholder } : null
+            const isDark = ctx.theme.getTheme()?.active?.colorScheme === 'dark'
+            const text = isDark ? cfg.customPlaceholder : cfg.customPlaceholderLight
+            if (!cfg.enabled || !cfg.useCustomPlaceholder || !text) return null
+            return isBlankSession(ctx, sessionId) ? { text } : null
           },
         },
         ui.FlandrePlaceholder,
@@ -617,6 +702,7 @@ export function apply(ctx, React) {
   )
 
   ctx.effect(() => () => {
+    disposed = true
     unsubStore()
     unsubUi()
     unsubTheme()
@@ -629,6 +715,13 @@ export function apply(ctx, React) {
     disposeRightbar()
     styleAnchors.dispose()
     warmedImages.clear()
+    for (const u of staticPosterCache.values()) {
+      if (typeof u === 'string' && u.startsWith('blob:')) {
+        try { URL.revokeObjectURL(u) } catch {}
+      }
+    }
+    staticPosterCache.clear()
+    staticPosterPending.clear()
     disposeSplash()
     disposeCompanion()
     if (disposeTokens) {

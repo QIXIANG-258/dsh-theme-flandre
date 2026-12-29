@@ -10,6 +10,8 @@ import { fileURLToPath } from 'node:url'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SRC = path.join(ROOT, 'src')
 const OUT = path.join(ROOT, 'lib', 'client.js')
+const PKG = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
+const FLANDRE_VERSION = String(PKG.version || '0.4.x')
 
 const MODULES = [
   'tokens.js',
@@ -49,6 +51,7 @@ const bundle = `window.__ModuleLoader__.load({
     Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
     var _reactMod = require("react");
     var React = (_reactMod && _reactMod.createElement) ? _reactMod : (_reactMod && _reactMod.default ? _reactMod.default : _reactMod);
+    var FLANDRE_VERSION = ${JSON.stringify(FLANDRE_VERSION)};
 
 ${chunks.join('\n\n')}
 
@@ -74,7 +77,7 @@ const refAssets = new Set()
 const refMedia = new Set()
 for (const file of ['config.js', 'client.entry.js']) {
   const srcText = fs.readFileSync(path.join(SRC, file), 'utf8')
-  for (const m of srcText.matchAll(/['"]([a-z0-9-]+\.(?:webp|png))['"]/gi)) {
+  for (const m of srcText.matchAll(/['"]([a-z0-9-]+\.(?:webp|png|woff2))['"]/gi)) {
     refAssets.add(m[1])
   }
   for (const m of srcText.matchAll(/['"]([a-z0-9-]+\.mp4)['"]/gi)) {

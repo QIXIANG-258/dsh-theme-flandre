@@ -73,25 +73,54 @@ export const PARCHMENT_CHIBI_PRESETS = [
   { id: 'classic', label: '经典二头身贴纸', idle: 'sticker.webp', think: 'sticker.webp' },
 ]
 
-export const HERO_HEADLINE_PRESETS = [
+export const HERO_HEADLINE_DARK_PRESETS = [
   { label: 'U.N. Owen', headline: 'U.N. Owen Was Her?', badge: '495 Years' },
-  { label: '亡き王女', headline: 'Septette for the Dead Princess', badge: 'Scarlet' },
-  { label: '百年祭', headline: '魔法少女たちの百年祭', badge: '红魔馆' },
+  { label: '亡き王女', headline: 'Septette for the Dead Princess', badge: 'Nocturne' },
   { label: '绯夜红魔馆', headline: '绯夜红魔馆', badge: 'Scarlet' },
+  { label: '蓝夜圣殿', headline: 'Scarlet Sanctuary', badge: 'Midnight' },
 ]
 
-export const HERO_QUOTE_PRESETS = [
-  '「四百九十五年的午后，今天想一起玩些什么？」',
+export const HERO_HEADLINE_LIGHT_PRESETS = [
+  { label: '百年祭', headline: '魔法少女たちの百年祭', badge: 'Afternoon Tea' },
+  { label: 'U.N. Owen', headline: 'U.N. Owen Was Her?', badge: 'Scarlet Tea' },
+  { label: '午后书屋', headline: '午后红魔馆', badge: 'Patisserie' },
+  { label: '晨光回廊', headline: 'Sunlit Colonnade', badge: 'Daylight' },
+]
+
+export const HERO_HEADLINE_PRESETS = HERO_HEADLINE_DARK_PRESETS
+
+export const HERO_QUOTE_DARK_PRESETS = [
+  '「细雨漫过红魔馆的夜，今晚想一起玩些什么？」',
   '「来玩吧，今晚的红魔馆只属于我们。」',
-  '「七彩的羽翼，为你映亮这一刻的灵感。」',
-  '「不许偷懒哦，芙兰会一直在旁边看着的。」',
+  '「七彩的羽翼，为你映亮这一刻的夜色。」',
+  '「不许熬夜偷懒哦，芙兰会一直在旁边看着的。」',
 ]
 
-export const PLACEHOLDER_PRESETS = [
-  '要和芙兰一起玩什么呢？描述想法，或输入 / 调用指令、@ 引用文件…',
-  '在红魔馆地下室写下你的灵感，/ 指令、@ 文件或对话…',
-  '四百九十五年的午后开始了，今天想一起构建什么？',
+export const HERO_QUOTE_LIGHT_PRESETS = [
+  '「四百九十五年的午后，今天想一起玩些什么？」',
+  '「午后茶会开始啦，今天有什么好玩的主意？」',
+  '「阳光落进回廊的这一刻，灵感也亮起来了。」',
+  '「不许偷懒哦，芙兰会陪你把今天写完的。」',
 ]
+
+export const HERO_QUOTE_PRESETS = HERO_QUOTE_DARK_PRESETS
+
+export const PLACEHOLDER_DARK_PRESETS = [
+  '雨夜的红魔馆里想和芙兰玩什么呢？描述想法，或输入 / 指令、@ 引用文件…',
+  '在红魔馆地下室写下你的灵感，/ 指令、@ 文件或对话…',
+  '七彩水晶点亮夜色了，今晚想一起构建什么？',
+]
+
+export const PLACEHOLDER_LIGHT_PRESETS = [
+  '午后茶会开始了，想和芙兰一起构建什么？输入 / 指令、@ 引用文件…',
+  '在阳光回廊写下你的想法，/ 指令、@ 文件或对话…',
+  '四百九十五年的午后开始了，今天想和芙兰玩点什么？',
+]
+
+export const PLACEHOLDER_PRESETS = PLACEHOLDER_DARK_PRESETS
+
+const LEGACY_V14_QUOTE = '「四百九十五年的午后，今天想一起玩些什么？」'
+const LEGACY_V14_PLACEHOLDER = '要和芙兰一起玩什么呢？描述想法，或输入 / 调用指令、@ 引用文件…'
 
 const VALID_HERO_DARK = new Set(HERO_DARK_PRESETS.map((x) => x.id))
 const VALID_HERO_LIGHT = new Set(HERO_LIGHT_PRESETS.map((x) => x.id))
@@ -101,7 +130,7 @@ const VALID_CHIBI = new Set(CHIBI_STYLE_PRESETS.map((x) => x.id))
 const VALID_PARCHMENT_CHIBI = new Set(PARCHMENT_CHIBI_PRESETS.map((x) => x.id))
 
 export const DEFAULT_SETTINGS = Object.freeze({
-  prefsVersion: 14,
+  prefsVersion: 15,
   enabled: true,
   // Wallpaper galleries (Hero character spotlight vs Active Chat blood-moon lake)
   wallpaperEnabled: true,
@@ -117,23 +146,29 @@ export const DEFAULT_SETTINGS = Object.freeze({
   wallpaperWashLight: 76,
   wallpaperBlur: 0,
   strongContrast: false,
-  // Translucent surfaces (0-100%; Dark & Light parchment opacity stored independently)
+  // Translucent surfaces (0-100%; Dark & Light surfaces stored independently)
   columnOpacity: 64,
   columnOpacityLight: 90,
   columnBlur: 0,
   columnMaxWidth: 780,
   sidebarOpacity: 78,
+  sidebarOpacityLight: 84,
   sidebarWidth: 0,
   composerOpacity: 84,
-  // Hero custom quote, headline & blank-session placeholder
+  composerOpacityLight: 88,
+  // Hero custom quote, headline & blank-session placeholder (Dark & Light independent)
   hideHomeWhale: true,
   useCustomHeroHeadline: true,
-  heroHeadline: HERO_HEADLINE_PRESETS[0].headline,
-  heroBadge: HERO_HEADLINE_PRESETS[0].badge,
+  heroHeadline: HERO_HEADLINE_DARK_PRESETS[0].headline,
+  heroBadge: HERO_HEADLINE_DARK_PRESETS[0].badge,
+  heroHeadlineLight: HERO_HEADLINE_LIGHT_PRESETS[0].headline,
+  heroBadgeLight: HERO_HEADLINE_LIGHT_PRESETS[0].badge,
   showHeroQuote: true,
-  heroQuote: HERO_QUOTE_PRESETS[0],
+  heroQuote: HERO_QUOTE_DARK_PRESETS[0],
+  heroQuoteLight: HERO_QUOTE_LIGHT_PRESETS[0],
   useCustomPlaceholder: true,
-  customPlaceholder: PLACEHOLDER_PRESETS[0],
+  customPlaceholder: PLACEHOLDER_DARK_PRESETS[0],
+  customPlaceholderLight: PLACEHOLDER_LIGHT_PRESETS[0],
   // Native DSH slots (B1 + B2)
   showBottomBar: true,
   useFlandreBrand: true,
@@ -141,13 +176,16 @@ export const DEFAULT_SETTINGS = Object.freeze({
   chibiStyle: 'chibi-kazu',
   parchmentChibiStyle: 'books-kazu',
   parchmentChibiMode: 'bottom', // 'off' | 'bottom' | 'top'
-  parchmentChibiOpacity: 91,    // 25 - 100%
+  parchmentChibiOpacity: 90,      // 25 - 100% (Dark)
+  parchmentChibiOpacityLight: 94, // 25 - 100% (Light)
   parchmentWatermark: true,
   // Flandre signature decorations & interactions
+  fontPreset: 'editorial', // 'editorial' (AGY sans in chat + classical serif on Hero/brand) | 'literary' (serif reading in chat) | 'native' (DSH default)
   showHeroAtmosphere: true,
   showPrismBar: true,
   showOrnaments: true,
-  ornamentStrength: 'medium', // 'subtle' | 'medium' | 'rich'
+  ornamentStrength: 'medium',      // 'subtle' | 'medium' | 'rich' (Dark)
+  ornamentStrengthLight: 'medium', // 'subtle' | 'medium' | 'rich' (Light)
   showComposerOrnaments: true,
   showStickerSidebar: true,
   showStickerHero: false,
@@ -193,9 +231,11 @@ export function sanitizeSettings(raw) {
     columnOpacityLight: clampNum(src.columnOpacityLight, 0, 100, d.columnOpacityLight),
     columnBlur: clampNum(src.columnBlur, 0, 20, d.columnBlur),
     columnMaxWidth: src.columnMaxWidth === 0 ? 0 : clampNum(src.columnMaxWidth, 640, 1280, d.columnMaxWidth),
-    sidebarOpacity: clampNum(src.sidebarOpacity, 0, 100, d.sidebarOpacity),
+    sidebarOpacity: clampNum(src.sidebarOpacity, 20, 100, d.sidebarOpacity),
+    sidebarOpacityLight: clampNum(src.sidebarOpacityLight, 20, 100, d.sidebarOpacityLight),
     sidebarWidth: src.sidebarWidth === 0 ? 0 : clampNum(src.sidebarWidth, 220, 400, d.sidebarWidth),
     composerOpacity: clampNum(src.composerOpacity, 20, 100, d.composerOpacity),
+    composerOpacityLight: clampNum(src.composerOpacityLight, 20, 100, d.composerOpacityLight),
     hideHomeWhale: typeof src.hideHomeWhale === 'boolean' ? src.hideHomeWhale : d.hideHomeWhale,
     useCustomHeroHeadline:
       typeof src.useCustomHeroHeadline === 'boolean' ? src.useCustomHeroHeadline : d.useCustomHeroHeadline,
@@ -205,14 +245,26 @@ export function sanitizeSettings(raw) {
     heroBadge: typeof src.heroBadge === 'string'
       ? src.heroBadge.slice(0, 24)
       : d.heroBadge,
+    heroHeadlineLight: typeof src.heroHeadlineLight === 'string' && src.heroHeadlineLight.trim() !== ''
+      ? src.heroHeadlineLight.slice(0, 64)
+      : d.heroHeadlineLight,
+    heroBadgeLight: typeof src.heroBadgeLight === 'string'
+      ? src.heroBadgeLight.slice(0, 24)
+      : d.heroBadgeLight,
     showHeroQuote: typeof src.showHeroQuote === 'boolean' ? src.showHeroQuote : d.showHeroQuote,
     heroQuote: typeof src.heroQuote === 'string' && src.heroQuote.trim() !== ''
       ? src.heroQuote.slice(0, 80)
       : d.heroQuote,
+    heroQuoteLight: typeof src.heroQuoteLight === 'string' && src.heroQuoteLight.trim() !== ''
+      ? src.heroQuoteLight.slice(0, 80)
+      : d.heroQuoteLight,
     useCustomPlaceholder: typeof src.useCustomPlaceholder === 'boolean' ? src.useCustomPlaceholder : d.useCustomPlaceholder,
     customPlaceholder: typeof src.customPlaceholder === 'string' && src.customPlaceholder.trim() !== ''
       ? src.customPlaceholder.slice(0, 80)
       : d.customPlaceholder,
+    customPlaceholderLight: typeof src.customPlaceholderLight === 'string' && src.customPlaceholderLight.trim() !== ''
+      ? src.customPlaceholderLight.slice(0, 80)
+      : d.customPlaceholderLight,
     showBottomBar: typeof src.showBottomBar === 'boolean' ? src.showBottomBar : d.showBottomBar,
     useFlandreBrand: typeof src.useFlandreBrand === 'boolean' ? src.useFlandreBrand : d.useFlandreBrand,
     chibiStyle: VALID_CHIBI.has(src.chibiStyle) ? src.chibiStyle : d.chibiStyle,
@@ -222,7 +274,12 @@ export function sanitizeSettings(raw) {
         ? src.parchmentChibiMode
         : d.parchmentChibiMode,
     parchmentChibiOpacity: clampNum(src.parchmentChibiOpacity, 25, 100, d.parchmentChibiOpacity),
+    parchmentChibiOpacityLight: clampNum(src.parchmentChibiOpacityLight, 25, 100, d.parchmentChibiOpacityLight),
     parchmentWatermark: typeof src.parchmentWatermark === 'boolean' ? src.parchmentWatermark : d.parchmentWatermark,
+    fontPreset:
+      src.fontPreset === 'editorial' || src.fontPreset === 'literary' || src.fontPreset === 'native'
+        ? src.fontPreset
+        : d.fontPreset,
     showHeroAtmosphere: typeof src.showHeroAtmosphere === 'boolean' ? src.showHeroAtmosphere : d.showHeroAtmosphere,
     showPrismBar: typeof src.showPrismBar === 'boolean' ? src.showPrismBar : d.showPrismBar,
     showOrnaments: typeof src.showOrnaments === 'boolean' ? src.showOrnaments : d.showOrnaments,
@@ -230,6 +287,10 @@ export function sanitizeSettings(raw) {
       src.ornamentStrength === 'subtle' || src.ornamentStrength === 'medium' || src.ornamentStrength === 'rich'
         ? src.ornamentStrength
         : d.ornamentStrength,
+    ornamentStrengthLight:
+      src.ornamentStrengthLight === 'subtle' || src.ornamentStrengthLight === 'medium' || src.ornamentStrengthLight === 'rich'
+        ? src.ornamentStrengthLight
+        : d.ornamentStrengthLight,
     showComposerOrnaments:
       typeof src.showComposerOrnaments === 'boolean' ? src.showComposerOrnaments : d.showComposerOrnaments,
     showStickerSidebar: typeof src.showStickerSidebar === 'boolean' ? src.showStickerSidebar : d.showStickerSidebar,
@@ -243,6 +304,7 @@ export function sanitizeSettings(raw) {
 export function createThemeStore() {
   let state = { ...DEFAULT_SETTINGS }
   let isFirstInstall = true
+  let migrated = false
   let drawerOpen = false
   let aiRunning = false
   let lastNonZeroColOpacityDark = DEFAULT_SETTINGS.columnOpacity
@@ -290,6 +352,45 @@ export function createThemeStore() {
           parsed.heroDarkWallpaper = DEFAULT_SETTINGS.heroDarkWallpaper
           parsed.heroLightWallpaper = DEFAULT_SETTINGS.heroLightWallpaper
         }
+        if (ver < 15) {
+          // Split Dark / Light copy & surface defaults while strictly preserving user-customized values
+          if (parsed.heroQuote === LEGACY_V14_QUOTE) {
+            parsed.heroQuote = DEFAULT_SETTINGS.heroQuote
+          }
+          if (parsed.heroQuoteLight == null) {
+            parsed.heroQuoteLight = DEFAULT_SETTINGS.heroQuoteLight
+          }
+          if (parsed.customPlaceholder === LEGACY_V14_PLACEHOLDER) {
+            parsed.customPlaceholder = DEFAULT_SETTINGS.customPlaceholder
+          }
+          if (parsed.customPlaceholderLight == null) {
+            parsed.customPlaceholderLight = DEFAULT_SETTINGS.customPlaceholderLight
+          }
+          if (parsed.heroHeadlineLight == null) {
+            parsed.heroHeadlineLight = DEFAULT_SETTINGS.heroHeadlineLight
+          }
+          if (parsed.heroBadgeLight == null) {
+            parsed.heroBadgeLight = DEFAULT_SETTINGS.heroBadgeLight
+          }
+          if (parsed.composerOpacityLight == null) {
+            parsed.composerOpacityLight = DEFAULT_SETTINGS.composerOpacityLight
+          }
+          if (parsed.sidebarOpacityLight == null) {
+            parsed.sidebarOpacityLight = DEFAULT_SETTINGS.sidebarOpacityLight
+          }
+          if (parsed.ornamentStrengthLight == null) {
+            parsed.ornamentStrengthLight = parsed.ornamentStrength || DEFAULT_SETTINGS.ornamentStrengthLight
+          }
+          if (parsed.parchmentChibiOpacity === 91 && parsed.parchmentChibiOpacityLight == null) {
+            parsed.parchmentChibiOpacity = DEFAULT_SETTINGS.parchmentChibiOpacity
+          }
+          if (parsed.parchmentChibiOpacityLight == null) {
+            parsed.parchmentChibiOpacityLight = DEFAULT_SETTINGS.parchmentChibiOpacityLight
+          }
+        }
+        if (ver < DEFAULT_SETTINGS.prefsVersion) {
+          migrated = true
+        }
         parsed.prefsVersion = DEFAULT_SETTINGS.prefsVersion
       }
       state = sanitizeSettings(parsed)
@@ -308,6 +409,10 @@ export function createThemeStore() {
     } catch {
       // ignore
     }
+  }
+
+  if (migrated) {
+    persist()
   }
 
   function syncDshSidebarPreference(widthPx) {

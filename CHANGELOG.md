@@ -2,6 +2,34 @@
 
 All notable changes to `dsh-theme-flandre` are documented in this file.
 
+## [0.4.4] - 2026-12-29
+
+### Added
+- **Independent Dark & Light Mood Presets (`prefsVersion: 15`)**: Split Hero headline/badge (`U.N. Owen Was Her? · 495 YEARS` vs `魔法少女たちの百年祭 · AFTERNOON TEA`), Hero quote, blank-session placeholder, sidebar opacity (`78% / 84%`), composer opacity (`84% / 88%`), parchment Chibi opacity (`90% / 94%`), and ornament strength into independent Dark & Light presets, with seamless migration from `v14` that preserves custom user overrides and persists immediately on load.
+- **Offline Google Fonts Typography System (~144 KiB, SIL OFL-1.1)**: Bundled subset `Plus Jakarta Sans`, `Cormorant Garamond` (normal + italic), and `JetBrains Mono` (`.woff2`) with three presets — default **`editorial`** (clean AGY sans-serif in Active Chat + classical serif `Cormorant Garamond` with `lining-nums` on Hero titles, quotes, and `Scarlet` wordmark), **`literary`** (serif prose reading), and **`native`** — while strictly respecting host `--dsh-font-family-text` / `--dsh-font-family-code`.
+- **Material 3 Expressive Dual-Track Motion & 4/8px Spacing System**:
+  - Introduced closed-form damped-harmonic `linear()` spatial springs (`310ms` fast / `410ms` default) paired with a critically damped zero-overshoot effects curve (`140ms / 200ms`), pill-morphing segmented controls, `fl-check-pop` confirmation badges, and full `prefers-reduced-motion` (`0.01ms` / `none`) fallbacks.
+  - Aligned Drawer & Bottom Bar onto a strict `4/8/16px` spatial grid with `12 − 4 = 8px` concentric nested corner geometry.
+  - Added symmetric `fl-drawer-exit` (`200ms`) unmount animation on `FlandreFloatingTuner` and upgraded toggle switch thumbs to pure GPU-compositor `transform` (`scale` + `translate3d`, zero layout passes).
+
+### Changed
+- **Hero Badge Alignment & AGY Mist Inline Code**:
+  - Unified Hero badge typography to `text-transform: uppercase` + `font-variant-numeric: lining-nums`, eliminating oldstyle digit dip and mixed-case baseline mismatch on `495 YEARS`.
+  - Redesigned inline `<code>` bubbles in Active Chat to borderless AGY neutral mist pills (`10.79:1` Dark / `8.67:1` Light contrast) for calm, distraction-free scanning in path- and command-heavy technical replies.
+- **Agent Preset Switching Visual Feedback**: Added immediate subtle dimming (`opacity: 0.62`) and `cursor: progress` on non-active Agent Preset cards while DSH reconciles a preset switch in Settings, preventing perceived dead clicks during host hot-reload.
+
+### Performance
+- **2.6× Active Streaming FPS Recovery (`79–85 FPS → 207–215 FPS`, `90.4%–94.9%` of Baseline, `0` LongTasks)**:
+  - Eagerly captured an offscreen Frame-0 `blob:` poster for animated dark chat presets (`bloodmoon-agy` / `hall-agy`) and switched `.fl-wallpaper-chat` to the still poster during `data-flandre-ai-running="1"` (`-591` GPU raster tiles / 5s, zero visual flash, auto-resumes on stream end).
+  - Converted `.fl-companion-sprite` running animation from main-thread `background-position` + `drop-shadow` to a pure-compositor `translate3d` `::before` layer, removed parent `filter: drop-shadow` from `[data-flandre-running-prism="1"]`, promoted `[data-chat-flow]::before` thinking Chibi to a shadow-free compositor layer during streaming, and suppressed bottom-edge SVG corner repaints on growing `[data-chat-flow]` (`|ΔH| === 0px`).
+  - Replaced the 240Hz `200%`-wide streaming prism bar loop with a calm radiant `100%` prism bar (expanding to `200%` only during the 1.05s turn-completion sweep), flattened literary `:is(...)` rightmost selectors (`RecalcStyle 1.51×`), rAF-throttled `dockMo` with text-mutation filtering, and cancelled finished WAAPI patrol legs to prevent zombie animation retention.
+
+### Fixed
+- **WCAG AA Dark Tertiary Contrast**: Raised Dark `--dsw-alias-label-tertiary` from `#8E777E` (`4.49:1`) to `#968088` (**`5.06:1`** on `#1A1114`, **`4.99:1`** on `#1B1316`, **`4.72:1`** on `#22181C`).
+- **Migration Durability & CSS Hygiene**: Persisted `v14 → v15` migrations immediately on initial load, guarded the legacy `parchmentChibiOpacity === 91` migration sentinel against clobbering explicit user values, removed 5 unused `--fl-*` CSS custom properties, and merged duplicate `${DARK}` blocks in `src/styles.js`.
+
+---
+
 ## [0.4.3] - 2026-12-29
 
 ### Fixed

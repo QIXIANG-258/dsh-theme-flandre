@@ -1,5 +1,5 @@
 /**
- * dsh-theme-flandre — React UI components (v0.4.3, zero JSX compiler required).
+ * dsh-theme-flandre — React UI components (v0.4.4, zero JSX compiler required).
  *
  * 1. FlandreHeroFrame (`conversation.hero.frame` HOC slot):
  *    - Centered winged frosted Flandre quote pill on Hero
@@ -19,17 +19,22 @@ import {
   CHAT_DARK_PRESETS,
   CHAT_LIGHT_PRESETS,
   CHIBI_STYLE_PRESETS,
+  DEFAULT_SETTINGS,
   HERO_DARK_PRESETS,
-  HERO_HEADLINE_PRESETS,
+  HERO_HEADLINE_DARK_PRESETS,
+  HERO_HEADLINE_LIGHT_PRESETS,
   HERO_LIGHT_PRESETS,
-  HERO_QUOTE_PRESETS,
+  HERO_QUOTE_DARK_PRESETS,
+  HERO_QUOTE_LIGHT_PRESETS,
   PARCHMENT_CHIBI_PRESETS,
-  PLACEHOLDER_PRESETS,
+  PLACEHOLDER_DARK_PRESETS,
+  PLACEHOLDER_LIGHT_PRESETS,
 } from './config.js'
 import { mountHeroAtmosphere, resolveAtmosphereScene } from './atmosphere.js'
 
 export function createUiComponents(React, store, assets, themeApi) {
   const h = React.createElement
+  const PLUGIN_VERSION = typeof FLANDRE_VERSION === 'string' && FLANDRE_VERSION ? FLANDRE_VERSION : '0.4.4'
 
   function useThemeSettings() {
     const [settings, setSettings] = React.useState(() => store.getSettings())
@@ -347,11 +352,12 @@ export function createUiComponents(React, store, assets, themeApi) {
     )
   }
 
-  /* ── Placeholder Chain Component (inline text only!) ── */
+  /* ── Placeholder Chain Component (inline text only! Live-updates across Dark <-> Light) ── */
   function FlandrePlaceholder(props) {
     const settings = useThemeSettings()
-    const text = (props.matched && props.matched.text) || settings.customPlaceholder
-    return h(React.Fragment, null, text)
+    const { isDark } = useResolvedTheme(props.useTheme)
+    const text = isDark ? settings.customPlaceholder : settings.customPlaceholderLight
+    return h(React.Fragment, null, text || (props.matched && props.matched.text) || '')
   }
 
   /* ── Official Home Whale Shield (`conversation.hero.frame`, id: 'pixel-whale', priority -10) ── */
@@ -666,7 +672,7 @@ export function createUiComponents(React, store, assets, themeApi) {
             h('span', null, zenView ? '退出观景' : '纯享观景'),
           )
         : null,
-      isHero && settings.showHeroQuote && settings.heroQuote
+      isHero && settings.showHeroQuote && (isDark ? settings.heroQuote : settings.heroQuoteLight)
         ? h(
             'div',
             { className: 'fl-hero-quote-wrap', 'data-flandre-hero-quote': '1' },
@@ -674,7 +680,7 @@ export function createUiComponents(React, store, assets, themeApi) {
               'div',
               { className: 'fl-hero-quote-pill' },
               h('span', { className: 'fl-quote-diamond', 'aria-hidden': 'true' }),
-              h('span', { className: 'fl-hero-quote-text' }, settings.heroQuote),
+              h('span', { className: 'fl-hero-quote-text' }, isDark ? settings.heroQuote : settings.heroQuoteLight),
               h('span', { className: 'fl-quote-diamond', 'aria-hidden': 'true' }),
             ),
           )
@@ -700,11 +706,12 @@ export function createUiComponents(React, store, assets, themeApi) {
     const drawerOpen = useDrawerOpen()
     const { isDark } = useResolvedTheme(props.useTheme)
 
+    const activeOrnStrength = isDark ? settings.ornamentStrength : settings.ornamentStrengthLight
     const strengthLabel = !settings.showOrnaments
       ? '花纹·关'
-      : settings.ornamentStrength === 'subtle'
+      : activeOrnStrength === 'subtle'
         ? '花纹·轻'
-        : settings.ornamentStrength === 'rich'
+        : activeOrnStrength === 'rich'
           ? '花纹·浓'
           : '花纹·中'
 
@@ -851,8 +858,28 @@ export function createUiComponents(React, store, assets, themeApi) {
   function FlandreSettingsSection(props) {
     const settings = useThemeSettings()
     const { isDark, pref } = useResolvedTheme(props.useTheme)
+    const schemeTag = isDark ? '暗色' : '浅色'
     const washKey = isDark ? 'wallpaperWashDark' : 'wallpaperWashLight'
     const washValue = isDark ? settings.wallpaperWashDark : settings.wallpaperWashLight
+    const composerKey = isDark ? 'composerOpacity' : 'composerOpacityLight'
+    const composerValue = isDark ? settings.composerOpacity : settings.composerOpacityLight
+    const sidebarKey = isDark ? 'sidebarOpacity' : 'sidebarOpacityLight'
+    const sidebarValue = isDark ? settings.sidebarOpacity : settings.sidebarOpacityLight
+    const chibiOpacityKey = isDark ? 'parchmentChibiOpacity' : 'parchmentChibiOpacityLight'
+    const chibiOpacityValue = isDark ? settings.parchmentChibiOpacity : settings.parchmentChibiOpacityLight
+    const ornStrengthKey = isDark ? 'ornamentStrength' : 'ornamentStrengthLight'
+    const ornStrengthValue = isDark ? settings.ornamentStrength : settings.ornamentStrengthLight
+    const headlineKey = isDark ? 'heroHeadline' : 'heroHeadlineLight'
+    const badgeKey = isDark ? 'heroBadge' : 'heroBadgeLight'
+    const headlineValue = isDark ? settings.heroHeadline : settings.heroHeadlineLight
+    const badgeValue = isDark ? settings.heroBadge : settings.heroBadgeLight
+    const headlinePresets = isDark ? HERO_HEADLINE_DARK_PRESETS : HERO_HEADLINE_LIGHT_PRESETS
+    const placeholderKey = isDark ? 'customPlaceholder' : 'customPlaceholderLight'
+    const placeholderValue = isDark ? settings.customPlaceholder : settings.customPlaceholderLight
+    const placeholderPresets = isDark ? PLACEHOLDER_DARK_PRESETS : PLACEHOLDER_LIGHT_PRESETS
+    const quoteKey = isDark ? 'heroQuote' : 'heroQuoteLight'
+    const quoteValue = isDark ? settings.heroQuote : settings.heroQuoteLight
+    const quotePresets = isDark ? HERO_QUOTE_DARK_PRESETS : HERO_QUOTE_LIGHT_PRESETS
 
     return h(
       'div',
@@ -869,10 +896,7 @@ export function createUiComponents(React, store, assets, themeApi) {
             {
               type: 'button',
               className: 'fl-btn-subtle',
-              onClick: () => {
-              store.resetSettings()
-              themeApi.setTheme('dark')
-            },
+              onClick: () => { store.resetSettings() },
             },
             '恢复默认参数',
           ),
@@ -904,12 +928,14 @@ export function createUiComponents(React, store, assets, themeApi) {
             h(
               'div',
               { className: 'fl-native-banner-title' },
-              isDark ? '绯夜地下室 · 暗色双态（v0.4.3）' : '绯红羊皮纸 · 浅色双态（v0.4.3）',
+              isDark ? `绯夜地下室 · 暗色双态（v${PLUGIN_VERSION}）` : `绯红羊皮纸 · 浅色双态（v${PLUGIN_VERSION}）`,
             ),
             h(
               'div',
               { className: 'fl-native-banner-sub' },
-              '首页人物壁纸画廊 × 对话纯景血月雾湖 × 羊皮纸 Q 版双态伴读 · 与悬浮微调实时同步',
+              isDark
+                ? '夜色甜点书屋 × 对话动态血月雾湖 × 羊皮纸 Q 版伴读 · 深浅独立预设实时同步'
+                : '午后甜点书屋 × 对话玫瑰窗大殿 × 羊皮纸 Q 版伴读 · 深浅独立预设实时同步',
             ),
           ),
         ),
@@ -973,20 +999,34 @@ export function createUiComponents(React, store, assets, themeApi) {
           { className: 'fl-native-card' },
           h(VisualGalleryPicker, {
             kind: 'wallpaper',
-            label: '暗色首页人物壁纸（夜色甜点书屋 / CRYMACHINA 蓝夜圣殿）',
+            label: '暗色首页人物壁纸（深浅双子联动：夜色甜点书屋 / CRYMACHINA 蓝夜圣殿）',
             items: HERO_DARK_PRESETS,
             value: settings.heroDarkWallpaper,
             animated: settings.heroDarkAnimated,
-            onChange: (id) => { store.updateSettings({ heroDarkWallpaper: id, wallpaperEnabled: true }) },
+            onChange: (id) => {
+              const found = HERO_DARK_PRESETS.find((x) => x.id === id)
+              store.updateSettings({
+                heroDarkWallpaper: id,
+                ...(found?.pairLight ? { heroLightWallpaper: found.pairLight } : {}),
+                wallpaperEnabled: true,
+              })
+            },
             onAnimatedChange: (next) => { store.updateSettings({ heroDarkAnimated: next, wallpaperEnabled: true }) },
           }),
           h(VisualGalleryPicker, {
             kind: 'wallpaper',
-            label: '浅色首页人物壁纸（午后甜点书屋 / 晨光回廊）',
+            label: '浅色首页人物壁纸（深浅双子联动：午后甜点书屋 / 晨光回廊）',
             items: HERO_LIGHT_PRESETS,
             value: settings.heroLightWallpaper,
             animated: settings.heroLightAnimated,
-            onChange: (id) => { store.updateSettings({ heroLightWallpaper: id, wallpaperEnabled: true }) },
+            onChange: (id) => {
+              const found = HERO_LIGHT_PRESETS.find((x) => x.id === id)
+              store.updateSettings({
+                heroLightWallpaper: id,
+                ...(found?.pairDark ? { heroDarkWallpaper: found.pairDark } : {}),
+                wallpaperEnabled: true,
+              })
+            },
             onAnimatedChange: (next) => { store.updateSettings({ heroLightAnimated: next, wallpaperEnabled: true }) },
           }),
           h(VisualGalleryPicker, {
@@ -1062,12 +1102,12 @@ export function createUiComponents(React, store, assets, themeApi) {
           ),
           settings.parchmentChibiMode !== 'off'
             ? h(SliderControl, {
-                label: '羊皮纸 Q 版立绘不透明度',
-                displayValue: `${settings.parchmentChibiOpacity}%`,
+                label: `羊皮纸 Q 版立绘不透明度（${schemeTag}）`,
+                displayValue: `${chibiOpacityValue}%`,
                 min: 25,
                 max: 100,
-                value: settings.parchmentChibiOpacity,
-                onChange: (v) => { store.updateSettings({ parchmentChibiOpacity: v }) },
+                value: chibiOpacityValue,
+                onChange: (v) => { store.updateSettings({ [chibiOpacityKey]: v }) },
               })
             : null,
           h(ToggleControl, {
@@ -1137,7 +1177,7 @@ export function createUiComponents(React, store, assets, themeApi) {
               onChange: (v) => { store.updateSettings({ columnBlur: v }) },
             }),
             h(SliderControl, {
-              label: '壁纸遮罩浓度',
+              label: `壁纸遮罩浓度（${schemeTag}）`,
               displayValue: `${washValue}%`,
               min: 0,
               max: 95,
@@ -1153,20 +1193,20 @@ export function createUiComponents(React, store, assets, themeApi) {
               onChange: (v) => { store.updateSettings({ wallpaperBlur: v }) },
             }),
             h(SliderControl, {
-              label: '悬浮输入框不透明度',
-              displayValue: `${settings.composerOpacity}%`,
+              label: `悬浮输入框不透明度（${schemeTag}）`,
+              displayValue: `${composerValue}%`,
               min: 20,
               max: 100,
-              value: settings.composerOpacity,
-              onChange: (v) => { store.updateSettings({ composerOpacity: v }) },
+              value: composerValue,
+              onChange: (v) => { store.updateSettings({ [composerKey]: v }) },
             }),
             h(SliderControl, {
-              label: '左侧栏毛玻璃胶囊亮度',
-              displayValue: `${settings.sidebarOpacity}%`,
+              label: `左侧栏毛玻璃胶囊亮度（${schemeTag}）`,
+              displayValue: `${sidebarValue}%`,
               min: 20,
               max: 100,
-              value: settings.sidebarOpacity,
-              onChange: (v) => { store.updateSettings({ sidebarOpacity: v }) },
+              value: sidebarValue,
+              onChange: (v) => { store.updateSettings({ [sidebarKey]: v }) },
             }),
             h(SliderControl, {
               label: '左侧边栏自定义宽度',
@@ -1183,10 +1223,38 @@ export function createUiComponents(React, store, assets, themeApi) {
               min: 640,
               max: 1280,
               step: 10,
-              value: settings.columnMaxWidth === 0 ? 780 : settings.columnMaxWidth,
+              value: settings.columnMaxWidth === 0 ? DEFAULT_SETTINGS.columnMaxWidth : settings.columnMaxWidth,
               onChange: (v) => { store.updateSettings({ columnMaxWidth: v }) },
             }),
           ),
+          settings.sidebarWidth !== 0 || settings.columnMaxWidth !== DEFAULT_SETTINGS.columnMaxWidth
+            ? h(
+                'div',
+                { className: 'fl-chip-row' },
+                settings.sidebarWidth !== 0
+                  ? h(
+                      'button',
+                      {
+                        type: 'button',
+                        className: 'fl-chip-btn',
+                        onClick: () => { store.updateSettings({ sidebarWidth: 0 }) },
+                      },
+                      '恢复侧栏自由拖拽宽度',
+                    )
+                  : null,
+                settings.columnMaxWidth !== DEFAULT_SETTINGS.columnMaxWidth
+                  ? h(
+                      'button',
+                      {
+                        type: 'button',
+                        className: 'fl-chip-btn',
+                        onClick: () => { store.updateSettings({ columnMaxWidth: DEFAULT_SETTINGS.columnMaxWidth }) },
+                      },
+                      `恢复默认列宽（${DEFAULT_SETTINGS.columnMaxWidth}px）`,
+                    )
+                  : null,
+              )
+            : null,
         ),
       ),
 
@@ -1217,8 +1285,8 @@ export function createUiComponents(React, store, assets, themeApi) {
             onChange: (v) => { store.updateSettings({ hideHomeWhale: v }) },
           }),
           h(ToggleControl, {
-            label: '自定义首页主标语与徽章',
-            hint: '替换「探索未至之境 · 预览版」· 右上角徽章留空即可隐藏',
+            label: `自定义首页主标语与徽章（${schemeTag}）`,
+            hint: '按深/浅主题独立保存 · 右上角徽章留空即可隐藏',
             checked: settings.useCustomHeroHeadline,
             onChange: (v) => { store.updateSettings({ useCustomHeroHeadline: v }) },
           }),
@@ -1233,23 +1301,23 @@ export function createUiComponents(React, store, assets, themeApi) {
                     type: 'text',
                     className: 'fl-quote-input',
                     maxLength: 64,
-                    value: settings.heroHeadline,
-                    placeholder: '首页主标语（如 U.N. Owen Was Her?）',
-                    onChange: (ev) => { store.updateSettings({ heroHeadline: ev.target.value }) },
+                    value: headlineValue,
+                    placeholder: isDark ? '暗色首页主标语（如 U.N. Owen Was Her?）' : '浅色首页主标语（如 魔法少女たちの百年祭）',
+                    onChange: (ev) => { store.updateSettings({ [headlineKey]: ev.target.value }) },
                   }),
                   h('input', {
                     type: 'text',
                     className: 'fl-quote-input',
                     maxLength: 24,
-                    value: settings.heroBadge,
+                    value: badgeValue,
                     placeholder: '右上角徽章（留空隐藏）',
-                    onChange: (ev) => { store.updateSettings({ heroBadge: ev.target.value }) },
+                    onChange: (ev) => { store.updateSettings({ [badgeKey]: ev.target.value }) },
                   }),
                 ),
                 h(
                   'div',
                   { className: 'fl-chip-row' },
-                  HERO_HEADLINE_PRESETS.map((item, idx) =>
+                  headlinePresets.map((item, idx) =>
                     h(
                       'button',
                       {
@@ -1258,8 +1326,8 @@ export function createUiComponents(React, store, assets, themeApi) {
                         className: 'fl-chip-btn',
                         onClick: () => {
                           store.updateSettings({
-                            heroHeadline: item.headline,
-                            heroBadge: item.badge,
+                            [headlineKey]: item.headline,
+                            [badgeKey]: item.badge,
                             useCustomHeroHeadline: true,
                           })
                         },
@@ -1272,7 +1340,7 @@ export function createUiComponents(React, store, assets, themeApi) {
                     {
                       type: 'button',
                       className: 'fl-chip-btn',
-                      onClick: () => { store.updateSettings({ heroBadge: '' }) },
+                      onClick: () => { store.updateSettings({ [badgeKey]: '' }) },
                     },
                     '隐藏徽章',
                   ),
@@ -1280,22 +1348,42 @@ export function createUiComponents(React, store, assets, themeApi) {
               )
             : null,
           h(ToggleControl, {
-            label: '空白会话芙兰输入引导语',
+            label: `空白会话芙兰输入引导语（${schemeTag}）`,
             checked: settings.useCustomPlaceholder,
             onChange: (v) => { store.updateSettings({ useCustomPlaceholder: v }) },
           }),
           settings.useCustomPlaceholder
-            ? h('input', {
-                type: 'text',
-                className: 'fl-quote-input',
-                maxLength: 80,
-                value: settings.customPlaceholder,
-                placeholder: '输入空白会话占位提示…',
-                onChange: (ev) => { store.updateSettings({ customPlaceholder: ev.target.value }) },
-              })
+            ? h(
+                React.Fragment,
+                null,
+                h('input', {
+                  type: 'text',
+                  className: 'fl-quote-input',
+                  maxLength: 80,
+                  value: placeholderValue,
+                  placeholder: `输入${schemeTag}空白会话占位提示…`,
+                  onChange: (ev) => { store.updateSettings({ [placeholderKey]: ev.target.value }) },
+                }),
+                h(
+                  'div',
+                  { className: 'fl-chip-row' },
+                  placeholderPresets.map((p, idx) =>
+                    h(
+                      'button',
+                      {
+                        key: idx,
+                        type: 'button',
+                        className: 'fl-chip-btn',
+                        onClick: () => { store.updateSettings({ [placeholderKey]: p, useCustomPlaceholder: true }) },
+                      },
+                      `${schemeTag}引导 ${idx + 1}`,
+                    ),
+                  ),
+                ),
+              )
             : null,
           h(ToggleControl, {
-            label: '空白首页双翼芙兰寄语胶囊',
+            label: `空白首页双翼芙兰寄语胶囊（${schemeTag}）`,
             checked: settings.showHeroQuote,
             onChange: (v) => { store.updateSettings({ showHeroQuote: v }) },
           }),
@@ -1307,23 +1395,23 @@ export function createUiComponents(React, store, assets, themeApi) {
                   type: 'text',
                   className: 'fl-quote-input',
                   maxLength: 80,
-                  value: settings.heroQuote,
-                  placeholder: '输入一句芙兰风格的欢迎语…',
-                  onChange: (ev) => { store.updateSettings({ heroQuote: ev.target.value }) },
+                  value: quoteValue,
+                  placeholder: `输入一句${schemeTag}主题欢迎语…`,
+                  onChange: (ev) => { store.updateSettings({ [quoteKey]: ev.target.value }) },
                 }),
                 h(
                   'div',
                   { className: 'fl-chip-row' },
-                  HERO_QUOTE_PRESETS.map((q, idx) =>
+                  quotePresets.map((q, idx) =>
                     h(
                       'button',
                       {
                         key: idx,
                         type: 'button',
                         className: 'fl-chip-btn',
-                        onClick: () => { store.updateSettings({ heroQuote: q, showHeroQuote: true }) },
+                        onClick: () => { store.updateSettings({ [quoteKey]: q, showHeroQuote: true }) },
                       },
-                      `寄语预设 ${idx + 1}`,
+                      `${schemeTag}预设 ${idx + 1}`,
                     ),
                   ),
                 ),
@@ -1336,10 +1424,49 @@ export function createUiComponents(React, store, assets, themeApi) {
       h(
         'section',
         { className: 'fl-native-group' },
-        h('h3', null, '哥特花纹与防疲劳互动'),
+        h('h3', null, '字体排版、哥特花纹与防疲劳互动'),
         h(
           'div',
           { className: 'fl-native-card' },
+          h(
+            'div',
+            { className: 'fl-strength-block' },
+            h(
+              'div',
+              { className: 'fl-slider-head' },
+              h('span', null, '字体排版风格（默认对话正体 + 首页古典西文，优先尊重 DSH 原生自定义）'),
+              h(
+                'strong',
+                null,
+                settings.fontPreset === 'literary'
+                  ? '羊皮全衬线'
+                  : settings.fontPreset === 'native'
+                    ? '跟随 DSH 原生'
+                    : 'AGY 现代（默认）',
+              ),
+            ),
+            h(
+              'div',
+              { className: 'fl-mode-seg' },
+              [
+                { id: 'editorial', label: 'AGY 现代' },
+                { id: 'literary', label: '羊皮全衬线' },
+                { id: 'native', label: '跟随 DSH 原生' },
+              ].map((item) =>
+                h(
+                  'button',
+                  {
+                    key: item.id,
+                    type: 'button',
+                    className: 'fl-mode-btn',
+                    'data-active': settings.fontPreset === item.id ? '1' : '0',
+                    onClick: () => { store.updateSettings({ fontPreset: item.id }) },
+                  },
+                  item.label,
+                ),
+              ),
+            ),
+          ),
           h(ToggleControl, {
             label: '顶部七彩棱镜细边（流式微光 + 回复扫光）',
             checked: settings.showPrismBar,
@@ -1358,13 +1485,13 @@ export function createUiComponents(React, store, assets, themeApi) {
                 h(
                   'div',
                   { className: 'fl-slider-head' },
-                  h('span', null, '哥特花纹浓度'),
+                  h('span', null, `哥特花纹浓度（${schemeTag}）`),
                   h(
                     'strong',
                     null,
-                    settings.ornamentStrength === 'subtle'
+                    ornStrengthValue === 'subtle'
                       ? '轻 · 含蓄'
-                      : settings.ornamentStrength === 'rich'
+                      : ornStrengthValue === 'rich'
                         ? '浓 · 华丽'
                         : '中 · 平衡',
                   ),
@@ -1383,8 +1510,8 @@ export function createUiComponents(React, store, assets, themeApi) {
                         key: item.id,
                         type: 'button',
                         className: 'fl-mode-btn',
-                        'data-active': settings.ornamentStrength === item.id ? '1' : '0',
-                        onClick: () => { store.updateSettings({ ornamentStrength: item.id }) },
+                        'data-active': ornStrengthValue === item.id ? '1' : '0',
+                        onClick: () => { store.updateSettings({ [ornStrengthKey]: item.id }) },
                       },
                       item.label,
                     ),
@@ -1509,6 +1636,32 @@ export function createUiComponents(React, store, assets, themeApi) {
     const settings = useThemeSettings()
     const open = useDrawerOpen()
     const { isDark, pref } = useResolvedTheme(props.useTheme)
+    const [rendered, setRendered] = React.useState(open)
+    const [closing, setClosing] = React.useState(false)
+
+    React.useEffect(() => {
+      if (open) {
+        setRendered(true)
+        setClosing(false)
+        return undefined
+      }
+      if (!rendered) return undefined
+      const reduced =
+        typeof window !== 'undefined'
+        && typeof window.matchMedia === 'function'
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (reduced) {
+        setRendered(false)
+        setClosing(false)
+        return undefined
+      }
+      setClosing(true)
+      const timer = window.setTimeout(() => {
+        setRendered(false)
+        setClosing(false)
+      }, 210)
+      return () => { window.clearTimeout(timer) }
+    }, [open, rendered])
 
     React.useEffect(() => {
       if (!open) return undefined
@@ -1519,15 +1672,36 @@ export function createUiComponents(React, store, assets, themeApi) {
       return () => { window.removeEventListener('keydown', onKey) }
     }, [open])
 
-    if (!open) return null
+    if (!rendered) return null
 
+    const schemeTag = isDark ? '暗色' : '浅色'
     const washKey = isDark ? 'wallpaperWashDark' : 'wallpaperWashLight'
     const washValue = isDark ? settings.wallpaperWashDark : settings.wallpaperWashLight
+    const composerKey = isDark ? 'composerOpacity' : 'composerOpacityLight'
+    const composerValue = isDark ? settings.composerOpacity : settings.composerOpacityLight
+    const sidebarKey = isDark ? 'sidebarOpacity' : 'sidebarOpacityLight'
+    const sidebarValue = isDark ? settings.sidebarOpacity : settings.sidebarOpacityLight
+    const chibiOpacityKey = isDark ? 'parchmentChibiOpacity' : 'parchmentChibiOpacityLight'
+    const chibiOpacityValue = isDark ? settings.parchmentChibiOpacity : settings.parchmentChibiOpacityLight
+    const ornStrengthKey = isDark ? 'ornamentStrength' : 'ornamentStrengthLight'
+    const ornStrengthValue = isDark ? settings.ornamentStrength : settings.ornamentStrengthLight
+    const headlineKey = isDark ? 'heroHeadline' : 'heroHeadlineLight'
+    const badgeKey = isDark ? 'heroBadge' : 'heroBadgeLight'
+    const headlineValue = isDark ? settings.heroHeadline : settings.heroHeadlineLight
+    const badgeValue = isDark ? settings.heroBadge : settings.heroBadgeLight
+    const headlinePresets = isDark ? HERO_HEADLINE_DARK_PRESETS : HERO_HEADLINE_LIGHT_PRESETS
+    const placeholderKey = isDark ? 'customPlaceholder' : 'customPlaceholderLight'
+    const placeholderValue = isDark ? settings.customPlaceholder : settings.customPlaceholderLight
+    const placeholderPresets = isDark ? PLACEHOLDER_DARK_PRESETS : PLACEHOLDER_LIGHT_PRESETS
+    const quoteKey = isDark ? 'heroQuote' : 'heroQuoteLight'
+    const quoteValue = isDark ? settings.heroQuote : settings.heroQuoteLight
+    const quotePresets = isDark ? HERO_QUOTE_DARK_PRESETS : HERO_QUOTE_LIGHT_PRESETS
 
     return h(
       'aside',
       {
         className: 'fl-tuner-drawer dshwv-custmenu',
+        'data-closing': closing ? '1' : '0',
         role: 'dialog',
         'aria-label': '芙兰朵露主题实时微调面板',
       },
@@ -1541,7 +1715,7 @@ export function createUiComponents(React, store, assets, themeApi) {
           h(
             'div',
             null,
-            h('div', { className: 'fl-tuner-title' }, '芙兰朵露 · 红魔馆 v0.4'),
+            h('div', { className: 'fl-tuner-title' }, `芙兰朵露 · 红魔馆 v${PLUGIN_VERSION}`),
             h(
               'div',
               { className: 'fl-tuner-sub' },
@@ -1735,12 +1909,12 @@ export function createUiComponents(React, store, assets, themeApi) {
           ),
           settings.parchmentChibiMode !== 'off'
             ? h(SliderControl, {
-                label: '羊皮纸 Q 版不透明度',
-                displayValue: `${settings.parchmentChibiOpacity}%`,
+                label: `羊皮纸 Q 版不透明度（${schemeTag}）`,
+                displayValue: `${chibiOpacityValue}%`,
                 min: 25,
                 max: 100,
-                value: settings.parchmentChibiOpacity,
-                onChange: (v) => { store.updateSettings({ parchmentChibiOpacity: v }) },
+                value: chibiOpacityValue,
+                onChange: (v) => { store.updateSettings({ [chibiOpacityKey]: v }) },
               })
             : null,
           h(ToggleControl, {
@@ -1792,7 +1966,7 @@ export function createUiComponents(React, store, assets, themeApi) {
             onChange: (v) => { store.updateSettings({ columnBlur: v }) },
           }),
           h(SliderControl, {
-            label: '壁纸遮罩浓度',
+            label: `壁纸遮罩浓度（${schemeTag}）`,
             displayValue: `${washValue}%`,
             min: 0,
             max: 95,
@@ -1808,20 +1982,20 @@ export function createUiComponents(React, store, assets, themeApi) {
             onChange: (v) => { store.updateSettings({ wallpaperBlur: v }) },
           }),
           h(SliderControl, {
-            label: '悬浮输入框不透明度',
-            displayValue: `${settings.composerOpacity}%`,
+            label: `悬浮输入框不透明度（${schemeTag}）`,
+            displayValue: `${composerValue}%`,
             min: 20,
             max: 100,
-            value: settings.composerOpacity,
-            onChange: (v) => { store.updateSettings({ composerOpacity: v }) },
+            value: composerValue,
+            onChange: (v) => { store.updateSettings({ [composerKey]: v }) },
           }),
           h(SliderControl, {
-            label: '左侧栏毛玻璃胶囊亮度',
-            displayValue: `${settings.sidebarOpacity}%`,
+            label: `左侧栏毛玻璃胶囊亮度（${schemeTag}）`,
+            displayValue: `${sidebarValue}%`,
             min: 20,
             max: 100,
-            value: settings.sidebarOpacity,
-            onChange: (v) => { store.updateSettings({ sidebarOpacity: v }) },
+            value: sidebarValue,
+            onChange: (v) => { store.updateSettings({ [sidebarKey]: v }) },
           }),
           h(SliderControl, {
             label: '左侧边栏自定义宽度',
@@ -1849,9 +2023,20 @@ export function createUiComponents(React, store, assets, themeApi) {
             min: 640,
             max: 1280,
             step: 10,
-            value: settings.columnMaxWidth === 0 ? 780 : settings.columnMaxWidth,
+            value: settings.columnMaxWidth === 0 ? DEFAULT_SETTINGS.columnMaxWidth : settings.columnMaxWidth,
             onChange: (v) => { store.updateSettings({ columnMaxWidth: v }) },
           }),
+          settings.columnMaxWidth !== DEFAULT_SETTINGS.columnMaxWidth
+            ? h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'fl-chip-btn',
+                  onClick: () => { store.updateSettings({ columnMaxWidth: DEFAULT_SETTINGS.columnMaxWidth }) },
+                },
+                `恢复默认列宽（${DEFAULT_SETTINGS.columnMaxWidth}px）`,
+              )
+            : null,
         ),
 
         // Section 3: Native DSH Slots (B1 + B2 + Placeholder)
@@ -1878,8 +2063,8 @@ export function createUiComponents(React, store, assets, themeApi) {
             onChange: (v) => { store.updateSettings({ hideHomeWhale: v }) },
           }),
           h(ToggleControl, {
-            label: '自定义首页主标语与徽章',
-            hint: '替换「探索未至之境 · 预览版」',
+            label: `自定义首页主标语与徽章（${schemeTag}）`,
+            hint: '按深/浅主题独立保存 · 替换「探索未至之境 · 预览版」',
             checked: settings.useCustomHeroHeadline,
             onChange: (v) => { store.updateSettings({ useCustomHeroHeadline: v }) },
           }),
@@ -1891,22 +2076,22 @@ export function createUiComponents(React, store, assets, themeApi) {
                   type: 'text',
                   className: 'fl-quote-input',
                   maxLength: 64,
-                  value: settings.heroHeadline,
-                  placeholder: '首页主标语（如 U.N. Owen Was Her?）',
-                  onChange: (ev) => { store.updateSettings({ heroHeadline: ev.target.value }) },
+                  value: headlineValue,
+                  placeholder: isDark ? '暗色首页主标语（如 U.N. Owen Was Her?）' : '浅色首页主标语（如 魔法少女たちの百年祭）',
+                  onChange: (ev) => { store.updateSettings({ [headlineKey]: ev.target.value }) },
                 }),
                 h('input', {
                   type: 'text',
                   className: 'fl-quote-input',
                   maxLength: 24,
-                  value: settings.heroBadge,
+                  value: badgeValue,
                   placeholder: '右上角徽章（留空即隐藏）',
-                  onChange: (ev) => { store.updateSettings({ heroBadge: ev.target.value }) },
+                  onChange: (ev) => { store.updateSettings({ [badgeKey]: ev.target.value }) },
                 }),
                 h(
                   'div',
                   { className: 'fl-chip-row' },
-                  HERO_HEADLINE_PRESETS.map((item, idx) =>
+                  headlinePresets.map((item, idx) =>
                     h(
                       'button',
                       {
@@ -1915,8 +2100,8 @@ export function createUiComponents(React, store, assets, themeApi) {
                         className: 'fl-chip-btn',
                         onClick: () => {
                           store.updateSettings({
-                            heroHeadline: item.headline,
-                            heroBadge: item.badge,
+                            [headlineKey]: item.headline,
+                            [badgeKey]: item.badge,
                             useCustomHeroHeadline: true,
                           })
                         },
@@ -1929,7 +2114,7 @@ export function createUiComponents(React, store, assets, themeApi) {
                     {
                       type: 'button',
                       className: 'fl-chip-btn',
-                      onClick: () => { store.updateSettings({ heroBadge: '' }) },
+                      onClick: () => { store.updateSettings({ [badgeKey]: '' }) },
                     },
                     '隐藏徽章',
                   ),
@@ -1937,8 +2122,8 @@ export function createUiComponents(React, store, assets, themeApi) {
               )
             : null,
           h(ToggleControl, {
-            label: '空白会话芙兰输入引导语',
-            hint: '仅在新建空白会话生效，不影响对话内提示',
+            label: `空白会话芙兰输入引导语（${schemeTag}）`,
+            hint: '按深/浅主题独立保存 · 仅在新建空白会话生效',
             checked: settings.useCustomPlaceholder,
             onChange: (v) => { store.updateSettings({ useCustomPlaceholder: v }) },
           }),
@@ -1950,23 +2135,23 @@ export function createUiComponents(React, store, assets, themeApi) {
                   type: 'text',
                   className: 'fl-quote-input',
                   maxLength: 80,
-                  value: settings.customPlaceholder,
-                  placeholder: '输入空白会话占位提示…',
-                  onChange: (ev) => { store.updateSettings({ customPlaceholder: ev.target.value }) },
+                  value: placeholderValue,
+                  placeholder: `输入${schemeTag}空白会话占位提示…`,
+                  onChange: (ev) => { store.updateSettings({ [placeholderKey]: ev.target.value }) },
                 }),
                 h(
                   'div',
                   { className: 'fl-chip-row' },
-                  PLACEHOLDER_PRESETS.map((p, idx) =>
+                  placeholderPresets.map((p, idx) =>
                     h(
                       'button',
                       {
                         key: idx,
                         type: 'button',
                         className: 'fl-chip-btn',
-                        onClick: () => { store.updateSettings({ customPlaceholder: p }) },
+                        onClick: () => { store.updateSettings({ [placeholderKey]: p, useCustomPlaceholder: true }) },
                       },
-                      `引导语 ${idx + 1}`,
+                      `${schemeTag}引导 ${idx + 1}`,
                     ),
                   ),
                 ),
@@ -1978,7 +2163,7 @@ export function createUiComponents(React, store, assets, themeApi) {
         h(
           'div',
           { className: 'fl-tuner-card' },
-          h('div', { className: 'fl-tuner-section-title' }, h('span', null, '首页特别文案')),
+          h('div', { className: 'fl-tuner-section-title' }, h('span', null, `首页特别文案（${schemeTag}）`)),
           h(ToggleControl, {
             label: '在空白首页显示双翼芙兰寄语胶囊',
             checked: settings.showHeroQuote,
@@ -1988,23 +2173,23 @@ export function createUiComponents(React, store, assets, themeApi) {
             type: 'text',
             className: 'fl-quote-input',
             maxLength: 80,
-            value: settings.heroQuote,
-            placeholder: '输入一句芙兰风格的欢迎语…',
-            onChange: (ev) => { store.updateSettings({ heroQuote: ev.target.value }) },
+            value: quoteValue,
+            placeholder: `输入一句${schemeTag}主题欢迎语…`,
+            onChange: (ev) => { store.updateSettings({ [quoteKey]: ev.target.value }) },
           }),
           h(
             'div',
             { className: 'fl-chip-row' },
-            HERO_QUOTE_PRESETS.map((q, idx) =>
+            quotePresets.map((q, idx) =>
               h(
                 'button',
                 {
                   key: idx,
                   type: 'button',
                   className: 'fl-chip-btn',
-                  onClick: () => { store.updateSettings({ heroQuote: q, showHeroQuote: true }) },
+                  onClick: () => { store.updateSettings({ [quoteKey]: q, showHeroQuote: true }) },
                 },
-                `预设 ${idx + 1}`,
+                `${schemeTag}预设 ${idx + 1}`,
               ),
             ),
           ),
@@ -2014,7 +2199,46 @@ export function createUiComponents(React, store, assets, themeApi) {
         h(
           'div',
           { className: 'fl-tuner-card' },
-          h('div', { className: 'fl-tuner-section-title' }, h('span', null, '红魔馆细饰与防疲劳互动')),
+          h('div', { className: 'fl-tuner-section-title' }, h('span', null, '字体排版、红魔馆细饰与互动')),
+          h(
+            'div',
+            { className: 'fl-strength-block' },
+            h(
+              'div',
+              { className: 'fl-slider-head' },
+              h('span', null, '字体排版风格'),
+              h(
+                'strong',
+                null,
+                settings.fontPreset === 'literary'
+                  ? '羊皮全衬线'
+                  : settings.fontPreset === 'native'
+                    ? '跟随原生'
+                    : 'AGY 现代',
+              ),
+            ),
+            h(
+              'div',
+              { className: 'fl-mode-seg' },
+              [
+                { id: 'editorial', label: 'AGY 现代' },
+                { id: 'literary', label: '全衬线' },
+                { id: 'native', label: 'DSH 原生' },
+              ].map((item) =>
+                h(
+                  'button',
+                  {
+                    key: item.id,
+                    type: 'button',
+                    className: 'fl-mode-btn',
+                    'data-active': settings.fontPreset === item.id ? '1' : '0',
+                    onClick: () => { store.updateSettings({ fontPreset: item.id }) },
+                  },
+                  item.label,
+                ),
+              ),
+            ),
+          ),
           h(ToggleControl, {
             label: '顶部七彩棱镜细边（流式微光 + 扫光）',
             checked: settings.showPrismBar,
@@ -2033,13 +2257,13 @@ export function createUiComponents(React, store, assets, themeApi) {
                 h(
                   'div',
                   { className: 'fl-slider-head' },
-                  h('span', null, '哥特花纹浓度'),
+                  h('span', null, `哥特花纹浓度（${schemeTag}）`),
                   h(
                     'strong',
                     null,
-                    settings.ornamentStrength === 'subtle'
+                    ornStrengthValue === 'subtle'
                       ? '轻 · 含蓄'
-                      : settings.ornamentStrength === 'rich'
+                      : ornStrengthValue === 'rich'
                         ? '浓 · 华丽'
                         : '中 · 平衡',
                   ),
@@ -2058,8 +2282,8 @@ export function createUiComponents(React, store, assets, themeApi) {
                         key: item.id,
                         type: 'button',
                         className: 'fl-mode-btn',
-                        'data-active': settings.ornamentStrength === item.id ? '1' : '0',
-                        onClick: () => { store.updateSettings({ ornamentStrength: item.id }) },
+                        'data-active': ornStrengthValue === item.id ? '1' : '0',
+                        onClick: () => { store.updateSettings({ [ornStrengthKey]: item.id }) },
                       },
                       item.label,
                     ),
@@ -2147,10 +2371,7 @@ export function createUiComponents(React, store, assets, themeApi) {
           {
             type: 'button',
             className: 'fl-btn-subtle',
-            onClick: () => {
-              store.resetSettings()
-              themeApi.setTheme('dark')
-            },
+            onClick: () => { store.resetSettings() },
           },
           '恢复默认参数',
         ),
