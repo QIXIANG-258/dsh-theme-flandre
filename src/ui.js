@@ -42,6 +42,7 @@ export function createUiComponents(React, store, assets, themeApi) {
   const PLUGIN_VERSION = typeof FLANDRE_VERSION === 'string' && FLANDRE_VERSION ? FLANDRE_VERSION : '0.4.6'
   const {
     PanelIcon,
+    FlandreLineCrest,
     SegmentedTabBar,
     AtmospherePresetBar,
     JewelSlider,
@@ -78,20 +79,13 @@ export function createUiComponents(React, store, assets, themeApi) {
     return scheme
   }
 
-  function useNoopHostTheme() {
-    return null
-  }
-
-  function useResolvedTheme(useThemeProp) {
-    const hasHook = typeof useThemeProp === 'function'
-    const hostHook = hasHook ? useThemeProp : useNoopHostTheme
-    const snap = hostHook((s) => s)
+  function useFallbackTheme() {
     const [fallback, setFallback] = React.useState(() => ({
       scheme: themeApi && typeof themeApi.getScheme === 'function' ? themeApi.getScheme() : 'dark',
       pref: themeApi && typeof themeApi.getPreference === 'function' ? themeApi.getPreference() : 'system',
     }))
     React.useEffect(() => {
-      if (hasHook || !themeApi) return undefined
+      if (!themeApi) return undefined
       const read = () => ({
         scheme: typeof themeApi.getScheme === 'function' ? themeApi.getScheme() : 'dark',
         pref: typeof themeApi.getPreference === 'function' ? themeApi.getPreference() : 'system',
@@ -101,17 +95,33 @@ export function createUiComponents(React, store, assets, themeApi) {
         setFallback((prev) => (prev.scheme === next.scheme && prev.pref === next.pref ? prev : next))
       }
       sync()
-      if (typeof themeApi.subscribeScheme === 'function') {
-        return themeApi.subscribeScheme(sync)
+      const unsubScheme = typeof themeApi.subscribeScheme === 'function' ? themeApi.subscribeScheme(sync) : null
+      const unsubPref = typeof themeApi.subscribePreference === 'function' ? themeApi.subscribePreference(sync) : null
+      return () => {
+        if (unsubScheme) unsubScheme()
+        if (unsubPref) unsubPref()
       }
-      if (typeof themeApi.subscribePreference === 'function') {
-        return themeApi.subscribePreference(sync)
-      }
-      return undefined
-    }, [hasHook])
-    const scheme = snap?.active?.colorScheme || fallback.scheme
-    const pref = snap?.preference || fallback.pref
-    return { isDark: scheme === 'dark', pref }
+    }, [])
+    return { isDark: fallback.scheme === 'dark', pref: fallback.pref }
+  }
+
+  /* Rules-of-Hooks pure component-level adapter: never conditionally dispatches different Hooks on one fiber */
+  function withResolvedTheme(Inner) {
+    function HostThemeAdapter(props) {
+      const snap = props.useTheme((s) => s)
+      const scheme = snap?.active?.colorScheme || (themeApi && typeof themeApi.getScheme === 'function' ? themeApi.getScheme() : 'dark')
+      const pref = snap?.preference || (themeApi && typeof themeApi.getPreference === 'function' ? themeApi.getPreference() : 'system')
+      return h(Inner, { ...props, resolvedTheme: { isDark: scheme === 'dark', pref } })
+    }
+    function FallbackThemeAdapter(props) {
+      const resolvedTheme = useFallbackTheme()
+      return h(Inner, { ...props, resolvedTheme })
+    }
+    return function ResolvedThemeGate(props) {
+      return typeof props.useTheme === 'function'
+        ? h(HostThemeAdapter, { ...props, key: 'host-theme' })
+        : h(FallbackThemeAdapter, { ...props, key: 'fallback-theme' })
+    }
   }
 
   /* ── Vector 7-Color Crystal Wing Crest SVG (sidebar & Hero brand mark) ── */
@@ -160,12 +170,13 @@ export function createUiComponents(React, store, assets, themeApi) {
   }
 
   /* ── Placeholder Chain Component (inline text only; live-updates across Dark <-> Light) ── */
-  function FlandrePlaceholder(props) {
+  function FlandrePlaceholderInner(props) {
     const settings = useThemeSettings()
-    const { isDark } = useResolvedTheme(props.useTheme)
+    const { isDark } = props.resolvedTheme
     const text = isDark ? settings.customPlaceholder : settings.customPlaceholderLight
     return h(React.Fragment, null, text || (props.matched && props.matched.text) || '')
   }
+  const FlandrePlaceholder = withResolvedTheme(FlandrePlaceholderInner)
 
   /* ── Official Home Whale Shield (`conversation.hero.frame`, id: 'pixel-whale', priority -10) ── */
   function FlandreWhaleShield(props) {
@@ -504,10 +515,10 @@ export function createUiComponents(React, store, assets, themeApi) {
   }
 
   /* ── 2. shell.bottom (24px Scarlet Devil Mansion Status Bar) ── */
-  function FlandreBottomBar(props) {
+  function FlandreBottomBarInner(props) {
     const settings = useThemeSettings()
     const drawerOpen = useDrawerOpen()
-    const { isDark } = useResolvedTheme(props.useTheme)
+    const { isDark } = props.resolvedTheme
 
     const activeOrnStrength = isDark ? settings.ornamentStrength : settings.ornamentStrengthLight
     const strengthLabel = !settings.showOrnaments
@@ -595,7 +606,7 @@ export function createUiComponents(React, store, assets, themeApi) {
           'aria-label': '芙兰朵露主题调音',
           onClick: () => { store.toggleDrawer() },
         },
-        h('span', { className: 'fl-crystal-swatch', 'aria-hidden': 'true' }),
+        h(FlandreLineCrest, { size: wide ? 18 : 20, className: 'fl-line-crest fl-trigger-crest' }),
         wide ? h('span', { className: 'fl-trigger-label' }, '芙兰朵露主题') : null,
         wide
           ? h('span', { className: 'fl-trigger-badge' }, settings.enabled ? '红魔馆' : '已暂停')
@@ -617,7 +628,7 @@ export function createUiComponents(React, store, assets, themeApi) {
         h(
           'div',
           { className: 'fl-settings-title' },
-          h('span', { className: 'fl-crystal-swatch', 'aria-hidden': 'true' }),
+          h(FlandreLineCrest, { size: 18, className: 'fl-line-crest' }),
           h('span', null, '芙兰朵露 · 红魔馆主题'),
         ),
         h(
@@ -874,13 +885,21 @@ export function createUiComponents(React, store, assets, themeApi) {
             )
           : null,
         h('div', { className: 'fl-tuner-divider', 'aria-hidden': 'true' }),
-        h(VisualGalleryPicker, {
-          kind: 'chibi',
-          label: '左侧栏贴纸造型',
-          items: CHIBI_STYLE_PRESETS,
-          value: settings.chibiStyle,
-          onChange: (id) => { store.updateSettings({ chibiStyle: id }) },
+        h(CompactToggle, {
+          label: '侧栏左下 Q 版贴纸',
+          tooltip: '默认关闭以保持一镜一主角；开启后可在下方任选侧栏伴读造型',
+          checked: settings.showStickerSidebar,
+          onChange: (v) => { store.updateSettings({ showStickerSidebar: v }) },
         }),
+        settings.showStickerSidebar
+          ? h(VisualGalleryPicker, {
+              kind: 'chibi',
+              label: '左侧栏贴纸造型',
+              items: CHIBI_STYLE_PRESETS,
+              value: settings.chibiStyle,
+              onChange: (id) => { store.updateSettings({ chibiStyle: id }) },
+            })
+          : null,
         h(CompactToggle, {
           label: '水晶翼信纸水印',
           tooltip: '在对话顶部浮现极淡的七彩水晶翼信笺徽记',
@@ -1450,22 +1469,30 @@ export function createUiComponents(React, store, assets, themeApi) {
             onChange: (v) => { store.updateSettings({ hideHomeWhale: v }) },
           }),
           h(CompactToggle, {
-            label: '像素伴行小人',
-            tooltip: '栖息于输入框上沿，打字与思考时自动奔跑巡游',
-            checked: settings.showCompanion,
-            onChange: (v) => { store.updateSettings({ showCompanion: v }) },
-          }),
-          h(CompactToggle, {
             label: '侧栏左下 Q 版贴纸',
+            tooltip: '默认关闭以保持一镜一主角，可自由开启',
             checked: settings.showStickerSidebar,
             onChange: (v) => { store.updateSettings({ showStickerSidebar: v }) },
           }),
           h(CompactToggle, {
             label: '首页左下 Q 版贴纸',
+            tooltip: '在首页画布左下角叠加 Q 版伴读立绘',
             checked: settings.showStickerHero,
             onChange: (v) => { store.updateSettings({ showStickerHero: v }) },
           }),
         ),
+        h('div', { className: 'fl-tuner-divider', 'aria-hidden': 'true' }),
+        h(SegmentedControl, {
+          label: '像素伴行小人',
+          tooltip: '默认仅在对话页栖息于输入框上沿，让首页大立绘独美；也可设为全局同屏或关闭',
+          items: [
+            { id: 'off', label: '关闭' },
+            { id: 'chat', label: '仅对话页' },
+            { id: 'all', label: '首页 + 对话' },
+          ],
+          value: settings.companionMode || (settings.showCompanion ? 'chat' : 'off'),
+          onChange: (id) => { store.updateSettings({ companionMode: id, showCompanion: id !== 'off' }) },
+        }),
       ),
 
       // Card 3: Interactions & Cursor
@@ -1543,18 +1570,169 @@ export function createUiComponents(React, store, assets, themeApi) {
               h(PanelIcon, { name: 'arrow-right', size: 13.5 }),
             ),
           )
+        : h(ConfigBackupCard, { cardCls }),
+    )
+  }
+
+  function ConfigBackupCard(props) {
+    const [copied, setCopied] = React.useState(false)
+    const [importOpen, setImportOpen] = React.useState(false)
+    const [draft, setDraft] = React.useState('')
+    const [status, setStatus] = React.useState(null)
+    const copyTimerRef = React.useRef(0)
+
+    React.useEffect(() => () => {
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current)
+    }, [])
+
+    function handleCopy() {
+      const text = store.exportSettingsJson()
+      const finish = () => {
+        setCopied(true)
+        setStatus({ ok: true, msg: '已复制全部深浅主题配置到剪贴板' })
+        if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current)
+        copyTimerRef.current = window.setTimeout(() => {
+          copyTimerRef.current = 0
+          setCopied(false)
+        }, 2000)
+      }
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(finish).catch(() => {
+          try {
+            const ta = document.createElement('textarea')
+            ta.value = text
+            ta.setAttribute('readonly', '')
+            ta.style.position = 'fixed'
+            ta.style.opacity = '0'
+            document.body.appendChild(ta)
+            ta.select()
+            document.execCommand('copy')
+            ta.remove()
+            finish()
+          } catch {
+            setStatus({ ok: false, msg: '浏览器拦截了剪贴板写入，请重试' })
+          }
+        })
+      } else {
+        setStatus({ ok: false, msg: '当前环境不支持自动写入剪贴板' })
+      }
+    }
+
+    function handleImport() {
+      const res = store.importSettingsJson(draft)
+      if (!res.ok) {
+        setStatus({ ok: false, msg: res.error })
+        return
+      }
+      setStatus({ ok: true, msg: `已导入 ${res.matchedCount} 项配置并立即生效` })
+      setDraft('')
+      setImportOpen(false)
+    }
+
+    return h(
+      'div',
+      { className: props.cardCls },
+      h(
+        'div',
+        { className: 'fl-card-head' },
+        h(
+          'div',
+          { className: 'fl-tuner-section-title' },
+          h('span', null, '配置备份与迁移'),
+          h('span', { className: 'fl-info-dot', title: '以纯 JSON 复制当前全部明暗与文案参数，方便换机迁移或分享', 'aria-label': '配置备份说明' }, '?'),
+        ),
+        h(
+          'div',
+          { className: 'fl-json-tools' },
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'fl-btn-subtle fl-btn-with-icon',
+              onClick: handleCopy,
+            },
+            h(PanelIcon, { name: copied ? 'check' : 'copy-json', size: 12.5 }),
+            h('span', null, copied ? '已复制' : '复制配置 JSON'),
+          ),
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'fl-btn-subtle fl-btn-with-icon',
+              'aria-expanded': importOpen ? 'true' : 'false',
+              onClick: () => {
+                setImportOpen((v) => !v)
+                setStatus(null)
+              },
+            },
+            h(PanelIcon, { name: 'import-json', size: 12.5 }),
+            h('span', null, importOpen ? '收起导入' : '导入配置 JSON'),
+          ),
+        ),
+      ),
+      importOpen
+        ? h(
+            'div',
+            { className: 'fl-json-import-box' },
+            h('textarea', {
+              className: 'fl-json-textarea',
+              rows: 4,
+              value: draft,
+              'aria-label': '粘贴配置 JSON',
+              placeholder: '在此粘贴导出的 dsh-theme-flandre JSON 配置...',
+              onChange: (ev) => { setDraft(ev.target.value) },
+            }),
+            h(
+              'div',
+              { className: 'fl-json-import-actions' },
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'fl-btn-subtle',
+                  onClick: () => {
+                    setImportOpen(false)
+                    setDraft('')
+                    setStatus(null)
+                  },
+                },
+                '取消',
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'fl-mode-btn',
+                  'data-active': '1',
+                  onClick: handleImport,
+                },
+                '应用导入',
+              ),
+            ),
+          )
+        : null,
+      status
+        ? h(
+            'div',
+            {
+              className: 'fl-json-status',
+              'data-state': status.ok ? 'ok' : 'error',
+              role: 'status',
+            },
+            status.msg,
+          )
         : null,
     )
   }
 
   /* ── 5. Dedicated Native Settings Section (`settings.section` + `settings.section.icon`) ── */
   function FlandreSettingsSectionIcon(props) {
-    return h(FlandreBrandMark, { size: Number(props.size) || 16 })
+    return h(FlandreLineCrest, { size: Number(props.size) || 16, className: 'fl-line-crest' })
   }
 
-  function FlandreSettingsSection(props) {
+  function FlandreSettingsSectionInner(props) {
     const settings = useThemeSettings()
-    const { isDark, pref } = useResolvedTheme(props.useTheme)
+    const { isDark, pref } = props.resolvedTheme
     const [activeTab, setActiveTab] = useSettingsTab()
     const activePresetId = detectAtmospherePreset(settings, isDark)
     const schemeLabel = isDark ? '绯夜暗色' : '羊皮浅色'
@@ -1678,10 +1856,10 @@ export function createUiComponents(React, store, assets, themeApi) {
   }
 
   /* ── 6. shell.overlay (Floating Live Tuner Drawer) ── */
-  function FlandreFloatingTuner(props) {
+  function FlandreFloatingTunerInner(props) {
     const settings = useThemeSettings()
     const open = useDrawerOpen()
-    const { isDark, pref } = useResolvedTheme(props.useTheme)
+    const { isDark, pref } = props.resolvedTheme
     const [activeTab, setActiveTab] = React.useState('gallery')
     const [rendered, setRendered] = React.useState(open)
     const [closing, setClosing] = React.useState(false)
@@ -1741,7 +1919,7 @@ export function createUiComponents(React, store, assets, themeApi) {
         h(
           'div',
           { className: 'fl-tuner-title-group' },
-          h('span', { className: 'fl-crystal-swatch', 'aria-hidden': 'true' }),
+          h(FlandreLineCrest, { size: 22, className: 'fl-line-crest fl-tuner-crest' }),
           h(
             'div',
             { className: 'fl-tuner-title-col' },
@@ -1868,6 +2046,10 @@ export function createUiComponents(React, store, assets, themeApi) {
       ),
     )
   }
+
+  const FlandreBottomBar = withResolvedTheme(FlandreBottomBarInner)
+  const FlandreSettingsSection = withResolvedTheme(FlandreSettingsSectionInner)
+  const FlandreFloatingTuner = withResolvedTheme(FlandreFloatingTunerInner)
 
   return {
     FlandreBrandMark,

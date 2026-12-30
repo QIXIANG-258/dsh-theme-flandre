@@ -468,6 +468,8 @@ export function installComposerCompanion(store, isAiRunning) {
   let phaseParentEl = null
   let convParentEl = null
   let cachedWidth = 0
+  let clickSyncTimer = 0
+  let companionDisposed = false
   let ro = null
   let phaseMo = null
   let phaseParentMo = null
@@ -487,6 +489,7 @@ export function installComposerCompanion(store, isAiRunning) {
     if (idleTimer) { window.clearTimeout(idleTimer); idleTimer = 0 }
     if (hopTimer) { window.clearTimeout(hopTimer); hopTimer = 0 }
     if (settleTimer) { window.clearTimeout(settleTimer); settleTimer = 0 }
+    if (clickSyncTimer) { window.clearTimeout(clickSyncTimer); clickSyncTimer = 0 }
     setVisible(false)
     setState('idle')
     lastX = -9999
@@ -596,13 +599,14 @@ export function installComposerCompanion(store, isAiRunning) {
       }
     }
 
-    // While on static Hero welcome view, observe subtree so late-mounted trayRow is welded immediately;
-    // disconnect immediately in Active Chat so scrolling & streaming incur ZERO mutation overhead!
+    // While on static Hero welcome view (and companion is enabled on Hero), observe subtree so late-mounted trayRow is welded immediately;
+    // disconnect immediately in Active Chat or Hero-hidden mode so scrolling & streaming incur ZERO mutation overhead!
     const onHero = Boolean(phaseEl && phaseEl.isConnected && phaseEl.getAttribute('data-phase') === 'hero')
-    if (onHero && !heroMo && phaseEl) {
+    const wantHeroSubtree = onHero && resolveCompanionMode(store.getSettings()) === 'all'
+    if (wantHeroSubtree && !heroMo && phaseEl) {
       heroMo = new MutationObserver(scheduleSync)
       heroMo.observe(phaseEl, { childList: true, subtree: true })
-    } else if (!onHero && heroMo) {
+    } else if (!wantHeroSubtree && heroMo) {
       heroMo.disconnect()
       heroMo = null
     }
@@ -628,17 +632,33 @@ export function installComposerCompanion(store, isAiRunning) {
     }
   }
 
+  function resolveCompanionMode(cfg) {
+    if (!cfg || !cfg.enabled) return 'off'
+    if (cfg.companionMode === 'off' || cfg.companionMode === 'chat' || cfg.companionMode === 'all') {
+      return cfg.companionMode
+    }
+    return cfg.showCompanion ? 'chat' : 'off'
+  }
+
+  function isCompanionAllowed(cfg, hero) {
+    const mode = resolveCompanionMode(cfg)
+    if (mode === 'off') return false
+    if (mode === 'chat' && hero) return false
+    return true
+  }
+
   function syncNow() {
     syncRaf = 0
     const cfg = store.getSettings()
-    if (!cfg.enabled || !cfg.showCompanion) {
+    const mode = resolveCompanionMode(cfg)
+    if (mode === 'off') {
       unmountCompanion()
       return
     }
     const { anchor, hero } = resolveAnchor(cfg)
     bindObservers(anchor)
 
-    if (!anchor || !anchor.isConnected) {
+    if ((hero && mode === 'chat') || !anchor || !anchor.isConnected) {
       setVisible(false)
       stopPatrol()
       if (el.isConnected) el.remove()
@@ -686,7 +706,7 @@ export function installComposerCompanion(store, isAiRunning) {
   }
 
   function scheduleSync() {
-    if (syncRaf) return
+    if (companionDisposed || syncRaf) return
     syncRaf = window.requestAnimationFrame(syncNow)
   }
 
@@ -719,13 +739,13 @@ export function installComposerCompanion(store, isAiRunning) {
 
   function startPatrolLeg() {
     const cfg = store.getSettings()
-    if (!cfg.enabled || !cfg.showCompanion || document.hidden || prefersReducedMotion() || !isAiRunning() || !visible || cachedWidth < 160 || !el.isConnected) {
+    const hero = isHeroNow()
+    if (!isCompanionAllowed(cfg, hero) || document.hidden || prefersReducedMotion() || !isAiRunning() || !visible || cachedWidth < 160 || !el.isConnected) {
       stopPatrol()
       return
     }
     if (typeof el.animate !== 'function') return
 
-    const hero = isHeroNow()
     const minPos = hero ? 0.50 : 0.05
     const maxPos = hero ? 0.94 : 0.92
     posFraction = Math.max(minPos, Math.min(maxPos, posFraction))
@@ -781,8 +801,7 @@ export function installComposerCompanion(store, isAiRunning) {
   function updatePatrolLoop() {
     const cfg = store.getSettings()
     const shouldPatrol = Boolean(
-      cfg.enabled
-      && cfg.showCompanion
+      isCompanionAllowed(cfg, isHeroNow())
       && !document.hidden
       && !prefersReducedMotion()
       && visible
@@ -807,12 +826,12 @@ export function installComposerCompanion(store, isAiRunning) {
 
   function onKeyDown(ev) {
     const cfg = store.getSettings()
-    if (!cfg.enabled || !cfg.showCompanion || prefersReducedMotion()) return
+    const hero = isHeroNow()
+    if (!isCompanionAllowed(cfg, hero) || prefersReducedMotion()) return
     const target = ev.target
     if (!(target instanceof Element)) return
     if (!target.closest('[data-composer-seat]')) return
 
-    const hero = isHeroNow()
     const minPos = hero ? 0.50 : 0.05
     const maxPos = hero ? 0.94 : 0.92
 
@@ -844,7 +863,7 @@ export function installComposerCompanion(store, isAiRunning) {
   }
 
   const unsubStore = store.subscribe((cfg) => {
-    if (!cfg.enabled || !cfg.showCompanion) {
+    if (resolveCompanionMode(cfg) === 'off') {
       if (syncRaf) { window.cancelAnimationFrame(syncRaf); syncRaf = 0 }
       unmountCompanion()
     } else {
@@ -853,30 +872,35 @@ export function installComposerCompanion(store, isAiRunning) {
   })
   const unsubRun = store.subscribeRunning(() => {
     const cfg = store.getSettings()
-    if (!cfg.enabled || !cfg.showCompanion) return
+    if (resolveCompanionMode(cfg) === 'off') return
     scheduleSync()
     updatePatrolLoop()
   })
 
   function onVisibility() {
     const cfg = store.getSettings()
-    if (!cfg.enabled || !cfg.showCompanion) return
+    if (resolveCompanionMode(cfg) === 'off') return
     if (document.hidden) stopPatrol()
     else scheduleSync()
   }
 
   function onSidebarClick(ev) {
+    if (companionDisposed) return
     const cfg = store.getSettings()
-    if (!cfg.enabled || !cfg.showCompanion) return
+    if (resolveCompanionMode(cfg) === 'off') return
     if (ev.target instanceof Element && ev.target.closest('[data-slot="sidebar"], [role="dialog"], [aria-modal="true"]')) {
       scheduleSync()
-      window.setTimeout(scheduleSync, 220)
+      if (clickSyncTimer) window.clearTimeout(clickSyncTimer)
+      clickSyncTimer = window.setTimeout(() => {
+        clickSyncTimer = 0
+        if (!companionDisposed) scheduleSync()
+      }, 220)
     }
   }
 
   function onWindowResize() {
     const cfg = store.getSettings()
-    if (!cfg.enabled || !cfg.showCompanion) return
+    if (resolveCompanionMode(cfg) === 'off') return
     scheduleSync()
   }
 
@@ -888,12 +912,13 @@ export function installComposerCompanion(store, isAiRunning) {
   document.addEventListener('click', onSidebarClick, { passive: true, capture: true })
   window.addEventListener('resize', onWindowResize, { passive: true })
 
-  if (store.getSettings().enabled && store.getSettings().showCompanion) {
+  if (resolveCompanionMode(store.getSettings()) !== 'off') {
     scheduleSync()
   }
 
   return () => {
-    if (syncRaf) window.cancelAnimationFrame(syncRaf)
+    companionDisposed = true
+    if (syncRaf) { window.cancelAnimationFrame(syncRaf); syncRaf = 0 }
     unsubStore()
     unsubRun()
     unmountCompanion()
@@ -994,6 +1019,24 @@ export function installStyleAnchors(store) {
   let hotCardEl = null
   let hotStageEl = null
   let syncRaf = 0
+  let anchorsDisposed = false
+  const pendingTimers = new Set()
+
+  function scheduleLater(ms) {
+    if (anchorsDisposed) return
+    const id = window.setTimeout(() => {
+      pendingTimers.delete(id)
+      if (!anchorsDisposed) scheduleSync()
+    }, ms)
+    pendingTimers.add(id)
+  }
+
+  function clearPendingTimers() {
+    for (const id of pendingTimers) {
+      window.clearTimeout(id)
+    }
+    pendingTimers.clear()
+  }
 
   function detachCardHover() {
     if (hotCardEl) {
@@ -1298,7 +1341,7 @@ export function installStyleAnchors(store) {
       // Watch ONLY direct children (subtree: false -> 0 cost during scroll/stream!) so React session/workspace remounts of [data-phase] re-tag instantaneously!
       phaseParentMo = new MutationObserver(() => {
         scheduleSync()
-        window.setTimeout(scheduleSync, 120)
+        scheduleLater(120)
       })
       phaseParentMo.observe(phaseParentEl, { childList: true, subtree: false })
     }
@@ -1309,7 +1352,7 @@ export function installStyleAnchors(store) {
       if (phaseEl) {
         phaseMo = new MutationObserver(() => {
           scheduleSync()
-          window.setTimeout(scheduleSync, 180)
+          scheduleLater(180)
         })
         phaseMo.observe(phaseEl, { attributes: true, attributeFilter: ['data-phase'], childList: true, subtree: false })
       }
@@ -1339,7 +1382,7 @@ export function installStyleAnchors(store) {
 
   function syncAllNow() {
     syncRaf = 0
-    if (!store.getSettings().enabled) {
+    if (anchorsDisposed || !store.getSettings().enabled) {
       teardownActive()
       return
     }
@@ -1363,11 +1406,12 @@ export function installStyleAnchors(store) {
   }
 
   function scheduleSync() {
-    if (syncRaf || !store.getSettings().enabled) return
+    if (anchorsDisposed || syncRaf || !store.getSettings().enabled) return
     syncRaf = window.requestAnimationFrame(syncAllNow)
   }
 
   function teardownActive() {
+    clearPendingTimers()
     if (syncRaf) { window.cancelAnimationFrame(syncRaf); syncRaf = 0 }
     if (dockRaf) { window.cancelAnimationFrame(dockRaf); dockRaf = 0 }
     detachCardHover()
@@ -1390,9 +1434,9 @@ export function installStyleAnchors(store) {
   }
 
   function onSidebarClick(ev) {
-    if (!store.getSettings().enabled) return
+    if (anchorsDisposed || !store.getSettings().enabled) return
     if (ev.target instanceof Element && ev.target.closest('[data-slot="sidebar"]')) {
-      window.setTimeout(scheduleSync, 220)
+      scheduleLater(220)
     }
   }
 
@@ -1419,8 +1463,12 @@ export function installStyleAnchors(store) {
   }
 
   return {
-    syncTurnProcess,
+    syncTurnProcess() {
+      if (!anchorsDisposed) syncTurnProcess()
+    },
     dispose() {
+      anchorsDisposed = true
+      clearPendingTimers()
       unsubStore()
       document.removeEventListener('click', onSidebarClick, true)
       teardownActive()

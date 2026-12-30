@@ -156,7 +156,6 @@ export function apply(ctx, React) {
     mediaUrl: resolveMediaUrl,
     bootLineart: resolveMediaUrl(BOOT_LINEART_FILE, BOOT_MEDIA_REV),
     bootBokeh: resolveMediaUrl(BOOT_BOKEH_FILE, BOOT_MEDIA_REV),
-    avatarIcon: assetUrl('flandre-avatar.webp'),
     grainTile: assetUrl('grain.webp'),
     caretIdle: assetUrl('caret-idle.webp'),
     caretRun: assetUrl('caret-run.webp'),
@@ -189,7 +188,7 @@ export function apply(ctx, React) {
   if (typeof document !== 'undefined') {
     styleUiEl = document.createElement('style')
     styleUiEl.setAttribute('data-dsh-theme-flandre-ui', '1')
-    styleUiEl.textContent = buildStaticUiCss(assets.avatarIcon)
+    styleUiEl.textContent = buildStaticUiCss()
     document.head.appendChild(styleUiEl)
 
     styleEl = document.createElement('style')
@@ -262,7 +261,6 @@ export function apply(ctx, React) {
     '--fl-parchment-chibi-idle',
     '--fl-parchment-chibi-think',
     '--fl-parchment-chibi-opacity',
-    '--fl-avatar-icon',
     '--fl-grain-tile',
     '--fl-caret-idle',
     '--fl-caret-run',
@@ -287,8 +285,47 @@ export function apply(ctx, React) {
   const warmedImages = new Map()
   const staticPosterCache = new Map()
   const staticPosterPending = new Set()
+  const lifecycleTimers = new Set()
+  const lifecycleIdleIds = new Set()
   let activeChatDarkUrl = ''
+  let postBootSyncScheduled = false
   let disposed = false
+
+  function isBootSplashActive() {
+    return typeof document !== 'undefined'
+      && Boolean(document.getElementById('fl-boot-splash') || document.documentElement.hasAttribute('data-fl-boot-active'))
+  }
+
+  function scheduleLifecycleTimer(fn, ms) {
+    if (disposed || typeof window === 'undefined') return 0
+    const id = window.setTimeout(() => {
+      lifecycleTimers.delete(id)
+      if (!disposed) fn()
+    }, ms)
+    lifecycleTimers.add(id)
+    return id
+  }
+
+  function scheduleAfterBoot(fn, delayMs = 200) {
+    if (disposed || typeof window === 'undefined') return
+    const runWhenReady = () => {
+      if (disposed) return
+      if (isBootSplashActive()) {
+        scheduleLifecycleTimer(runWhenReady, 160)
+        return
+      }
+      if (typeof window.requestIdleCallback === 'function') {
+        const idleId = window.requestIdleCallback(() => {
+          lifecycleIdleIds.delete(idleId)
+          if (!disposed) fn()
+        }, { timeout: 1800 })
+        lifecycleIdleIds.add(idleId)
+      } else {
+        scheduleLifecycleTimer(fn, 80)
+      }
+    }
+    scheduleLifecycleTimer(runWhenReady, delayMs)
+  }
 
   function warmImage(url) {
     if (typeof Image === 'undefined' || !url || warmedImages.has(url)) return
@@ -451,36 +488,66 @@ export function apply(ctx, React) {
     setRootProp(root, '--fl-hero-wp-light', `url("${heroLightUrl}")`)
     setRootProp(root, '--fl-hero-pos-dark', heroDark.pos || 'right center')
     setRootProp(root, '--fl-hero-pos-light', heroLight.pos || 'right center')
-    setRootProp(root, '--fl-chat-wp-dark', `url("${chatDarkUrl}")`)
     activeChatDarkUrl = chatDarkUrl
-    if (chatDark.id === 'bloodmoon-agy' || chatDark.id === 'hall-agy') {
-      const existingPoster = staticPosterCache.get(chatDarkUrl)
-      if (existingPoster) {
-        setRootProp(root, '--fl-chat-wp-dark-still', `url("${existingPoster}")`)
-      } else {
-        setRootProp(root, '--fl-chat-wp-dark-still', `url("${chatDarkUrl}")`)
-        ensureStaticPoster(chatDarkUrl, (stillUrl) => {
-          if (!disposed && store.getSettings().enabled && activeChatDarkUrl === chatDarkUrl) {
-            setRootProp(document.documentElement, '--fl-chat-wp-dark-still', `url("${stillUrl}")`)
+    const bootGated = isBootSplashActive()
+    if (bootGated) {
+      // Gate non-Hero chat wallpaper & parchment Chibi CSS backgrounds until #fl-boot-splash has exited,
+      // preventing browsers from fetching/decoding the 680KB animated chat WebP behind visibility:hidden during boot!
+      setRootProp(root, '--fl-chat-wp-dark', 'none')
+      setRootProp(root, '--fl-chat-wp-dark-still', 'none')
+      setRootProp(root, '--fl-chat-wp-light', 'none')
+      setRootProp(root, '--fl-parchment-chibi-idle', 'none')
+      setRootProp(root, '--fl-parchment-chibi-think', 'none')
+      if (!postBootSyncScheduled) {
+        postBootSyncScheduled = true
+        scheduleAfterBoot(() => {
+          postBootSyncScheduled = false
+          if (!disposed && store.getSettings().enabled) {
+            syncDocumentState(store.getSettings())
           }
-        })
+        }, 120)
       }
     } else {
-      setRootProp(root, '--fl-chat-wp-dark-still', `url("${chatDarkUrl}")`)
+      setRootProp(root, '--fl-chat-wp-dark', `url("${chatDarkUrl}")`)
+      if (chatDark.id === 'bloodmoon-agy' || chatDark.id === 'hall-agy') {
+        const existingPoster = staticPosterCache.get(chatDarkUrl)
+        if (existingPoster) {
+          setRootProp(root, '--fl-chat-wp-dark-still', `url("${existingPoster}")`)
+        } else {
+          setRootProp(root, '--fl-chat-wp-dark-still', `url("${chatDarkUrl}")`)
+          const targetChatUrl = chatDarkUrl
+          scheduleAfterBoot(() => {
+            if (disposed || !store.getSettings().enabled || activeChatDarkUrl !== targetChatUrl) return
+            ensureStaticPoster(targetChatUrl, (stillUrl) => {
+              if (!disposed && store.getSettings().enabled && activeChatDarkUrl === targetChatUrl) {
+                setRootProp(document.documentElement, '--fl-chat-wp-dark-still', `url("${stillUrl}")`)
+              }
+            })
+          }, 260)
+        }
+      } else {
+        setRootProp(root, '--fl-chat-wp-dark-still', `url("${chatDarkUrl}")`)
+      }
+      setRootProp(root, '--fl-chat-wp-light', `url("${chatLightUrl}")`)
+      setRootProp(root, '--fl-parchment-chibi-idle', `url("${parchmentChibi.idle}")`)
+      setRootProp(root, '--fl-parchment-chibi-think', `url("${parchmentChibi.think}")`)
+      // Only warm parchment Chibi poses when enabled, deferred after boot splash so cold start stays smooth
+      if (cfg.parchmentChibiMode && cfg.parchmentChibiMode !== 'off') {
+        const idleUrl = parchmentChibi.idle
+        const thinkUrl = parchmentChibi.think
+        scheduleAfterBoot(() => {
+          if (disposed || !store.getSettings().enabled) return
+          warmImage(idleUrl)
+          warmImage(thinkUrl)
+        }, 260)
+      }
     }
-    setRootProp(root, '--fl-chat-wp-light', `url("${chatLightUrl}")`)
     setRootProp(root, '--fl-chibi-idle', `url("${chibi.idle}")`)
     setRootProp(root, '--fl-chibi-think', `url("${chibi.think}")`)
-    setRootProp(root, '--fl-parchment-chibi-idle', `url("${parchmentChibi.idle}")`)
-    setRootProp(root, '--fl-parchment-chibi-think', `url("${parchmentChibi.think}")`)
-    // Keep both parchment Chibi poses decoded in memory so idle <-> think swap never flashes blank after long tasks
-    warmImage(parchmentChibi.idle)
-    warmImage(parchmentChibi.think)
     const activeParchmentChibiOpacity = isDark ? cfg.parchmentChibiOpacity : cfg.parchmentChibiOpacityLight
     const activeSidebarOpacity = isDark ? cfg.sidebarOpacity : cfg.sidebarOpacityLight
     const activeComposerOpacity = isDark ? cfg.composerOpacity : cfg.composerOpacityLight
     setRootProp(root, '--fl-parchment-chibi-opacity', String(activeParchmentChibiOpacity))
-    setRootProp(root, '--fl-avatar-icon', `url("${assets.avatarIcon}")`)
     setRootProp(root, '--fl-grain-tile', `url("${assets.grainTile}")`)
     setRootProp(root, '--fl-caret-idle', `url("${assets.caretIdle}")`)
     setRootProp(root, '--fl-caret-run', `url("${assets.caretRun}")`)
@@ -599,7 +666,7 @@ export function apply(ctx, React) {
           setPrismStreaming(now)
           if (prevRunning && !now) {
             triggerPrismSweep()
-            window.setTimeout(() => { styleAnchors.syncTurnProcess() }, 180)
+            scheduleLifecycleTimer(() => { styleAnchors.syncTurnProcess() }, 180)
           }
           prevRunning = now
         }
@@ -912,6 +979,16 @@ export function apply(ctx, React) {
       try { window.clearTimeout(id) } catch {}
     }
     settingsNavTimers.clear()
+    for (const id of lifecycleTimers) {
+      try { window.clearTimeout(id) } catch {}
+    }
+    lifecycleTimers.clear()
+    if (typeof window !== 'undefined' && typeof window.cancelIdleCallback === 'function') {
+      for (const idleId of lifecycleIdleIds) {
+        try { window.cancelIdleCallback(idleId) } catch {}
+      }
+    }
+    lifecycleIdleIds.clear()
     clearSliderPreview()
     unsubStore()
     unsubUi()

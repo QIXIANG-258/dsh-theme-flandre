@@ -2,6 +2,28 @@
 
 All notable changes to `dsh-theme-flandre` are documented in this file.
 
+## [0.5.0] - 2026-12-30
+
+### Added
+- **「一镜一主角」Subtractive Craft & Monochrome Line-Art Crystal-Wing Crest (`FlandreLineCrest`)**:
+  - Replaced colorful cutout avatar icons across the sidebar trigger (`芙兰朵露主题`), Floating Tuner Drawer header (`红魔馆调音`), General Settings row, and Settings sidebar slot (`settings.section.icon`) with a crisp `24×24` monochrome line-art Flandre crystal-wing crest SVG (`fill="none"`, `stroke="currentColor"`, `stroke-width="1.45"`) harmonizing seamlessly with native linear icons; removed the unused `lib/assets/flandre-avatar.webp` (`20 assets + 6 media` 1:1 clean bundle).
+  - Introduced `prefsVersion: 16` defaults honoring a calm **One Scene, One Protagonist** layout while keeping every option 100% freely configurable: Hero showcases the 1080p protagonist alone (`showStickerSidebar: false`, `showStickerHero: false`, `parchmentChibiMode: 'off'`, `companionMode: 'chat'`), with an inline `侧栏左下 Q 版贴纸` toggle in `画廊` and a 3-way `像素伴行小人` segmented control (`关闭` / `仅对话页` / `首页 + 对话`) in `细饰`. Gentle `v15 → v16` migration upgrades untouched stock defaults while strictly preserving custom user Chibi styles or companion settings.
+- **Full 155-Token Semantic Surface Coverage (`+52` `--dsw-*` Tokens in [src/tokens.js](./src/tokens.js))**:
+  - Extended Dark & Light overrides to cover Code/File Diff surfaces & markers (all 8 add/del × row/gutter × Dark/Light pairs verified WCAG AA `≥ 4.58:1`, Light deleted marker `#A62034` = `5.12:1` on gutter / `5.73:1` on row), Trajectory/Tool JSON Tree 7-crystal syntax palette, Approval panels (`state-warn-*`, `hover-danger`), Hovercard labels, Document Preview, drop masks, Rightbar empty-state compass (`--dsw-specific-guide-hero`), and 9 macOS Desktop vibrancy/wash sidebar tokens (eliminating native cold blue-violet wash).
+- **DSH Desktop Compatibility, JSON Backup/Import & Cross-Reload Preset Anchor**:
+  - Updated `.fl-tuner-drawer` `top` to honor DSH's official `var(--dsh-frame-overlay-top, var(--fl-space-4))` clearance (zero host DOM selectors in UI CSS), cleanly clearing Windows 38px titlebar `_ □ ×` controls (`58px`), macOS traffic lights (`68px`), and fullscreen states (`20px`).
+  - Added a compact **`配置备份与迁移`** card at the bottom of Native Settings → `细饰` (`exportSettingsJson` / `importSettingsJson`) supporting one-click clipboard JSON export and validated inline JSON import with immediate persistence and zero browser `prompt`/`alert` dialogs.
+  - Persisted Dark/Light atmosphere preset anchors to `sessionStorage` (`dsh.theme.flandre.presetAnchor.v1`) so inline `↺` restores the active preset even across `F5` reloads, clearing cleanly on theme disable or reset.
+
+### Performance, Accessibility & Lifecycle Hardening
+- **Boot-Window Double-Layer Resource Gate (`0` Offscreen Chat/Chibi Requests During `#fl-boot-splash`)**:
+  - Gated `--fl-chat-wp-*` and `--fl-parchment-chibi-*` CSS variables to `none` (backed by `[data-fl-boot-active="1"]` CSS rules) while `#fl-boot-splash` is alive, deferring `chat-dark` restoration, Frame-0 poster capture, and optional Chibi image warming to post-exit idle — eliminating 680 KB offscreen animated WebP fetching behind `visibility: hidden` during startup (`0/0/0` forbidden resources across cold/warm/hot verified).
+- **WAI-ARIA Pressed Semantics & Visible Keyboard Slider Focus**:
+  - Added `'aria-pressed'` across all segmented mode buttons, atmosphere preset cards, visual gallery cards, and motion toggle buttons (`57/57` verified), plus an explicit `2px solid var(--fl-accent)` `:focus-visible` ring on `.fl-jewel-range`.
+- **Tracked Lifecycle Timers & Rules-of-Hooks Pure Theme Adapter**:
+  - Consolidated all deferred `setTimeout` / `requestIdleCallback` handles in `installStyleAnchors`, `installComposerCompanion`, and `client.entry.js` into tracked cancellable sets with `disposed` guards (`0` live timers, `0` late callbacks, and `0` DOM mutations after `dispose()`).
+  - Replaced runtime conditional Hook selection in `src/ui.js` with component-level `withResolvedTheme(Inner)` (`HostThemeAdapter` vs `FallbackThemeAdapter` isolated by `key`), verified `0` warnings across Dark/Light switches and reloads.
+
 ## [0.4.6] - 2026-12-30
 
 ### Added

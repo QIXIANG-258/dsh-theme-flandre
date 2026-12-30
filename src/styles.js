@@ -649,6 +649,12 @@ ${DARK}[data-flandre-ai-running="1"] .fl-wallpaper-chat {
   background-image: var(--fl-chat-wp-dark-still, var(--fl-chat-wp-dark));
 }
 
+/* Belt-and-suspenders boot gate: prevent Chromium from fetching/decoding off-screen chat wallpaper or parchment Chibi behind #fl-boot-splash */
+${R}[data-fl-boot-active="1"] .fl-wallpaper-chat,
+${R}[data-fl-boot-active="1"] [data-chat-flow]:not([data-step-process-content])::before {
+  background-image: none !important;
+}
+
 ${R}[data-flandre-chat-pixel="1"] .fl-wallpaper-chat {
   image-rendering: pixelated;
 }
@@ -3285,8 +3291,7 @@ ${R}[data-flandre-page-hidden="1"] .fl-companion-sprite::before {
 `
 }
 
-export function buildStaticUiCss(avatarIconUrl) {
-  const avatarFallback = avatarIconUrl ? `url("${avatarIconUrl}")` : 'none'
+export function buildStaticUiCss() {
   return `
 /* Plugin own UI controls (always mounted; zero host selectors & zero :has()) */
 html:not([data-flandre-theme="1"]) .fl-sidebar-footer-stack,
@@ -3311,7 +3316,6 @@ html:not([data-flandre-theme="1"]) .fl-native-section {
   --fl-wash-base: var(--dsw-alias-bg-base, #140e10);
   --fl-font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, monospace;
   --fl-prism-line: linear-gradient(90deg, transparent 0%, rgba(200, 50, 72, 0.30) 22%, rgba(168, 124, 56, 0.38) 50%, rgba(73, 127, 174, 0.28) 78%, transparent 100%);
-  --fl-avatar-icon: ${avatarFallback};
 }
 
 /* ── 11. Sidebar Bottom-Left Sticker & Quick Tuner Trigger ── */
@@ -3397,26 +3401,17 @@ html:not([data-flandre-theme="1"]) .fl-native-section {
   border-radius: 10px;
 }
 
-.fl-crystal-swatch {
-  width: 24px;
-  height: 24px;
+.fl-line-crest {
+  display: block;
   flex: none;
-  background-color: transparent;
-  background-image: var(--fl-avatar-icon);
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.30));
+  color: var(--dsw-alias-menu-icon, var(--dsw-alias-label-secondary));
+  transition: color var(--fl-dur-effects-fast) var(--fl-ease-effects-fast);
 }
 
-.fl-sidebar-trigger[data-wide="0"] .fl-crystal-swatch {
-  width: 26px;
-  height: 26px;
-}
-
-.fl-tuner-head .fl-crystal-swatch {
-  width: 28px;
-  height: 28px;
+.fl-sidebar-trigger:hover .fl-trigger-crest,
+.fl-sidebar-trigger[data-active="1"] .fl-trigger-crest,
+.fl-tuner-crest {
+  color: var(--dsw-alias-label-primary);
 }
 
 .fl-trigger-label {
@@ -3514,12 +3509,12 @@ html:not([data-flandre-theme="1"]) .fl-trigger-badge {
   gap: 5px;
 }
 
-/* Floating Live Tuner Drawer */
+/* Floating Live Tuner Drawer (honors DSH Desktop --dsh-frame-overlay-top for Windows/macOS titlebar clearance) */
 .fl-tuner-drawer,
 .fl-tuner-drawer.dshwv-custmenu {
   position: fixed;
   right: calc(var(--fl-rightbar-offset, 0px) + var(--fl-space-4));
-  top: var(--fl-space-4);
+  top: var(--dsh-frame-overlay-top, var(--fl-space-4));
   bottom: calc(var(--fl-bottom-bar-h, 0px) + var(--fl-space-4));
   width: min(392px, calc(100vw - var(--fl-rightbar-offset, 0px) - var(--fl-space-8)));
   max-width: min(392px, calc(100vw - var(--fl-rightbar-offset, 0px) - var(--fl-space-8))) !important;
@@ -4036,9 +4031,15 @@ html:not([data-flandre-theme="1"]) .fl-trigger-badge {
   height: 22px;
   margin: 0;
   padding: 0 3px;
+  border-radius: 6px;
   background: transparent;
   cursor: pointer;
   outline: none;
+}
+
+.fl-jewel-range:focus-visible {
+  outline: 2px solid var(--fl-accent);
+  outline-offset: 2px;
 }
 
 .fl-jewel-range::-webkit-slider-runnable-track {
@@ -5084,6 +5085,56 @@ html:not([data-flandre-theme="1"]) .fl-trigger-badge {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px 24px;
+}
+
+.fl-json-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fl-json-import-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fl-json-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--fl-orn-primary-soft);
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-primary);
+  font-family: var(--fl-font-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  resize: vertical;
+  min-height: 84px;
+}
+
+.fl-json-textarea:focus {
+  outline: none;
+  border-color: var(--fl-accent);
+  box-shadow: 0 0 0 2px var(--fl-accent-soft);
+}
+
+.fl-json-import-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.fl-json-status {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--dsw-alias-state-success-primary);
+}
+
+.fl-json-status[data-state="error"] {
+  color: var(--dsw-alias-state-error-primary);
 }
 
 @media (max-width: 640px) {

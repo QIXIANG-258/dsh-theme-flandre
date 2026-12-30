@@ -113,9 +113,54 @@ export function createPanelControls(React, assets) {
           h('circle', { cx: 16, cy: 12, r: 2, fill: 'currentColor' }),
           h('circle', { cx: 10, cy: 18, r: 2, fill: 'currentColor' }),
         )
+      case 'copy-json':
+        return h('svg', common,
+          h('rect', { x: 9, y: 9, width: 11, height: 11, rx: 2 }),
+          h('path', { d: 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1' }),
+        )
+      case 'import-json':
+        return h('svg', common,
+          h('path', { d: 'M12 3v12' }),
+          h('path', { d: 'm7 10 5 5 5-5' }),
+          h('path', { d: 'M4 18.5v.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-.5' }),
+        )
+      case 'check':
+        return h('svg', common,
+          h('path', { d: 'm5 12.5 4.5 4.5L19 7.5' }),
+        )
       default:
         return null
     }
+  }
+
+  /* Crisp monochrome line-art Flandre crystal-wing crest (zero color fill, inherits currentColor) */
+  function FlandreLineCrest(props) {
+    const size = Number(props.size) || 18
+    return h(
+      'svg',
+      {
+        width: size,
+        height: size,
+        viewBox: '0 0 24 24',
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 1.45,
+        strokeLinecap: 'round',
+        strokeLinejoin: 'round',
+        className: props.className || 'fl-line-crest',
+        'aria-hidden': 'true',
+      },
+      // Graceful Gothic arched wing rib
+      h('path', { d: 'M2.75 9.25C6.2 5.6 9.8 7.3 12 10.6C14.2 7.3 17.8 5.6 21.25 9.25' }),
+      // Apex hollow star diamond
+      h('path', { d: 'M12 4.1 13.15 5.45 12 6.8 10.85 5.45Z' }),
+      // Five faceted hollow hanging crystals (symmetric Flandre wing silhouette)
+      h('path', { d: 'M12 10.6 14.1 15.1 12 19.6 9.9 15.1Z' }),
+      h('path', { d: 'M7.6 10.2 9.05 13.7 7.6 16.9 6.15 13.7Z' }),
+      h('path', { d: 'M16.4 10.2 17.85 13.7 16.4 16.9 14.95 13.7Z' }),
+      h('path', { d: 'M4.2 10.6 5.25 13.2 4.2 15.5 3.15 13.2Z' }),
+      h('path', { d: 'M19.8 10.6 20.85 13.2 19.8 15.5 18.75 13.2Z' }),
+    )
   }
 
   function shortLabel(label, compact) {
@@ -203,6 +248,7 @@ export function createPanelControls(React, assets) {
             type: 'button',
             className: 'fl-preset-card',
             'data-active': active ? '1' : '0',
+            'aria-pressed': active ? 'true' : 'false',
             title: `${preset.label} · ${preset.desc}`,
             onClick: () => { props.onSelect(preset.id) },
           },
@@ -458,6 +504,7 @@ export function createPanelControls(React, assets) {
               type: 'button',
               className: 'fl-mode-btn',
               'data-active': props.value === item.id ? '1' : '0',
+              'aria-pressed': props.value === item.id ? 'true' : 'false',
               onClick: () => { props.onChange(item.id) },
             },
             item.icon ? h(PanelIcon, { name: item.icon, size: 12.5 }) : null,
@@ -538,6 +585,7 @@ export function createPanelControls(React, assets) {
               className: 'fl-visual-card',
               'data-kind': kind,
               'data-active': active ? '1' : '0',
+              'aria-pressed': active ? 'true' : 'false',
               'data-follow': isFollow ? '1' : '0',
               'data-wide': isWideCard ? '1' : '0',
               title: shortLabel(item.label, false),
@@ -620,6 +668,7 @@ export function createPanelControls(React, assets) {
                   type: 'button',
                   className: 'fl-vcard-motion-btn',
                   'data-active': props.animated ? '1' : '0',
+                  'aria-pressed': props.animated ? 'true' : 'false',
                   onClick: () => { props.onAnimatedChange(true) },
                 },
                 '动态',
@@ -630,6 +679,7 @@ export function createPanelControls(React, assets) {
                   type: 'button',
                   className: 'fl-vcard-motion-btn',
                   'data-active': props.animated ? '0' : '1',
+                  'aria-pressed': props.animated ? 'false' : 'true',
                   onClick: () => { props.onAnimatedChange(false) },
                 },
                 '2K 静态',
@@ -642,6 +692,7 @@ export function createPanelControls(React, assets) {
 
   return {
     PanelIcon,
+    FlandreLineCrest,
     SegmentedTabBar,
     AtmospherePresetBar,
     JewelSlider,

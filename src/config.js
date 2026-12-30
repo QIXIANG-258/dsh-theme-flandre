@@ -8,6 +8,7 @@
  */
 
 export const STORAGE_KEY = 'dsh.theme.flandre.v1'
+const PRESET_ANCHOR_KEY = 'dsh.theme.flandre.presetAnchor.v1'
 const LAYOUT_WIDTHS_KEY = 'dsh.layout.widths'
 const CHAT_CONTENT_WIDTH_KEY = 'dsh.conversation.contentWidth'
 
@@ -251,7 +252,7 @@ const VALID_CHIBI = new Set(CHIBI_STYLE_PRESETS.map((x) => x.id))
 const VALID_PARCHMENT_CHIBI = new Set(PARCHMENT_CHIBI_PRESETS.map((x) => x.id))
 
 export const DEFAULT_SETTINGS = Object.freeze({
-  prefsVersion: 15,
+  prefsVersion: 16,
   enabled: true,
   // Wallpaper galleries (Hero character spotlight vs Active Chat blood-moon lake)
   wallpaperEnabled: true,
@@ -300,7 +301,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   // Parchment Chibi & Left Sidebar Chibi Styles (independent poses, idle <-> AI thinking magic)
   chibiStyle: 'chibi-kazu',
   parchmentChibiStyle: 'books-kazu',
-  parchmentChibiMode: 'bottom', // 'off' | 'bottom' | 'top'
+  parchmentChibiMode: 'off',      // 'off' | 'bottom' | 'top' (v0.4.7 default: One Scene, One Protagonist)
   parchmentChibiOpacity: 90,      // 25 - 100% (Dark)
   parchmentChibiOpacityLight: 94, // 25 - 100% (Light)
   parchmentWatermark: true,
@@ -313,9 +314,10 @@ export const DEFAULT_SETTINGS = Object.freeze({
   ornamentStrength: 'medium',      // 'subtle' | 'medium' | 'rich' (Dark)
   ornamentStrengthLight: 'medium', // 'subtle' | 'medium' | 'rich' (Light)
   showComposerOrnaments: true,
-  showStickerSidebar: true,
+  showStickerSidebar: false,       // v0.4.7 default: crisp monochrome sidebar, freely toggleable
   showStickerHero: false,
-  showCompanion: true,
+  showCompanion: true,             // kept synced with companionMode !== 'off' for backward compatibility
+  companionMode: 'chat',           // 'off' | 'chat' (Active Chat only) | 'all' (Hero + Active Chat)
   clickSplashMode: 'blank', // 'off' | 'blank' | 'all'
   useCustomCursor: true,
 })
@@ -336,6 +338,14 @@ export function sanitizeSettings(raw) {
   } else if (typeof src.enableClickSplash === 'boolean') {
     splashMode = src.enableClickSplash ? 'blank' : 'off'
   }
+
+  let companionMode = d.companionMode
+  if (src.companionMode === 'off' || src.companionMode === 'chat' || src.companionMode === 'all') {
+    companionMode = src.companionMode
+  } else if (typeof src.showCompanion === 'boolean') {
+    companionMode = src.showCompanion ? d.companionMode : 'off'
+  }
+  const showCompanion = companionMode !== 'off'
 
   return {
     prefsVersion: d.prefsVersion,
@@ -434,7 +444,8 @@ export function sanitizeSettings(raw) {
       typeof src.showComposerOrnaments === 'boolean' ? src.showComposerOrnaments : d.showComposerOrnaments,
     showStickerSidebar: typeof src.showStickerSidebar === 'boolean' ? src.showStickerSidebar : d.showStickerSidebar,
     showStickerHero: typeof src.showStickerHero === 'boolean' ? src.showStickerHero : d.showStickerHero,
-    showCompanion: typeof src.showCompanion === 'boolean' ? src.showCompanion : d.showCompanion,
+    showCompanion,
+    companionMode,
     clickSplashMode: splashMode,
     useCustomCursor: typeof src.useCustomCursor === 'boolean' ? src.useCustomCursor : d.useCustomCursor,
   }
@@ -531,6 +542,19 @@ export function createThemeStore() {
             parsed.parchmentChibiOpacityLight = DEFAULT_SETTINGS.parchmentChibiOpacityLight
           }
         }
+        if (ver < 16) {
+          // v0.4.7 "One Scene, One Protagonist" gentle default upgrade:
+          // migrate only untouched stock v15 defaults; strictly preserve any custom user Chibi or companion choices.
+          if (parsed.companionMode == null) {
+            parsed.companionMode = parsed.showCompanion === false ? 'off' : 'chat'
+          }
+          if (parsed.showStickerSidebar === true && (!parsed.chibiStyle || parsed.chibiStyle === 'chibi-kazu')) {
+            parsed.showStickerSidebar = false
+          }
+          if (parsed.parchmentChibiMode === 'bottom' && (!parsed.parchmentChibiStyle || parsed.parchmentChibiStyle === 'books-kazu')) {
+            parsed.parchmentChibiMode = 'off'
+          }
+        }
         if (ver < DEFAULT_SETTINGS.prefsVersion) {
           migrated = true
         }
@@ -540,10 +564,31 @@ export function createThemeStore() {
     }
     if (state.columnOpacity > 0) lastNonZeroColOpacityDark = state.columnOpacity
     if (state.columnOpacityLight > 0) lastNonZeroColOpacityLight = state.columnOpacityLight
-    lastPresetDark = detectAtmospherePreset(state, true) || 'balanced'
-    lastPresetLight = detectAtmospherePreset(state, false) || 'balanced'
+    let savedAnchors = null
+    try {
+      const rawAnchor = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(PRESET_ANCHOR_KEY) : null
+      if (rawAnchor) savedAnchors = JSON.parse(rawAnchor)
+    } catch {
+      savedAnchors = null
+    }
+    const validAnchor = (v) => (v === 'scenic' || v === 'balanced' || v === 'focus' ? v : null)
+    lastPresetDark = detectAtmospherePreset(state, true) || validAnchor(savedAnchors?.dark) || 'balanced'
+    lastPresetLight = detectAtmospherePreset(state, false) || validAnchor(savedAnchors?.light) || 'balanced'
   } catch {
     state = { ...DEFAULT_SETTINGS }
+  }
+
+  function persistPresetAnchors() {
+    try {
+      if (typeof sessionStorage === 'undefined') return
+      if (!state.enabled) {
+        sessionStorage.removeItem(PRESET_ANCHOR_KEY)
+        return
+      }
+      sessionStorage.setItem(PRESET_ANCHOR_KEY, JSON.stringify({ dark: lastPresetDark, light: lastPresetLight }))
+    } catch {
+      // ignore
+    }
   }
 
   function persist() {
@@ -607,7 +652,11 @@ export function createThemeStore() {
     },
     getSettings: () => state,
     updateSettings(partial) {
-      const next = sanitizeSettings({ ...state, ...partial })
+      const merged = { ...state, ...partial }
+      if (partial && 'showCompanion' in partial && !('companionMode' in partial)) {
+        merged.companionMode = partial.showCompanion ? (state.companionMode !== 'off' ? state.companionMode : 'chat') : 'off'
+      }
+      const next = sanitizeSettings(merged)
       if (next.columnOpacity > 0) lastNonZeroColOpacityDark = next.columnOpacity
       if (next.columnOpacityLight > 0) lastNonZeroColOpacityLight = next.columnOpacityLight
       const matchedDark = detectAtmospherePreset(next, true)
@@ -615,6 +664,7 @@ export function createThemeStore() {
       if (matchedDark) lastPresetDark = matchedDark
       if (matchedLight) lastPresetLight = matchedLight
       state = next
+      persistPresetAnchors()
       if (partial && 'sidebarWidth' in partial && next.sidebarWidth > 0) {
         syncDshSidebarPreference(next.sidebarWidth)
       }
@@ -647,9 +697,54 @@ export function createThemeStore() {
       lastPresetDark = 'balanced'
       lastPresetLight = 'balanced'
       try { if (typeof localStorage !== 'undefined') localStorage.removeItem('dsh.theme.flandre.bootScheme') } catch {}
+      try { if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(PRESET_ANCHOR_KEY) } catch {}
       persist()
       emit()
       return state
+    },
+    exportSettingsJson() {
+      return JSON.stringify(
+        {
+          format: 'dsh-theme-flandre-config',
+          prefsVersion: state.prefsVersion,
+          settings: { ...state },
+        },
+        null,
+        2,
+      )
+    },
+    importSettingsJson(rawText) {
+      if (typeof rawText !== 'string' || !rawText.trim()) {
+        return { ok: false, error: '请先粘贴配置 JSON 文本' }
+      }
+      let parsed
+      try {
+        parsed = JSON.parse(rawText)
+      } catch {
+        return { ok: false, error: 'JSON 格式无效，请检查是否完整复制' }
+      }
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        return { ok: false, error: '配置根节点须为 JSON 对象' }
+      }
+      const payload =
+        parsed.format === 'dsh-theme-flandre-config' && parsed.settings && typeof parsed.settings === 'object' && !Array.isArray(parsed.settings)
+          ? parsed.settings
+          : parsed
+      const knownKeys = Object.keys(DEFAULT_SETTINGS)
+      const matchedCount = knownKeys.filter((k) => k in payload).length
+      if (matchedCount === 0) {
+        return { ok: false, error: '未识别到有效的芙兰朵露主题配置字段' }
+      }
+      const next = sanitizeSettings({ ...DEFAULT_SETTINGS, ...payload })
+      if (next.columnOpacity > 0) lastNonZeroColOpacityDark = next.columnOpacity
+      if (next.columnOpacityLight > 0) lastNonZeroColOpacityLight = next.columnOpacityLight
+      lastPresetDark = detectAtmospherePreset(next, true) || 'balanced'
+      lastPresetLight = detectAtmospherePreset(next, false) || 'balanced'
+      state = next
+      persistPresetAnchors()
+      persist()
+      emit()
+      return { ok: true, state, matchedCount }
     },
     getLastPreset(isDark = true) {
       return isDark ? lastPresetDark : lastPresetLight
@@ -658,6 +753,7 @@ export function createThemeStore() {
       if (presetId !== 'scenic' && presetId !== 'balanced' && presetId !== 'focus') return
       if (isDark) lastPresetDark = presetId
       else lastPresetLight = presetId
+      persistPresetAnchors()
     },
     subscribe(fn) {
       listeners.add(fn)

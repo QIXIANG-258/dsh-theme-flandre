@@ -18,9 +18,9 @@
 
 </div>
 
-![暗色首页 · 夜色甜点书屋（v0.4.5 · 1080p 动态 + 雨夜水洼涟漪 + 古典衬线铭牌与 AGY 琉璃底座）](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/hero-dark.jpg)
+![暗色首页 · 夜色甜点书屋（v0.5.0 · 一镜一主角减法美学 × 纯线条红魔馆纹章 × 1080p 动态与雨夜涟漪）](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/hero-dark.jpg)
 
-| 浅色首页 · 午后甜点书屋 × 百年祭铭牌 × 暖阳秋叶 Canvas | 实时调音抽屉（`v0.4.6` · 三分页 × 一键氛围预设 × 1080p 画廊） |
+| 浅色首页 · 午后甜点书屋 × 一镜一主角 × 暖阳秋叶 Canvas（`v0.5.0`） | 实时调音抽屉（`v0.5.0` · 纯线条纹章 × 三分页 × 一键氛围预设） |
 | :---: | :---: |
 | ![浅色首页](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/hero-light.jpg) | ![实时调音抽屉](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/tuner-dark.jpg) |
 
@@ -46,7 +46,7 @@
 | :---: | :---: |
 | ![CRYMACHINA 蓝夜圣殿](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/lib/assets/hero-dark-crymachina.webp) | ![晨光回廊](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/lib/assets/hero-light-colonnade.webp) |
 
-| 启动加载屏原画线稿 · 16:9 荷兰角芙兰朵露（`M4` 洁净浅笑 · 4K 精修） | 原生设置中心（`v0.4.6` · 四分页 × 一键氛围预设 × 宝石棱面滑块） |
+| 启动加载屏原画线稿 · 16:9 荷兰角芙兰朵露（`M4` 洁净浅笑 · 4K 精修） | 原生设置中心（`v0.5.0` · 四分页 × 纯线条侧栏图标 × 宝石棱面滑块） |
 | :---: | :---: |
 | ![芙兰朵露 M4 启动线稿](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/boot-lineart-m4.jpg) | ![原生设置中心](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/settings-dark.jpg) |
 
@@ -59,8 +59,9 @@
 - 中央对话画布内嵌其间，采用 **左上 / 左下 `14px` 圆角、右侧直角无缝贴合右侧栏** 的经典 AGY 几何结构；
 - **零 GPU 回读液态晶面胶囊**（融合 Apple Liquid Glass 镜面高光檐、Fluent 2 纯金竖向指示条、Material 3 三阶明度层次与 Atlassian 4/8px 紧凑节律），支持侧栏亮度实时滑块调节、`220–400px` 拖拽改宽与精确对齐的 `48px` 收起悬浮轨。
 
-### 2. 首页 1080p 动态人物舞台 × 对话纯景画廊 × 丝滑雾幕过渡
-- **明暗双态独立开箱预设（`prefsVersion: 15`）**：首次安装默认酒红暗色模式（仅触发一次，不覆盖后续手动切换）；暗色与浅色各自拥有独立的首页标题/徽章（`U.N. Owen Was Her? · 495 YEARS` / `魔法少女たちの百年祭 · AFTERNOON TEA`）、首页语录、输入框引导语、阅读纸透明度（`64% / 90%`）、遮罩（`34% / 76%`）、侧栏晶面亮度（`78% / 84%`）、输入框（`84% / 88%`）、羊皮纸 Q 版透明度（`90% / 94%`）与花纹强度；
+### 2. 「一镜一主角」首页动态舞台 × 对话纯景画廊 × 丝滑雾幕过渡
+- **「一镜一主角」默认减法与全自由搭配（`prefsVersion: 16`）**：默认首页仅保留中央 1080p 动态芙兰大立绘独美，左侧栏贴纸与羊皮纸伴读默认关闭、像素伴行小人默认仅在对话页登场（支持在 `细饰` 自由切换 `关闭 / 仅对话页 / 首页 + 对话`）；喜欢人物常驻背景或双伴读的玩家可随时自由开启侧栏/羊皮纸 Q 版或在 `画廊` 勾选 `跟随首页人物壁纸`；
+- **明暗双态独立开箱预设**：首次安装默认酒红暗色模式（仅触发一次，不覆盖后续手动切换）；暗色与浅色各自拥有独立的首页标题/徽章（`U.N. Owen Was Her? · 495 YEARS` / `魔法少女たちの百年祭 · AFTERNOON TEA`）、首页语录、输入框引导语、阅读纸透明度（`64% / 90%`）、遮罩（`34% / 76%`）、侧栏晶面亮度（`78% / 84%`）、输入框（`84% / 88%`）、羊皮纸 Q 版透明度（`90% / 94%`）与花纹强度；
 - **首页人物大舞台与纯享观景**：采用底部停靠 AGY 纤细双壳毛玻璃输入底座（`::before` 隔离模糊，零菜单裁切）+ `0%` 全透首页画面，点击发送或进入对话时以 `0.74s` 柔和淡入对话阅读纸雾幕；右上角一键进入 **`纯享观景`**（Zen View）隐藏交互层纯粹赏景；
 - **4 组 1080p 柔光 RIFE 动态首页封面（明暗同景自动对齐）**：所有首页卡片均内置 **`动态` / `2K 静态`** 一键切换，并与场景专属实时 Canvas 氛围层联动（切后台/进对话/减少动态下自动零开销休眠）：
   - 暗色：`夜色甜点书屋`（默认，雨夜打伞 + `midnight-rain` 雨丝与地面水洼涟漪）、`CRYMACHINA 蓝夜圣殿`（漂浮棱镜浮尘）
@@ -73,7 +74,7 @@
 - **古典衬线烫金 `Scarlet` 字标**：顶部品牌升级为 `Palatino / Baskerville / Garamond / Georgia` 古典衬线体金属渐变，暗色象牙烫金、浅色酒红压纹；
 - **三只透视错相扇翅红魔蝙蝠群**：以 6 帧纯 GPU `translate3d` 矢量精灵表彻底替换原生运行态鲸鱼尾（同步隐藏动态 `<span>` 与静态 `<svg>`，零重叠），前景大蝠 + 中景左蝠 + 远景高蝠错相扑翼，切后台自动休眠、减少动态效果下定格展翼帧；
 - **芙兰空心黑桃恶魔尾手杖指针**：定制 `32×32` 矢量手杖指针（`-30°` 人体工学倾角与 `(5, 2)` 精确尖端热点），在输入框、文本选中与缩放拖拽手柄上完整保留原生语义光标；
-- **双独立 Q 版芙兰 + 异形大头贴**：对话羊皮纸默认端立低翼「抱书仰望」（AI 思考时自动切换七彩星芒施法态），左侧栏独立常驻「捧茶端坐」待机态；左侧栏主题入口采用无外框透明底芙兰大头贴，底栏保持极简去重。
+- **纯线条红魔馆水晶翼纹章 × 自由可选 Q 版伴读**：侧栏入口按钮、悬浮调音抽屉头、通用设置行及设置侧栏图标均升级为无色纯线条 `24×24` 哥特芙兰水晶翼 SVG（`fill="none"`、`stroke="currentColor"`），与宿主原生线性图标视觉完全统一零冲突；另内置 4 套对话羊皮纸 Q 版伴读造型（思考时自动切换七彩星芒施法态）与 3 套侧栏 Q 版贴纸，按需自由开启。
 
 ### 4. 芙兰线稿启动加载屏 × 哥特羊皮纸精修 × 原生 DSH 插槽全覆盖
 - **16:9 荷兰角线稿启动加载屏（`v0.4.5` · `webserver/index-inject`）**：
@@ -87,7 +88,7 @@
   - **紧凑液态晶面完成栏**：运行完成后的「已完成，用时 XX ∨」改为自适应宽度的纯金菱钻 `◆` 液态晶面胶囊 + 右侧渐隐暗金细线；低透 / `0%` 全透模式下自动为思考链、工具行、代码块和表格提供带留白的可读托底；
   - **顶居中信头水晶翼淡水印**：羊皮纸七彩水晶翼淡水印居于顶部暗金细线正下方（`center top 14px`、`68×32px` 信头徽章对称构图，自带顶部留白，彻底避开左上角「载入历史…」与右对齐首条消息，切换 0% 全透零高度抖动）；
   - **底部统计栏通栏羽化深底渐变**：与右侧滚动条槽无缝衔接，确保全透壁纸下统计文字始终清晰；
-- **原生 DSH SVG 深度配色协调**：全量适配定时任务空态插画、拖拽上传浮层、文件类型图标、插件市场徽标、`ContextMeter` 占用圆环与工作区香槟金文件夹；
+- **原生 DSH 155 项语义 Token 全覆盖与 SVG 协调**：完整覆盖代码/文件 Diff（暗/浅 8 组全部达 WCAG AA ≥ `4.58:1`）、轨迹（Trajectory）/工具 JSON 树七彩水晶语法、工具审批卡片、悬浮卡片文字、文档预览、拖拽蒙版、右侧栏空态罗盘指南、macOS Desktop 侧栏暖色微雾，以及定时任务空态插画、文件类型图标、插件市场徽标与 `ContextMeter` 占用圆环；
 - **离线 Google Fonts 排版体系 × 无框浅雾内联代码 × Material 3 弹簧动效与 4/8px 节律**：
   - 内置 `Plus Jakarta Sans`、`Cormorant Garamond`（常规+斜体、`lining-nums` 等高数字）与 `JetBrains Mono` 离线轻量 `.woff2`（共约 144 KB，SIL OFL-1.1）：默认 `editorial` 模式下对话正文保持清爽 AGY 现代无衬线、首页标题/徽章/语录与 `Scarlet` 字标呈现古典衬线优雅气质，另提供「书卷典雅」与「原版简洁」一键切换，并严格遵循宿主字体设置；
   - 行内代码与路径采用无框中性雾底（暗色 `10.79:1` / 浅色 `8.67:1` 对比度），告别高频技术对话中的视觉噪点；
@@ -98,7 +99,7 @@
   - `sidebar.brand.*` & `conversation.hero.brand.mark`（`priority: -10`）：七彩水晶翼徽章 + 衬线烫金 `Scarlet`；
   - `conversation.hero.frame`（`id: 'pixel-whale'`, `priority: -10`）：屏蔽首页空白点击跃起鲸鱼，默认东方曲目标语 `U.N. Owen Was Her? · 495 Years`（内置 4 组曲名预设与自定义）；
   - `conversation.input.placeholder`（`chain`）：空白会话专属芙兰引导语；
-  - `settings.section` + `settings.section.icon`：原生「芙兰朵露主题」四分页设置中心（`画廊` / `质感` / `文案` / `细饰`），按当前明暗态单套编辑，与悬浮三分页调音抽屉（`画廊` / `质感` / `细饰`）双向实时同步、一键定向跳转，并内置 **3 套明暗独立一键氛围预设**（`通透赏景` / `平衡日常` / `专注长文`）、**棱面宝石滑块**（局部轻量实时预览，30 步拖拽 `198–233 FPS / 0 LongTasks`）与锚点单项 `↺` 恢复。
+  - `settings.section` + `settings.section.icon`：原生「芙兰朵露主题」四分页设置中心（`画廊` / `质感` / `文案` / `细饰`），按当前明暗态单套编辑，与悬浮三分页调音抽屉（`画廊` / `质感` / `细饰`，自动避让 Windows / macOS Desktop 原生标题栏与红绿灯区）双向实时同步、一键定向跳转，内置 **3 套明暗独立一键氛围预设**（`通透赏景` / `平衡日常` / `专注长文`，`sessionStorage` 跨刷新记忆锚点）、**棱面宝石滑块**（局部轻量实时预览，30 步拖拽 `198–233 FPS / 0 LongTasks`）、**JSON 剪贴板配置导出/导入**与完整 WAI-ARIA 无障碍支持。
 
 ### 5. 性能加固架构（零空闲开销 · 零滚动长任务）
 经真实 GPU 合成 Chrome CDP（`1440×900` / `1920×1080` 240Hz，40 条工具调用 + 20 段思考链 + 12 段代码 + 3 张表格长对话 + Mock SSE 流式压测）多轮分析与 `v0.4.1` 深度重构：
@@ -142,7 +143,7 @@
 无需手动编辑配置，DSH 会自动下载插件并写入 `dsh.profile.bundles`：
 
 ```bash
-# Web 端一键安装（或更新至最新 v0.4.6）
+# Web 端一键安装（或更新至最新 v0.5.0）
 dsh plugin --profile web add dsh-theme-flandre
 
 # Desktop 端一键安装（请先完全退出桌面端再执行）
@@ -193,11 +194,11 @@ dsh-theme-flandre/
 │   ├── index.js            # Node 宿主锚点、/flandre-media 缓存路由与 webserver/index-inject 挂接
 │   ├── boot-splash.js      # 宿主侧启动加载屏注入脚本与原生进度同步
 │   ├── client.js           # 构建产物（DSH __ModuleLoader__ 模块）
-│   ├── assets/             # 21 项精简优化 WebP/PNG 素材与 4 份离线轻量 .woff2 字体（共约 2.96 MB）
+│   ├── assets/             # 20 项精简优化 WebP/PNG 素材与 4 份离线轻量 .woff2 字体（共约 2.94 MB）
 │   └── media/              # 4 项 1080p 动态 MP4 封面 + 2 项启动线稿/预散焦 WebP（共约 12.14 MB）
 └── docs/
     ├── icon-256.png        # 插件市场 256×256 图标
-    └── screenshots/        # 9 张实机预览与线稿原画（暗/浅首页、暗/浅启动屏、暗/浅对话、v0.4.6 抽屉与设置中心、M4 线稿）
+    └── screenshots/        # 9 张实机预览与线稿原画（v0.5.0 一镜一主角暗/浅首页、抽屉与设置中心、暗/浅启动屏、暗/浅对话与 M4 线稿）
 ```
 
 修改 `src/` 下任意源码后，运行零依赖构建命令重新生成 `lib/client.js`：
