@@ -408,13 +408,17 @@ export function apply(ctx, React) {
     const chatLightUrl = chatLight.file ? assetUrl(chatLight.file) : heroLightUrl
     const chatPixel = isDark ? Boolean(chatDark.pixel) : Boolean(chatLight.pixel)
 
+    const activeHeroShowcase = isDark ? cfg.heroShowcase : cfg.heroShowcaseLight
+    const activeWallpaperBlur = isDark ? cfg.wallpaperBlur : cfg.wallpaperBlurLight
+    const activeStrongContrast = isDark ? cfg.strongContrast : cfg.strongContrastLight
+
     setRootAttr(root, 'data-flandre-theme', '1')
     setRootAttr(root, 'data-flandre-scheme', isDark ? 'dark' : 'light')
     setRootAttr(root, 'data-flandre-page-hidden', document.hidden ? '1' : null)
     setRootAttr(root, 'data-flandre-tuner-open', store.isDrawerOpen() ? '1' : null)
     setRootAttr(root, 'data-flandre-wallpaper', cfg.wallpaperEnabled ? '1' : '0')
-    setRootAttr(root, 'data-flandre-hero-showcase', cfg.heroShowcase ? '1' : '0')
-    setRootAttr(root, 'data-flandre-wp-blur', cfg.wallpaperBlur > 0 ? '1' : '0')
+    setRootAttr(root, 'data-flandre-hero-showcase', activeHeroShowcase ? '1' : '0')
+    setRootAttr(root, 'data-flandre-wp-blur', activeWallpaperBlur > 0 ? '1' : '0')
     setRootAttr(root, 'data-flandre-col-blur', cfg.columnBlur > 0 ? '1' : '0')
     setRootAttr(root, 'data-flandre-chat-pixel', chatPixel ? '1' : '0')
     setRootAttr(root, 'data-flandre-floating-sidebar', cfg.floatingSidebar ? '1' : '0')
@@ -441,7 +445,7 @@ export function apply(ctx, React) {
     setRootAttr(root, 'data-flandre-hide-hero-badge', cfg.useCustomHeroHeadline && !badgeTrimmed ? '1' : '0')
 
     const baseWash = isDark ? cfg.wallpaperWashDark : cfg.wallpaperWashLight
-    const finalWash = cfg.strongContrast ? Math.min(0.92, baseWash / 100 + 0.42) : baseWash / 100
+    const finalWash = activeStrongContrast ? Math.min(0.92, baseWash / 100 + 0.42) : baseWash / 100
 
     setRootProp(root, '--fl-hero-wp-dark', `url("${heroDarkUrl}")`)
     setRootProp(root, '--fl-hero-wp-light', `url("${heroLightUrl}")`)
@@ -483,8 +487,8 @@ export function apply(ctx, React) {
     setRootProp(root, '--fl-cursor-url', `url("${FLANDRE_STAFF_CURSOR_DATA_URI}") 5 2, url("${assets.cursor}") 5 2, auto`)
 
     setRootProp(root, '--fl-wash-opacity', String(Number(finalWash.toFixed(3))))
-    setRootProp(root, '--fl-wallpaper-blur', `${cfg.wallpaperBlur}px`)
-    setRootProp(root, '--fl-wallpaper-scale', cfg.wallpaperBlur > 0 ? '1.03' : '1')
+    setRootProp(root, '--fl-wallpaper-blur', `${activeWallpaperBlur}px`)
+    setRootProp(root, '--fl-wallpaper-scale', activeWallpaperBlur > 0 ? '1.03' : '1')
     setRootProp(root, '--fl-col-opacity', String(activeColOpacity))
     setRootProp(root, '--fl-col-blur', `${cfg.columnBlur}px`)
     setRootProp(root, '--fl-col-max-width', `${cfg.columnMaxWidth}px`)
@@ -516,6 +520,7 @@ export function apply(ctx, React) {
   }
 
   const unsubStore = store.subscribe((cfg) => {
+    if (!cfg.enabled) clearSliderPreview()
     if (!cfg.enabled || !cfg.showBootSplash) {
       try { if (typeof localStorage !== 'undefined') localStorage.removeItem(BOOT_SCHEME_HINT_KEY) } catch {}
     }
@@ -610,6 +615,174 @@ export function apply(ctx, React) {
   const disposeSplash = installClickSplash(store)
   const disposeCompanion = installComposerCompanion(store, () => isAnySessionRunning(ctx))
 
+  // Scoped local-node live preview during pointer slider drags (avoids full-document <html> RecalcStyle cascade!)
+  const previewOverrides = new Map() // Element -> Set<propName>
+  function setLocalPreviewProp(el, prop, val) {
+    if (!el || !el.style) return
+    let set = previewOverrides.get(el)
+    if (!set) {
+      set = new Set()
+      previewOverrides.set(el, set)
+    }
+    set.add(prop)
+    el.style.setProperty(prop, val)
+  }
+
+  function clearSliderPreview() {
+    if (previewOverrides.size === 0) return
+    for (const [el, props] of previewOverrides.entries()) {
+      if (el && el.style) {
+        for (const p of props) el.style.removeProperty(p)
+      }
+    }
+    previewOverrides.clear()
+  }
+
+  function previewSlider(key, val) {
+    if (disposed || typeof document === 'undefined') return
+    const cfg = store.getSettings()
+    if (!cfg.enabled) return
+    const isDark = ctx.theme.getTheme()?.active?.colorScheme === 'dark'
+    const num = Number(val)
+    if (!Number.isFinite(num)) return
+
+    if (key === 'wallpaperWashDark' || key === 'wallpaperWashLight') {
+      const wp = document.querySelector('.fl-canvas-wallpaper')
+      const strong = isDark ? cfg.strongContrast : cfg.strongContrastLight
+      const finalWash = strong ? Math.min(0.92, num / 100 + 0.42) : num / 100
+      setLocalPreviewProp(wp, '--fl-wash-opacity', String(Number(finalWash.toFixed(3))))
+    } else if (key === 'wallpaperBlur' || key === 'wallpaperBlurLight') {
+      const wp = document.querySelector('.fl-canvas-wallpaper')
+      if (wp) {
+        const imgs = wp.querySelectorAll('.fl-wallpaper-img, .fl-wallpaper-video')
+        for (let i = 0; i < imgs.length; i++) {
+          setLocalPreviewProp(imgs[i], 'filter', num > 0 ? `blur(${num}px)` : 'none')
+          setLocalPreviewProp(imgs[i], 'transform', num > 0 ? 'scale(1.03)' : 'scale(1)')
+        }
+      }
+    } else if (key === 'columnOpacity' || key === 'columnOpacityLight') {
+      const cols = document.querySelectorAll('[data-phase="active"] [data-chat-flow]:not([data-step-process-content])')
+      for (let i = 0; i < cols.length; i++) setLocalPreviewProp(cols[i], '--fl-col-opacity', String(num))
+    } else if (key === 'columnBlur') {
+      const cols = document.querySelectorAll('[data-phase="active"] [data-chat-flow]:not([data-step-process-content])')
+      for (let i = 0; i < cols.length; i++) {
+        setLocalPreviewProp(cols[i], '--fl-col-blur', `${num}px`)
+        setLocalPreviewProp(cols[i], 'backdrop-filter', num > 0 ? `blur(${num}px)` : 'none')
+      }
+    } else if (key === 'composerOpacity' || key === 'composerOpacityLight') {
+      const seats = document.querySelectorAll('[data-composer-seat]')
+      for (let i = 0; i < seats.length; i++) setLocalPreviewProp(seats[i], '--fl-composer-opacity', String(num))
+    } else if (key === 'sidebarOpacity' || key === 'sidebarOpacityLight') {
+      const sb = document.querySelector('[data-fl-sidebar-col="1"]')
+      setLocalPreviewProp(sb, '--fl-sidebar-opacity', String(num))
+    } else if (key === 'columnMaxWidth') {
+      const content = document.querySelectorAll('[data-conversation-content]')
+      for (let i = 0; i < content.length; i++) setLocalPreviewProp(content[i], '--fl-col-max-width', `${num}px`)
+    } else if (key === 'parchmentChibiOpacity' || key === 'parchmentChibiOpacityLight') {
+      const cols = document.querySelectorAll('[data-chat-flow]')
+      for (let i = 0; i < cols.length; i++) setLocalPreviewProp(cols[i], '--fl-parchment-chibi-opacity', String(num))
+    }
+  }
+
+  const settingsNavTimers = new Set()
+  function scheduleNavTimer(fn, ms) {
+    if (disposed || typeof window === 'undefined') return 0
+    const id = window.setTimeout(() => {
+      settingsNavTimers.delete(id)
+      if (!disposed) fn()
+    }, ms)
+    settingsNavTimers.add(id)
+    return id
+  }
+
+  function openNativeSettings(targetTab) {
+    if (disposed) return
+    if (targetTab) store.setSettingsTab(targetTab)
+    store.setDrawerOpen(false)
+    if (typeof document === 'undefined' || typeof window === 'undefined') return
+
+    const focusFlandreSection = () => {
+      const modal = document.querySelector('[data-shortcut-modal="settings"]')
+      if (!modal) return false
+      const navBtns = modal.querySelectorAll('nav button')
+      for (let i = 0; i < navBtns.length; i++) {
+        const txt = (navBtns[i].textContent || '').trim()
+        if (txt.includes('芙兰朵露主题')) {
+          navBtns[i].click()
+          return true
+        }
+      }
+      return false
+    }
+
+    if (focusFlandreSection()) return
+
+    const triggerAccountMenuFallback = () => {
+      if (disposed || document.querySelector('[data-shortcut-modal="settings"]')) return
+      const btn = document.querySelector('[data-slot="sidebar.settings"] button')
+      if (!btn || typeof btn.click !== 'function') return
+      btn.click()
+      scheduleNavTimer(() => {
+        if (document.querySelector('[data-shortcut-modal="settings"]')) return
+        const items = document.querySelectorAll('[role="menuitem"], [data-menu-popup] button')
+        for (let i = 0; i < items.length; i++) {
+          const txt = (items[i].textContent || '').trim()
+          if (/^(设置|Settings|Preferences|設定|Paramètres|Einstellungen|Настройки|Configurações|Ajustes)$/i.test(txt) || /设置|Settings/i.test(txt)) {
+            items[i].click()
+            return
+          }
+        }
+      }, 60)
+    }
+
+    // 1. Direct settings trigger button (when settings.launcher isn't occupying sidebar.settings)
+    const directBtn = document.querySelector('[data-slot="sidebar.settings"] button[aria-haspopup="dialog"]')
+    if (directBtn && typeof directBtn.click === 'function') {
+      directBtn.click()
+    } else {
+      // 2. Dispatch registered settings.open keyboard shortcut (works cleanly on Web even behind AccountMenu)
+      scheduleNavTimer(() => {
+        if (document.querySelector('[data-shortcut-modal="settings"]')) return
+        let dispatched = false
+        try {
+          const shortcuts = ctx.get?.('shortcuts')
+          const catalog = shortcuts?.catalog?.getSnapshot?.()
+          const entry = Array.isArray(catalog) ? catalog.find((x) => x && x.id === 'settings.open') : null
+          const binding = entry && entry.binding
+          if (binding && binding.code) {
+            const mods = new Set(Array.isArray(binding.modifiers) ? binding.modifiers : [])
+            const isMac = shortcuts?.platform === 'macos'
+            const ev = new KeyboardEvent('keydown', {
+              code: binding.code,
+              key: binding.code === 'Comma' ? ',' : binding.code,
+              ctrlKey: mods.has('control') || (mods.has('primary') && !isMac),
+              metaKey: mods.has('meta') || (mods.has('primary') && isMac),
+              altKey: mods.has('alt'),
+              shiftKey: mods.has('shift'),
+              bubbles: true,
+              cancelable: true,
+            })
+            window.dispatchEvent(ev)
+            dispatched = true
+          }
+        } catch {}
+        // 3. Fallback via AccountMenu popover ("更多" -> "设置") for Desktop native-shortcut mode or custom bindings
+        scheduleNavTimer(() => {
+          if (!document.querySelector('[data-shortcut-modal="settings"]')) {
+            triggerAccountMenuFallback()
+          }
+        }, dispatched ? 90 : 10)
+      }, 25)
+    }
+
+    let attempts = 0
+    const poll = () => {
+      if (focusFlandreSection()) return
+      if (++attempts < 20) scheduleNavTimer(poll, 45)
+    }
+    scheduleNavTimer(poll, 45)
+  }
+
   const ui = createUiComponents(React, store, assets, {
     setTheme: (id) => { ctx.theme.setTheme(id) },
     getScheme: () => (ctx.theme.getTheme()?.active?.colorScheme === 'dark' ? 'dark' : 'light'),
@@ -620,6 +793,9 @@ export function apply(ctx, React) {
     subscribePreference: (fn) => ctx.on('theme/change', () => {
       fn(ctx.theme.getTheme()?.preference || 'system')
     }),
+    openNativeSettings,
+    previewSlider,
+    clearSliderPreview,
   })
 
   ctx.slots.inject('conversation.hero.frame', () =>
@@ -732,6 +908,11 @@ export function apply(ctx, React) {
 
   ctx.effect(() => () => {
     disposed = true
+    for (const id of settingsNavTimers) {
+      try { window.clearTimeout(id) } catch {}
+    }
+    settingsNavTimers.clear()
+    clearSliderPreview()
     unsubStore()
     unsubUi()
     unsubTheme()

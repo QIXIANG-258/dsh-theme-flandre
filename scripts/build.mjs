@@ -20,6 +20,7 @@ const MODULES = [
   'styles.js',
   'effects.js',
   'atmosphere.js',
+  'ui-controls.js',
   'ui.js',
   'client.entry.js',
 ]

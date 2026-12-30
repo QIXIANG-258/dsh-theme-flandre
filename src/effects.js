@@ -166,6 +166,10 @@ export function installRightbarAvoidance(store) {
         }
       }
     }
+    // On narrow viewports where avoiding the rightbar leaves < 380px, let the drawer overlay cleanly instead of pushing offscreen
+    if (width > 0 && window.innerWidth - width < 380) {
+      width = 0
+    }
     if (width !== lastWidth) {
       lastWidth = width
       document.documentElement.style.setProperty('--fl-rightbar-offset', `${width}px`)

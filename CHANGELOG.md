@@ -2,6 +2,35 @@
 
 All notable changes to `dsh-theme-flandre` are documented in this file.
 
+## [0.4.6] - 2026-12-30
+
+### Added
+- **Dual-Panel Customization Overhaul & Shared Control Library ([src/ui-controls.js](./src/ui-controls.js))**:
+  - Separated customization into two focused roles powered by a shared zero-JSX primitive kit (`JewelSlider`, `SegmentedTabBar`, `AtmospherePresetBar`, `VisualGalleryPicker`, `DraftTextInput`, `CompactToggle`, `SegmentedControl`, `PanelIcon`):
+    - **Floating Live Tuner Drawer** (`FlandreFloatingTuner`): Streamlined 3-tab real-time studio (`画廊` · `质感` · `细饰`) with top master toggle, 3-way scheme switch, 3 one-click atmosphere presets, quick boot-splash preview, copy-center bridge, and bottom quick actions.
+    - **Native Settings Center** (`FlandreSettingsSection`): Complete 4-tab configuration hub (`画廊` · `质感` · `文案` · `细饰`) with a compact Hero status header and spacious 2-row scheme/preset deck, editing only the active Dark/Light scheme cleanly instead of stacking four wallpaper galleries at once.
+- **Three Independent Dark & Light One-Click Atmosphere Presets**:
+  - Added **`通透赏景`** (scenic full-clear showcase), **`平衡日常`** (balanced everyday reading), and **`专注长文`** (high-opacity calm reading) with active gold-diamond indicators and automatic match detection.
+  - Added four Light-scheme fields (`heroShowcaseLight`, `showHeroAtmosphereLight`, `wallpaperBlurLight`, `strongContrastLight`) with seamless `v14`/`v15` backward-compatible inheritance in `sanitizeSettings`, ensuring Dark and Light presets never pollute each other (`4px` Light vs `6px` Dark blur in `专注长文` stay lit simultaneously).
+  - Tracked per-scheme last-applied preset anchors (`getLastPreset`/`setLastPreset`) so each preset-governed slider's inline `↺` reset restores its anchor preset value and re-lights the preset card cleanly (`24/24` verified across both panels and schemes).
+- **Cross-Panel Navigation Bridge (`openNativeSettings`)**:
+  - Added deterministic jumps between Drawer `细饰` → Settings `文案`, Drawer `完整设置` → matching Settings tab, Settings header `悬浮调音` → Drawer, and General row `实时调音` (closing any open Settings modal before opening the Drawer), with all deferred timers tracked in `settingsNavTimers` and cleaned up on `dispose()`.
+
+### Performance
+- **Zero-LongTask `JewelSlider` Live Drag (`14–21 FPS → 198–233 FPS`, `0` LongTasks)**:
+  - Refactored `JewelSlider` to drive pointer drags via local draft state + `rAF`-coalesced updates paired with scoped local-node `previewSlider` / `clearSliderPreview` live visual feedback (zero `<html>` root custom-property mutation during drag), committing a single `store.updateSettings` write on `pointerup`/`mouseup`/`blur` while preserving instant synchronous commits on keyboard `Arrow`/`Home`/`End`.
+  - Reduced 30-step drag `RecalcStyleDuration` from `1,035–1,937 ms` down to **`20–72 ms`** (`0` LongTasks across all rounds, zero visual jump on release, and verified zero residual inline styles on theme disable or Esc unmount).
+
+### Changed & Fixed
+- **Visual Craft, Copy Clarity & `DraftTextInput`**:
+  - Upgraded sliders to crimson→champagne-gold filled tracks with faceted 45° diamond thumbs and tabular value pills; condensed all panel copy into clean single-line labels with `?` tooltips and removed internal dev jargon (`B1`/`B2`, `shell.bottom`, `Antigravity`, `AGY`, `pixel-whale`) from rendered UI.
+  - Added `DraftTextInput` so copy inputs allow clean full `Backspace` clearing while focused without snapping back to defaults, live-saving edits and restoring fallback defaults cleanly on `blur` (while optional badge stays empty when cleared).
+  - Added visible `主标语` / `右上角徽章` field labels (`htmlFor`) and explicit `aria-label`s on all 4 copy inputs, plus full WAI-ARIA Tabs (`id`, `aria-controls`, `aria-labelledby`, roving `tabIndex`, and `Arrow`/`Home`/`End` keyboard switching).
+- **WCAG AA Contrast, Responsive Layout & Code Hygiene**:
+  - Added `--fl-ver-ink` (`#6E4B19` Light / `#E2C591` Dark / secondary ink when paused), `--fl-ui-muted`, and solid `--fl-paper-base` backing on `.fl-trigger-badge`, bringing `.fl-ver-pill` (`6.72:1` Light), `.fl-trigger-badge` (`5.62:1` Light), `11px` `.fl-preset-desc`, `.fl-tuner-sub`, and `.fl-info-dot` above WCAG AA across Dark, Light, and Paused host states.
+  - Updated paused Drawer subtitle to `绯夜暗色 · 已暂停` / `羊皮浅色 · 已暂停` for consistency with the paused status banner.
+  - Fixed 4-column Chibi card caption truncation (`compactCaption` for `items.length >= 3`, preserving full artist name in hover `title`), guarded narrow-viewport (`640×900`) rightbar avoidance (`window.innerWidth - width < 380` + `@media (max-width: 768px)` Drawer fallback), eliminated `.fl-toggle-grid-2` negative horizontal margins (`0/56` viewport overflow/truncation), removed 3 dead legacy preset alias exports, and eliminated conditional Hook calls in `useResolvedTheme` via `useNoopHostTheme`.
+
 ## [0.4.5] - 2026-12-29
 
 ### Added

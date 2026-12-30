@@ -20,9 +20,9 @@
 
 ![暗色首页 · 夜色甜点书屋（v0.4.5 · 1080p 动态 + 雨夜水洼涟漪 + 古典衬线铭牌与 AGY 琉璃底座）](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/hero-dark.jpg)
 
-| 浅色首页 · 午后甜点书屋 × 百年祭铭牌 × 暖阳秋叶 Canvas | 实时微调抽屉（`v0.4.5` · M3 弹簧动效与 1080p 双生画廊） |
+| 浅色首页 · 午后甜点书屋 × 百年祭铭牌 × 暖阳秋叶 Canvas | 实时调音抽屉（`v0.4.6` · 三分页 × 一键氛围预设 × 1080p 画廊） |
 | :---: | :---: |
-| ![浅色首页](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/hero-light.jpg) | ![实时微调抽屉](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/tuner-dark.jpg) |
+| ![浅色首页](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/hero-light.jpg) | ![实时调音抽屉](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/tuner-dark.jpg) |
 
 | 暗色启动屏 · 香槟烫金线稿 × 旋转红魔馆时计（`v0.4.5`） | 浅色启动屏 · 温润宣纸绯褐墨线 × 实时进度同步（`v0.4.5`） |
 | :---: | :---: |
@@ -46,9 +46,9 @@
 | :---: | :---: |
 | ![CRYMACHINA 蓝夜圣殿](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/lib/assets/hero-dark-crymachina.webp) | ![晨光回廊](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/lib/assets/hero-light-colonnade.webp) |
 
-| 启动加载屏原画线稿 · 16:9 荷兰角芙兰朵露（`M4` 洁净浅笑 · 4K 精修） | 原生设置页 · 启动屏开关与 3 秒双态实时预览（`v0.4.5`） |
+| 启动加载屏原画线稿 · 16:9 荷兰角芙兰朵露（`M4` 洁净浅笑 · 4K 精修） | 原生设置中心（`v0.4.6` · 四分页 × 一键氛围预设 × 宝石棱面滑块） |
 | :---: | :---: |
-| ![芙兰朵露 M4 启动线稿](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/boot-lineart-m4.jpg) | ![原生设置页启动加载屏开关](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/settings-dark.jpg) |
+| ![芙兰朵露 M4 启动线稿](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/boot-lineart-m4.jpg) | ![原生设置中心](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/settings-dark.jpg) |
 
 ---
 
@@ -98,7 +98,7 @@
   - `sidebar.brand.*` & `conversation.hero.brand.mark`（`priority: -10`）：七彩水晶翼徽章 + 衬线烫金 `Scarlet`；
   - `conversation.hero.frame`（`id: 'pixel-whale'`, `priority: -10`）：屏蔽首页空白点击跃起鲸鱼，默认东方曲目标语 `U.N. Owen Was Her? · 495 Years`（内置 4 组曲名预设与自定义）；
   - `conversation.input.placeholder`（`chain`）：空白会话专属芙兰引导语；
-  - `settings.section` + `settings.section.icon`：原生「芙兰朵露主题」独立设置页 + 哥特花纹设置弹窗美化，与悬浮微调抽屉实时双向同步。
+  - `settings.section` + `settings.section.icon`：原生「芙兰朵露主题」四分页设置中心（`画廊` / `质感` / `文案` / `细饰`），按当前明暗态单套编辑，与悬浮三分页调音抽屉（`画廊` / `质感` / `细饰`）双向实时同步、一键定向跳转，并内置 **3 套明暗独立一键氛围预设**（`通透赏景` / `平衡日常` / `专注长文`）、**棱面宝石滑块**（局部轻量实时预览，30 步拖拽 `198–233 FPS / 0 LongTasks`）与锚点单项 `↺` 恢复。
 
 ### 5. 性能加固架构（零空闲开销 · 零滚动长任务）
 经真实 GPU 合成 Chrome CDP（`1440×900` / `1920×1080` 240Hz，40 条工具调用 + 20 段思考链 + 12 段代码 + 3 张表格长对话 + Mock SSE 流式压测）多轮分析与 `v0.4.1` 深度重构：
@@ -117,6 +117,7 @@
 | 停用主题后静态 & 流式残留 / 纯享伴宠穿透 | 0 | 有残留 / 拦截点击 | **全部为 0** | **严格零残留 & 零误触** |
 | 首页暗→浅动态视频切换起播（`v0.4.2` 内存缓冲 + 空闲预热） | — | ~2,117 ms（网络 1,482 ms） | **~405 ms（缓存 2.6 ms）** | **起播提速 5.2×** |
 | 启动线稿加载屏冷启 / 热重载帧率（`v0.4.5` 纯 GPU 预散焦溶解） | 119.2 FPS / 3 LT | 5.2 FPS / 7 LT（实时全屏 blur） | **77.7 FPS / 3 LT（热启 107.3 FPS）** | **冷启 14.9× 提速，0 新增 LongTasks** |
+| 宝石滑块 30 步连续拖拽（`v0.4.6` 局部轻量预览 + 松手提交） | — | 14–21 FPS / 13–30 LT（1.0–1.9s 样式重算） | **198–233 FPS / 0 LT（20–72 ms）** | **零卡顿，样式重算下降 10–50×** |
 
 ---
 
@@ -141,7 +142,7 @@
 无需手动编辑配置，DSH 会自动下载插件并写入 `dsh.profile.bundles`：
 
 ```bash
-# Web 端一键安装（或更新至最新 v0.4.5）
+# Web 端一键安装（或更新至最新 v0.4.6）
 dsh plugin --profile web add dsh-theme-flandre
 
 # Desktop 端一键安装（请先完全退出桌面端再执行）
@@ -185,8 +186,9 @@ dsh-theme-flandre/
 │   ├── styles.js           # AGY 布局、液态晶面、哥特花纹、三蝠群与低开销 O(1) 锚点样式
 │   ├── effects.js          # 0Hz WAAPI 伴宠、O(1) 锚点标记器、右侧栏避让、点击水花、棱镜流光与启动预览
 │   ├── atmosphere.js       # 首页实时 Canvas 氛围层（雨夜涟漪 / 秋日落叶 / 棱镜浮尘 / 晨光束）
-│   ├── ui.js               # 无 JSX React 插槽组件、可视化画廊抽屉与设置页
-│   └── client.entry.js     # 客户端入口、手杖指针、根属性差异同步与零残留全量插槽注册
+│   ├── ui-controls.js      # 零 JSX 共享面板基础控件库（宝石滑块、分页胶囊、氛围预设卡、草稿输入框与画廊选择器）
+│   ├── ui.js               # 双面板分工与 React 插槽组件（悬浮三分页实时调音抽屉 + 原生四分页设置中心）
+│   └── client.entry.js     # 客户端入口、手杖指针、局部滑块预览、跨面板跳转与零残留全量插槽注册
 ├── lib/
 │   ├── index.js            # Node 宿主锚点、/flandre-media 缓存路由与 webserver/index-inject 挂接
 │   ├── boot-splash.js      # 宿主侧启动加载屏注入脚本与原生进度同步
@@ -195,7 +197,7 @@ dsh-theme-flandre/
 │   └── media/              # 4 项 1080p 动态 MP4 封面 + 2 项启动线稿/预散焦 WebP（共约 12.14 MB）
 └── docs/
     ├── icon-256.png        # 插件市场 256×256 图标
-    └── screenshots/        # 9 张 v0.4.5 实机预览与线稿原画（暗/浅首页、暗/浅启动屏、暗/浅对话、抽屉、设置页与 M4 线稿）
+    └── screenshots/        # 9 张实机预览与线稿原画（暗/浅首页、暗/浅启动屏、暗/浅对话、v0.4.6 抽屉与设置中心、M4 线稿）
 ```
 
 修改 `src/` 下任意源码后，运行零依赖构建命令重新生成 `lib/client.js`：
@@ -214,7 +216,7 @@ node scripts/build.mjs
 
 - **作者与创意/审美主导**：[@QIXIANG-258](https://github.com/QIXIANG-258)（qx_t1me）
 - **AI 工程与视觉实现**：[Antigravity](https://github.com/google-antigravity)（架构设计、样式/动效重构、4K 线稿后处理与纯 GPU 散焦启动屏实现）
-- **AI 独立 QA 验收**：[DeepSeek Harness](https://github.com/deepseek-ai)（多轮真实 GPU Chrome CDP 性能、无障碍与多视口回归测试）
+- **AI 独立 QA 验收**：[DeepSeek Harness](https://github.com/deepseek-ai) · Kimi K3.2 Flash（多轮真实 GPU Chrome CDP 性能、对比度、无障碍、多视口与严格零残留回归验收）
 
 ---
 

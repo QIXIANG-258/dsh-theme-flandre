@@ -87,8 +87,6 @@ export const HERO_HEADLINE_LIGHT_PRESETS = [
   { label: '晨光回廊', headline: 'Sunlit Colonnade', badge: 'Daylight' },
 ]
 
-export const HERO_HEADLINE_PRESETS = HERO_HEADLINE_DARK_PRESETS
-
 export const HERO_QUOTE_DARK_PRESETS = [
   '「细雨漫过红魔馆的夜，今晚想一起玩些什么？」',
   '「来玩吧，今晚的红魔馆只属于我们。」',
@@ -103,8 +101,6 @@ export const HERO_QUOTE_LIGHT_PRESETS = [
   '「不许偷懒哦，芙兰会陪你把今天写完的。」',
 ]
 
-export const HERO_QUOTE_PRESETS = HERO_QUOTE_DARK_PRESETS
-
 export const PLACEHOLDER_DARK_PRESETS = [
   '雨夜的红魔馆里想和芙兰玩什么呢？描述想法，或输入 / 指令、@ 引用文件…',
   '在红魔馆地下室写下你的灵感，/ 指令、@ 文件或对话…',
@@ -117,7 +113,132 @@ export const PLACEHOLDER_LIGHT_PRESETS = [
   '四百九十五年的午后开始了，今天想和芙兰玩点什么？',
 ]
 
-export const PLACEHOLDER_PRESETS = PLACEHOLDER_DARK_PRESETS
+export const ATMOSPHERE_PRESETS = Object.freeze([
+  {
+    id: 'scenic',
+    label: '通透赏景',
+    desc: '轻透赏画',
+    dark: {
+      wallpaperEnabled: true,
+      heroShowcase: true,
+      showHeroAtmosphere: true,
+      strongContrast: false,
+      columnOpacity: 24,
+      columnBlur: 0,
+      wallpaperWashDark: 16,
+      wallpaperBlur: 0,
+      composerOpacity: 72,
+      sidebarOpacity: 68,
+      showOrnaments: true,
+      ornamentStrength: 'medium',
+    },
+    light: {
+      wallpaperEnabled: true,
+      heroShowcaseLight: true,
+      showHeroAtmosphereLight: true,
+      strongContrastLight: false,
+      columnOpacityLight: 48,
+      columnBlur: 0,
+      wallpaperWashLight: 54,
+      wallpaperBlurLight: 0,
+      composerOpacityLight: 78,
+      sidebarOpacityLight: 74,
+      showOrnaments: true,
+      ornamentStrengthLight: 'medium',
+    },
+  },
+  {
+    id: 'balanced',
+    label: '平衡日常',
+    desc: '默认均衡',
+    dark: {
+      wallpaperEnabled: true,
+      heroShowcase: true,
+      showHeroAtmosphere: true,
+      strongContrast: false,
+      columnOpacity: 64,
+      columnBlur: 0,
+      wallpaperWashDark: 34,
+      wallpaperBlur: 0,
+      composerOpacity: 84,
+      sidebarOpacity: 78,
+      showOrnaments: true,
+      ornamentStrength: 'medium',
+    },
+    light: {
+      wallpaperEnabled: true,
+      heroShowcaseLight: true,
+      showHeroAtmosphereLight: true,
+      strongContrastLight: false,
+      columnOpacityLight: 90,
+      columnBlur: 0,
+      wallpaperWashLight: 76,
+      wallpaperBlurLight: 0,
+      composerOpacityLight: 88,
+      sidebarOpacityLight: 84,
+      showOrnaments: true,
+      ornamentStrengthLight: 'medium',
+    },
+  },
+  {
+    id: 'focus',
+    label: '专注长文',
+    desc: '沉稳护眼',
+    dark: {
+      wallpaperEnabled: true,
+      heroShowcase: false,
+      showHeroAtmosphere: false,
+      strongContrast: true,
+      columnOpacity: 92,
+      columnBlur: 0,
+      wallpaperWashDark: 58,
+      wallpaperBlur: 6,
+      composerOpacity: 94,
+      sidebarOpacity: 90,
+      showOrnaments: true,
+      ornamentStrength: 'subtle',
+    },
+    light: {
+      wallpaperEnabled: true,
+      heroShowcaseLight: false,
+      showHeroAtmosphereLight: false,
+      strongContrastLight: true,
+      columnOpacityLight: 96,
+      columnBlur: 0,
+      wallpaperWashLight: 86,
+      wallpaperBlurLight: 4,
+      composerOpacityLight: 94,
+      sidebarOpacityLight: 92,
+      showOrnaments: true,
+      ornamentStrengthLight: 'subtle',
+    },
+  },
+])
+
+export function getAtmospherePresetPatch(presetId, isDark) {
+  const preset = ATMOSPHERE_PRESETS.find((x) => x.id === presetId)
+  if (!preset) return null
+  return isDark ? { ...preset.dark } : { ...preset.light }
+}
+
+export function detectAtmospherePreset(settings, isDark) {
+  if (!settings || typeof settings !== 'object') return ''
+  for (let i = 0; i < ATMOSPHERE_PRESETS.length; i++) {
+    const preset = ATMOSPHERE_PRESETS[i]
+    const patch = isDark ? preset.dark : preset.light
+    const keys = Object.keys(patch)
+    let matched = true
+    for (let j = 0; j < keys.length; j++) {
+      const k = keys[j]
+      if (settings[k] !== patch[k]) {
+        matched = false
+        break
+      }
+    }
+    if (matched) return preset.id
+  }
+  return ''
+}
 
 const LEGACY_V14_QUOTE = '「四百九十五年的午后，今天想一起玩些什么？」'
 const LEGACY_V14_PLACEHOLDER = '要和芙兰一起玩什么呢？描述想法，或输入 / 调用指令、@ 引用文件…'
@@ -135,6 +256,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   // Wallpaper galleries (Hero character spotlight vs Active Chat blood-moon lake)
   wallpaperEnabled: true,
   heroShowcase: true,
+  heroShowcaseLight: true,
   heroDarkWallpaper: 'patisserie',
   heroDarkAnimated: true,
   heroLightWallpaper: 'patisserie',
@@ -145,7 +267,9 @@ export const DEFAULT_SETTINGS = Object.freeze({
   wallpaperWashDark: 34,
   wallpaperWashLight: 76,
   wallpaperBlur: 0,
+  wallpaperBlurLight: 0,
   strongContrast: false,
+  strongContrastLight: false,
   // Translucent surfaces (0-100%; Dark & Light surfaces stored independently)
   columnOpacity: 64,
   columnOpacityLight: 90,
@@ -181,8 +305,9 @@ export const DEFAULT_SETTINGS = Object.freeze({
   parchmentChibiOpacityLight: 94, // 25 - 100% (Light)
   parchmentWatermark: true,
   // Flandre signature decorations & interactions
-  fontPreset: 'editorial', // 'editorial' (AGY sans in chat + classical serif on Hero/brand) | 'literary' (serif reading in chat) | 'native' (DSH default)
+  fontPreset: 'editorial', // 'editorial' (modern sans in chat + classical serif on Hero/brand) | 'literary' (serif reading in chat) | 'native' (DSH default)
   showHeroAtmosphere: true,
+  showHeroAtmosphereLight: true,
   showPrismBar: true,
   showOrnaments: true,
   ornamentStrength: 'medium',      // 'subtle' | 'medium' | 'rich' (Dark)
@@ -217,6 +342,9 @@ export function sanitizeSettings(raw) {
     enabled: typeof src.enabled === 'boolean' ? src.enabled : d.enabled,
     wallpaperEnabled: typeof src.wallpaperEnabled === 'boolean' ? src.wallpaperEnabled : d.wallpaperEnabled,
     heroShowcase: typeof src.heroShowcase === 'boolean' ? src.heroShowcase : d.heroShowcase,
+    heroShowcaseLight: typeof src.heroShowcaseLight === 'boolean'
+      ? src.heroShowcaseLight
+      : (typeof src.heroShowcase === 'boolean' ? src.heroShowcase : d.heroShowcaseLight),
     heroDarkWallpaper: VALID_HERO_DARK.has(src.heroDarkWallpaper) ? src.heroDarkWallpaper : d.heroDarkWallpaper,
     heroDarkAnimated: typeof src.heroDarkAnimated === 'boolean' ? src.heroDarkAnimated : d.heroDarkAnimated,
     heroLightWallpaper: VALID_HERO_LIGHT.has(src.heroLightWallpaper) ? src.heroLightWallpaper : d.heroLightWallpaper,
@@ -227,7 +355,13 @@ export function sanitizeSettings(raw) {
     wallpaperWashDark: clampNum(src.wallpaperWashDark, 0, 95, d.wallpaperWashDark),
     wallpaperWashLight: clampNum(src.wallpaperWashLight, 0, 95, d.wallpaperWashLight),
     wallpaperBlur: clampNum(src.wallpaperBlur, 0, 16, d.wallpaperBlur),
+    wallpaperBlurLight: src.wallpaperBlurLight != null
+      ? clampNum(src.wallpaperBlurLight, 0, 16, d.wallpaperBlurLight)
+      : clampNum(src.wallpaperBlur, 0, 16, d.wallpaperBlurLight),
     strongContrast: typeof src.strongContrast === 'boolean' ? src.strongContrast : d.strongContrast,
+    strongContrastLight: typeof src.strongContrastLight === 'boolean'
+      ? src.strongContrastLight
+      : (typeof src.strongContrast === 'boolean' ? src.strongContrast : d.strongContrastLight),
     columnOpacity: clampNum(src.columnOpacity, 0, 100, d.columnOpacity),
     columnOpacityLight: clampNum(src.columnOpacityLight, 0, 100, d.columnOpacityLight),
     columnBlur: clampNum(src.columnBlur, 0, 20, d.columnBlur),
@@ -283,6 +417,9 @@ export function sanitizeSettings(raw) {
         ? src.fontPreset
         : d.fontPreset,
     showHeroAtmosphere: typeof src.showHeroAtmosphere === 'boolean' ? src.showHeroAtmosphere : d.showHeroAtmosphere,
+    showHeroAtmosphereLight: typeof src.showHeroAtmosphereLight === 'boolean'
+      ? src.showHeroAtmosphereLight
+      : (typeof src.showHeroAtmosphere === 'boolean' ? src.showHeroAtmosphere : d.showHeroAtmosphereLight),
     showPrismBar: typeof src.showPrismBar === 'boolean' ? src.showPrismBar : d.showPrismBar,
     showOrnaments: typeof src.showOrnaments === 'boolean' ? src.showOrnaments : d.showOrnaments,
     ornamentStrength:
@@ -308,11 +445,15 @@ export function createThemeStore() {
   let isFirstInstall = true
   let migrated = false
   let drawerOpen = false
+  let settingsTab = 'gallery'
   let aiRunning = false
+  let lastPresetDark = 'balanced'
+  let lastPresetLight = 'balanced'
   let lastNonZeroColOpacityDark = DEFAULT_SETTINGS.columnOpacity
   let lastNonZeroColOpacityLight = DEFAULT_SETTINGS.columnOpacityLight
   const listeners = new Set()
   const uiListeners = new Set()
+  const settingsTabListeners = new Set()
   const runListeners = new Set()
 
   try {
@@ -399,6 +540,8 @@ export function createThemeStore() {
     }
     if (state.columnOpacity > 0) lastNonZeroColOpacityDark = state.columnOpacity
     if (state.columnOpacityLight > 0) lastNonZeroColOpacityLight = state.columnOpacityLight
+    lastPresetDark = detectAtmospherePreset(state, true) || 'balanced'
+    lastPresetLight = detectAtmospherePreset(state, false) || 'balanced'
   } catch {
     state = { ...DEFAULT_SETTINGS }
   }
@@ -444,6 +587,12 @@ export function createThemeStore() {
     }
   }
 
+  function emitSettingsTab() {
+    for (const fn of settingsTabListeners) {
+      try { fn(settingsTab) } catch { /* isolate */ }
+    }
+  }
+
   function emitRun() {
     for (const fn of runListeners) {
       try { fn(aiRunning) } catch { /* isolate */ }
@@ -461,6 +610,10 @@ export function createThemeStore() {
       const next = sanitizeSettings({ ...state, ...partial })
       if (next.columnOpacity > 0) lastNonZeroColOpacityDark = next.columnOpacity
       if (next.columnOpacityLight > 0) lastNonZeroColOpacityLight = next.columnOpacityLight
+      const matchedDark = detectAtmospherePreset(next, true)
+      const matchedLight = detectAtmospherePreset(next, false)
+      if (matchedDark) lastPresetDark = matchedDark
+      if (matchedLight) lastPresetLight = matchedLight
       state = next
       if (partial && 'sidebarWidth' in partial && next.sidebarWidth > 0) {
         syncDshSidebarPreference(next.sidebarWidth)
@@ -491,10 +644,20 @@ export function createThemeStore() {
       state = { ...DEFAULT_SETTINGS }
       lastNonZeroColOpacityDark = DEFAULT_SETTINGS.columnOpacity
       lastNonZeroColOpacityLight = DEFAULT_SETTINGS.columnOpacityLight
+      lastPresetDark = 'balanced'
+      lastPresetLight = 'balanced'
       try { if (typeof localStorage !== 'undefined') localStorage.removeItem('dsh.theme.flandre.bootScheme') } catch {}
       persist()
       emit()
       return state
+    },
+    getLastPreset(isDark = true) {
+      return isDark ? lastPresetDark : lastPresetLight
+    },
+    setLastPreset(isDark, presetId) {
+      if (presetId !== 'scenic' && presetId !== 'balanced' && presetId !== 'focus') return
+      if (isDark) lastPresetDark = presetId
+      else lastPresetLight = presetId
     },
     subscribe(fn) {
       listeners.add(fn)
@@ -514,6 +677,17 @@ export function createThemeStore() {
     subscribeUi(fn) {
       uiListeners.add(fn)
       return () => { uiListeners.delete(fn) }
+    },
+    getSettingsTab: () => settingsTab,
+    setSettingsTab(tab) {
+      const next = tab === 'gallery' || tab === 'surface' || tab === 'copy' || tab === 'detail' ? tab : 'gallery'
+      if (next === settingsTab) return
+      settingsTab = next
+      emitSettingsTab()
+    },
+    subscribeSettingsTab(fn) {
+      settingsTabListeners.add(fn)
+      return () => { settingsTabListeners.delete(fn) }
     },
     isAiRunning: () => aiRunning,
     setAiRunning(running) {
