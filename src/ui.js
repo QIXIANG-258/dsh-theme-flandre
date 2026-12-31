@@ -36,6 +36,7 @@ import {
 import { mountHeroAtmosphere, resolveAtmosphereScene } from './atmosphere.js'
 import { previewBootSplash } from './effects.js'
 import { createPanelControls } from './ui-controls.js'
+import { createLedgerComponents } from './ledger-ui.js'
 
 export function createUiComponents(React, store, assets, themeApi) {
   const h = React.createElement
@@ -2050,6 +2051,7 @@ export function createUiComponents(React, store, assets, themeApi) {
   const FlandreBottomBar = withResolvedTheme(FlandreBottomBarInner)
   const FlandreSettingsSection = withResolvedTheme(FlandreSettingsSectionInner)
   const FlandreFloatingTuner = withResolvedTheme(FlandreFloatingTunerInner)
+  const { FlandreLedgerSection, FlandreLedgerSectionIcon } = createLedgerComponents(React, assets, withResolvedTheme)
 
   return {
     FlandreBrandMark,
@@ -2062,6 +2064,8 @@ export function createUiComponents(React, store, assets, themeApi) {
     FlandreSettingsRow,
     FlandreSettingsSection,
     FlandreSettingsSectionIcon,
+    FlandreLedgerSection,
+    FlandreLedgerSectionIcon,
     FlandreFloatingTuner,
   }
 }

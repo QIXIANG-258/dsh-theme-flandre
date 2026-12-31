@@ -21,6 +21,7 @@ const MODULES = [
   'effects.js',
   'atmosphere.js',
   'ui-controls.js',
+  'ledger-ui.js',
   'ui.js',
   'client.entry.js',
 ]

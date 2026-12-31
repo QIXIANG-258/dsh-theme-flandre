@@ -966,6 +966,20 @@ export function apply(ctx, React) {
     ),
   )
 
+  ctx.slots.inject('settings.section', () =>
+    ctx.slots.register(
+      { name: 'settings.section', id: 'flandre-ledger', order: 25.1, label: '红魔馆账本' },
+      ui.FlandreLedgerSection,
+    ),
+  )
+
+  ctx.slots.inject('settings.section.icon', () =>
+    ctx.slots.register(
+      { name: 'settings.section.icon', id: 'flandre-ledger' },
+      ui.FlandreLedgerSectionIcon,
+    ),
+  )
+
   ctx.slots.inject('shell.overlay', () =>
     ctx.slots.register(
       { name: 'shell.overlay', id: 'flandre-tuner-drawer', order: 80 },

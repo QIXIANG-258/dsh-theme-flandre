@@ -50,6 +50,10 @@
 | :---: | :---: |
 | ![芙兰朵露 M4 启动线稿](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/boot-lineart-m4.jpg) | ![原生设置中心](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/settings-dark.jpg) |
 
+| 红魔馆魔导账本 · 暗色态（`v0.5.1` · 独立设置项 × 全项目分模型 Token 统计 × 绯金魔力谱） | 红魔馆魔导账本 · 浅色羊皮纸态（`v0.5.1` · SQLite/JSONL 双引擎只读聚合 × 按项目下钻） |
+| :---: | :---: |
+| ![红魔馆账本暗色](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/ledger-dark.jpg) | ![红魔馆账本浅色](https://raw.githubusercontent.com/QIXIANG-258/dsh-theme-flandre/main/docs/screenshots/ledger-light.jpg) |
+
 ---
 
 ## 核心特性
@@ -76,7 +80,11 @@
 - **芙兰空心黑桃恶魔尾手杖指针**：定制 `32×32` 矢量手杖指针（`-30°` 人体工学倾角与 `(5, 2)` 精确尖端热点），在输入框、文本选中与缩放拖拽手柄上完整保留原生语义光标；
 - **纯线条红魔馆水晶翼纹章 × 自由可选 Q 版伴读**：侧栏入口按钮、悬浮调音抽屉头、通用设置行及设置侧栏图标均升级为无色纯线条 `24×24` 哥特芙兰水晶翼 SVG（`fill="none"`、`stroke="currentColor"`），与宿主原生线性图标视觉完全统一零冲突；另内置 4 套对话羊皮纸 Q 版伴读造型（思考时自动切换七彩星芒施法态）与 3 套侧栏 Q 版贴纸，按需自由开启。
 
-### 4. 芙兰线稿启动加载屏 × 哥特羊皮纸精修 × 原生 DSH 插槽全覆盖
+### 4. 独立设置页「红魔馆账本」× 启动加载屏 × 哥特羊皮纸精修 × 原生 DSH 插槽全覆盖
+- **红魔馆魔导账本（`v0.5.1` · 独立 `settings.section` 菜单项 `红魔馆账本`）**：
+  - 绝不侵占对话与首页生产画面，仅在原生设置左侧栏新增一枚纯线条魔导书独立入口；
+  - 服务端通过只读鉴权路由 `/flandre-ledger/usage`（`auth: 'required'`）零依赖直读全部工作区的 SQLite（`sessions.sqlite` `llm_calls`）与 JSONL/Zstd 历史会话，自动对 fork 分支与混合存储去重；
+  - 采用 **12 栏 `7:5` 非对称便当（Bento）卡片布局**（实测至 `6.5B+` 十亿级 Token 零溢出），展示 `全部历史 / 近 30 天 / 近 7 天 / 今日` 全项目总消耗与三格细分托盘、结界缓存命中率环、近 14 日魔力潮汐、红魔馆同色系 **绯金魔力谱**（12 阶绯金紫韵 + 无限和谐延展 + 同名多渠道模型自动展示 `provider` 徽标），并支持 **按供应商一键筛选**（联动过滤 `按模型细账` 与 `按项目下钻`，实时显示该供应商小计与占比）、**按模型细账**（输入 / 输出 / 缓存读 / 缓存写 / 思考推理）、**按项目下钻**（点击任意项目展开该项目内各模型明细）及一键复制 JSON 报表；
 - **16:9 荷兰角线稿启动加载屏（`v0.4.5` · `webserver/index-inject`）**：
   - 替换 DSH 网页端默认启动转圈，右侧铺展无损透明通道 `2560×1440` 芙兰线稿（暗色黑曜丝绒×香槟烫金蚀刻，浅色温润羊皮宣纸×绯褐钢笔墨线），中左空域配 **红魔馆十二时计 × 绯红菱晶旋转 SVG** 与同步追踪原生 `--dsh-boot-arc` 的 `0%→100%` 真实进度条；
   - 采用离线 `640×360` 预散焦柔光层（`36 KB`）与锐利层 **纯 GPU `transform + opacity` 光学交叉溶解**（零全屏实时 `filter: blur()` 开销），呈现前后景反向放大缩小合焦/散焦动效，冷启动保持 `77.7 fps`（与停用基线同为 `3` 个长任务），热重载 `107.3 fps`；

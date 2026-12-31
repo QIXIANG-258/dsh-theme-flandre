@@ -2,6 +2,21 @@
 
 All notable changes to `dsh-theme-flandre` are documented in this file.
 
+## [0.5.1] - 2026-12-31 · Happy New Year 🎆
+
+### Added
+- **Standalone Settings Section: 「红魔馆账本」(`settings.section` id `flandre-ledger`) — Cross-Project & Per-Model Token Ledger ([src/ledger-ui.js](./src/ledger-ui.js), [lib/token-ledger.js](./lib/token-ledger.js))**:
+  - Lives strictly inside DSH's native Settings modal as its own dedicated left-sidebar entry (`红魔馆账本`, accompanied by a crisp monochrome line-art Scarlet Grimoire SVG icon `FlandreLedgerSectionIcon`), keeping the Hero and Chat production workspaces 100% uncluttered with zero extra DOM or background polling.
+  - **Dual-Engine Read-Only Local Aggregator (`GET /flandre-ledger/usage`, `auth: 'required'`)**:
+    - Reads ALL persisted DSH sessions across every workspace (`cwd`) strictly read-only from both SQLite (`<sessionsRoot>/.segments/sessions.sqlite` `llm_calls` via built-in `node:sqlite`, zero write locks) and JSONL/Zstd (`*.jsonl` / `*.jsonl.zstd` via built-in `zlib.zstdDecompressSync` with per-file `(size, mtimeMs)` incremental caching), supporting both real DSH v2–v4 `"type": "session"` headers and legacy headers.
+    - Deduplicates forked sessions in both backends (SQLite physical `segment_id` ownership + JSONL `inheritedCount` / `inheritedEventCount` filtering), selects only the highest generation per session directory, and deduplicates sessions across mixed SQLite/JSONL histories so no API call is ever double-counted.
+    - Respects DSH's webServer authentication boundary (`auth: 'required'`, verified `HTTP 401` without auth) and degrades cleanly on Node 20 without external dependencies.
+  - **Flandre Scarlet Grimoire Asymmetric `7:5` Bento Experience (Dark & Light Dual-Mode)**:
+    - Close-up Flandre headshot medallion (`chibi-parchment-books.webp`) inside a crimson-gold gothic crest frame, `SCARLET GRIMOIRE · TOKEN LEDGER` serif header, and dynamic Flandre flavor quotes reacting to real token tiers & cache hit efficiency.
+    - **12-Column Asymmetric `7:5` Editorial Bento Dashboard** (verified zero overflow up to multi-billion-token `6.5B+` workloads): Hero Total Spend tile (`col-span 7`) with 3-column internal sub-metric tray (`新输入 / 输出 / 思考链`), Cache Shield Gauge tile (`col-span 5`) with `52×52` SVG progress ring + saved/written stats, interactive **Scarlet Tonal Model Spectrum** (`col-span 7`, 12-stop Crimson / Vermilion / Amber-Gold / Rose / Plum palette with infinite harmonic extension for >12 models, `其余 N 款` tail bucket, and automatic `provider` disambiguation badges when multiple providers expose the same model name), and stacked **Footprint (`项目 / 会话 / 模型`) + 14-Day Activity Tide Sparkline** (`col-span 5`), plus Time Range filter (`全部历史` / `近 30 天` / `近 7 天` / `今日`), one-click manual refresh & JSON report copy.
+    - Dual-tab detail ledger with **Provider Filter Bar**: **按模型细账** (`provider / model`, 5-field granular breakdown `输入 / 输出 / 缓存读·命中率 / 缓存写 / 思考`) and **按项目下钻** (workspace `cwd` list with expandable nested per-model cards per project); when 2+ providers exist, an inline provider chip bar (sorted by total tokens) and clickable row provider pills filter both tabs simultaneously with per-provider subtotal & share recalculation.
+  - Strictly preserves all CSS & lifecycle hard gates: active theme `:has()` = `4` (`<= 4`), always-mounted UI stylesheet `:has()` = `0` and `0` host DOM selectors.
+
 ## [0.5.0] - 2026-12-30
 
 ### Added
